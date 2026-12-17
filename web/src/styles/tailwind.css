@@ -10,8 +10,8 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant mac (&:where([data-desktop-platform="darwin"], [data-desktop-platform="darwin"] *));
 
-.settings-status-card { --status-quiet: var(--magnitude-slate-500); --status-soft: var(--magnitude-slate-600); --status-ink: var(--magnitude-slate-800); --status-track: var(--magnitude-slate-150); --status-bg: white; --status-rule: var(--magnitude-slate-200); --memory-weights: var(--magnitude-blue-600); --memory-cache: var(--magnitude-violet-400); --memory-runtime: var(--magnitude-slate-400); --memory-other: var(--magnitude-slate-300); --memory-free-border: var(--magnitude-slate-300); border: 1px solid var(--magnitude-slate-300); border-radius: 8px; background: var(--status-bg); color: var(--status-ink); overflow: hidden; }
-[data-theme=dark] .settings-status-card { --status-quiet: var(--magnitude-slate-400); --status-soft: var(--magnitude-slate-300); --status-ink: var(--magnitude-slate-200); --status-track: var(--magnitude-slate-750); --status-bg: var(--magnitude-slate-850); --status-rule: var(--magnitude-slate-750); --memory-weights: var(--magnitude-blue-400); --memory-runtime: var(--magnitude-slate-500); --memory-other: var(--magnitude-slate-600); --memory-free-border: var(--magnitude-slate-600); border-color: var(--magnitude-slate-750); }
+.settings-status-card { --status-quiet: var(--magnitude-slate-500); --status-soft: var(--magnitude-slate-600); --status-ink: var(--magnitude-slate-800); --status-track: var(--magnitude-slate-150); --status-bg: white; --status-rule: var(--magnitude-slate-200); --memory-weights: var(--magnitude-blue-600); --memory-cache: var(--magnitude-violet-400); --memory-runtime: var(--magnitude-slate-400); --memory-other: var(--magnitude-slate-300); --memory-free-border: var(--magnitude-slate-300); border: 1px solid var(--magnitude-slate-300); border-radius: 8px; background: var(--status-bg); color: var(--status-ink); overflow: hidden; box-shadow: 0 1px 2px rgb(15 23 37 / 0.05); }
+[data-theme=dark] .settings-status-card { --status-quiet: var(--magnitude-slate-400); --status-soft: var(--magnitude-slate-300); --status-ink: var(--magnitude-slate-200); --status-track: var(--magnitude-slate-750); --status-bg: var(--magnitude-slate-850); --status-rule: var(--magnitude-slate-750); --memory-weights: var(--magnitude-blue-400); --memory-runtime: var(--magnitude-slate-500); --memory-other: var(--magnitude-slate-600); --memory-free-border: var(--magnitude-slate-600); border-color: var(--magnitude-slate-750); box-shadow: none; }
 .settings-status-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 16px 0; min-height: 42px; }
 .settings-status-model { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .settings-status-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 22px; font-weight: 500; }
@@ -141,8 +141,9 @@
   --color-red-800: var(--magnitude-red-800);
 
   --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
-  --font-heading: "Martian Mono Variable", "Martian Mono", ui-monospace,
-    monospace;
+  /* Latin headings keep the brand mono; CJK falls through to the sans stack instead of a system mono. */
+  --font-heading: "Martian Mono Variable", "Martian Mono", "Inter Variable",
+    Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
@@ -236,8 +237,8 @@
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
   ::-webkit-scrollbar-track {
@@ -245,31 +246,40 @@
   }
 
   ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
     background: var(--magnitude-slate-300);
-    border-radius: 4px;
+    background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
     background: var(--magnitude-slate-400);
+    background-clip: padding-box;
   }
 
   [data-theme="dark"] ::-webkit-scrollbar-thumb {
     background: var(--magnitude-slate-750);
+    background-clip: padding-box;
   }
 
   [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     background: var(--magnitude-slate-600);
+    background-clip: padding-box;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--magnitude-blue-500) 24%, transparent);
   }
 
   button:focus-visible,
   [tabindex]:focus-visible {
-    outline: 1px dashed var(--magnitude-blue-700);
-    outline-offset: 1px;
+    outline: 2px solid var(--magnitude-blue-600);
+    outline-offset: 2px;
   }
 
   [data-theme="dark"] button:focus-visible,
   [data-theme="dark"] [tabindex]:focus-visible {
-    outline-color: var(--magnitude-blue-500);
+    outline-color: var(--magnitude-blue-400);
   }
 }
 
@@ -378,8 +388,8 @@
 }
 
 .chat-scroll { scrollbar-gutter: stable; }
-.chat-composer:focus-within { border-color: color-mix(in srgb, var(--magnitude-slate-300) 70%, var(--magnitude-slate-500)); }
-[data-theme=dark] .chat-composer:focus-within { border-color: color-mix(in srgb, var(--magnitude-slate-700) 70%, var(--magnitude-slate-500)); }
+.chat-composer:focus-within { border-color: var(--magnitude-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--magnitude-blue-500) 14%, transparent); }
+[data-theme=dark] .chat-composer:focus-within { border-color: var(--magnitude-blue-500); }
 .chat-prose { overflow-wrap: anywhere; }
 .chat-prose > * + * { margin-top: 12px; }
 .chat-prose ul { list-style: disc; padding-left: 20px; }

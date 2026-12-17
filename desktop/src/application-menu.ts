@@ -6,11 +6,11 @@ export const buildApplicationMenu = (platform: NodeJS.Platform, actions: {
   readonly quit: () => void
   readonly commandLine?: { readonly install: () => void; readonly remove: () => void }
 }): MenuItemConstructorOptions[] => {
-  const quit = { label: "Quit Magnitude", accelerator: "CmdOrCtrl+Q", click: actions.quit }
+  const quit = { label: "Quit ModelDock", accelerator: "CmdOrCtrl+Q", click: actions.quit }
   return [
     platform === "darwin"
-      ? { label: "Magnitude", submenu: [
-        { label: "About Magnitude", role: "about" }, { type: "separator" },
+      ? { label: "ModelDock", submenu: [
+        { label: "About ModelDock", role: "about" }, { type: "separator" },
         { label: "Settings…", accelerator: "CmdOrCtrl+,", click: () => actions.open("settings") },
         ...(actions.commandLine ? [{ label: "Command-line Tool", submenu: [
           { label: "Install magnitude Command…", click: actions.commandLine.install },

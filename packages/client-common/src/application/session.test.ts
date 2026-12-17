@@ -28,30 +28,30 @@ const downloading: LocalModelsState = { ...ready, models: [{ ...makeSetupModel(f
 describe("desktop model retirement controls", () => {
   it("keeps Stop available while native cleanup is incomplete", () => {
     const presentation = modelTrayPresentation(observed({ _tag: "Stopping", reason: "user_stop", allocation: { _tag: "Planned", allocation: Option.none() } }))
-    expect(presentation.label).toContain("Stopping")
+    expect(presentation.state).toEqual({ _tag: "Active", model: expect.any(String), phase: { _tag: "Stopping" }, detail: { _tag: "Working" } })
     expect(presentation.canStop).toBe(true)
   })
   it("removes Stop only after observed unloading", () => {
-    expect(modelTrayPresentation(observed({ _tag: "Unloaded" }))).toEqual({ label: "No model loaded", status: Option.none(), canStop: false })
+    expect(modelTrayPresentation(observed({ _tag: "Unloaded" }))).toEqual({ state: { _tag: "Empty" }, canStop: false })
   })
 })
 
 describe("tray model line", () => {
   it("shows a measured stage's progress and an unmeasured stage's work", () => {
     const optimizing = modelTrayPresentation(observed({ _tag: "Loading", stage: "optimizing", fraction: 0.34, plannedAllocation: Option.none() }))
-    expect(Option.map(optimizing.status, ({ phase, detail }) => ({ phase, detail }))).toEqual(
-      Option.some({ phase: "Optimizing", detail: { _tag: "Progress", fraction: 0.34 } }))
-    expect(optimizing.label).toMatch(/ · Optimizing 34%$/)
+    expect(optimizing.state).toEqual({ _tag: "Active", model: expect.any(String), phase: { _tag: "Load", stage: "optimizing" }, detail: { _tag: "Progress", fraction: 0.34 } })
     const preparing = modelTrayPresentation(observed({ _tag: "Loading", stage: "preparing", fraction: 0, plannedAllocation: Option.none() }))
-    expect(Option.map(preparing.status, ({ phase, detail }) => ({ phase, detail }))).toEqual(
-      Option.some({ phase: "Preparing", detail: { _tag: "Working" } }))
+    expect(preparing.state).toEqual({ _tag: "Active", model: expect.any(String), phase: { _tag: "Load", stage: "preparing" }, detail: { _tag: "Working" } })
   })
   it("shows the memory a loaded model holds", () => {
     const loaded = modelTrayPresentation(observed({ _tag: "Ready", allocation: { contextWindowTokens: 4096, memoryDomains: [
       { memoryDomainId: LocalInferenceMemoryDomainIdSchema.make("unified"), modelBytes: 16 * 1024 ** 3, contextBytes: 2 * 1024 ** 3, computeBytes: 0, auxiliaryBytes: 0 },
     ], promptGroupPlaces: { held: 1, capacity: 1 }, streaming: Option.none() }, device: { deviceId: LocalInferenceDeviceIdSchema.make("metal:0"), backend: "metal" } }))
-    expect(Option.map(loaded.status, ({ detail }) => detail)).toEqual(Option.some({ _tag: "Memory", text: "19.3 GB" }))
-    expect(loaded.label).toMatch(/ · Loaded · 19\.3 GB$/)
+    expect(loaded.state).toEqual({ _tag: "Active", model: expect.any(String), phase: { _tag: "Loaded" }, detail: { _tag: "Memory", text: "19.3 GB" } })
+  })
+  it("says it is still reading until the first answer about this computer's models", () => {
+    expect(modelTrayPresentation({ ...ready, models: [], preparation: { ...ready.preparation, assessment: { complete: false, settledModels: 0, totalModels: 0 } } }))
+      .toEqual({ state: { _tag: "Reading" }, canStop: false })
   })
 })
 
@@ -74,6 +74,7 @@ describe("host actions", () => {
       Layer.provide(Layer.succeed(ApplicationHost, {
         window: Option.none(),
         appearance: { read: Effect.succeed("system" as const), save: () => Effect.void },
+        language: { read: Effect.succeed("zh-Hans" as const), save: () => Effect.void },
         shell: Option.some({
           actions: Stream.concat(Stream.fromIterable(actions), Stream.execute(Deferred.succeed(delivered, undefined))),
           presentModel: () => Effect.void,

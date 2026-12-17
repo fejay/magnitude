@@ -3,13 +3,14 @@ title: "Configuration file"
 description: "Every key in config.json."
 ---
 
-Magnitude reads `~/.magnitude/config.json`, or `%USERPROFILE%\.magnitude\config.json` on Windows. **Settings** writes the same file. Keys Magnitude does not know are preserved.
+ModelDock reads `~/.magnitude/config.json`, or `%USERPROFILE%\.magnitude\config.json` on Windows. **Settings** writes the same file. Keys ModelDock does not know are preserved.
 
 ```json
 {
   "appearance": "system",
   "autoDownloadUpdates": true,
-  "modelsDirectory": "/Volumes/SSD/Magnitude/models",
+  "modelsDirectory": "/Volumes/SSD/ModelDock/models",
+  "modelSource": "hfMirror",
   "network": {
     "enabled": true,
     "bind": "100.64.1.5",
@@ -27,6 +28,7 @@ Magnitude reads `~/.magnitude/config.json`, or `%USERPROFILE%\.magnitude\config.
 | `appearance` | `system`, `light`, `dark` | Immediately |
 | `autoDownloadUpdates` | `true`, `false` | Immediately |
 | `modelsDirectory` | Absolute path of the model folder. Absent means `~/.magnitude/models`. A symbolic link is followed. | Next start |
+| `modelSource` | `huggingFace` (default) or `hfMirror` (hf-mirror.com), from **Settings → General**. | Next start |
 | `network.enabled` | `true` to accept connections from other devices. Absent or `false` means this computer only. | Next start |
 | `network.bind` | One IP address of this computer. Absent means all interfaces. | Next start |
 | `network.apiKey` | The key other devices must send. Generated when enabled through Settings. When editing this file, supply a long, randomly generated secret. | Next start |
@@ -46,7 +48,7 @@ Invalid values are ignored and logged. A relative `modelsDirectory` or a `networ
 | Path | Contents |
 | --- | --- |
 | `models/` | Downloaded models, unless `modelsDirectory` points elsewhere. |
-| `cache/` | Cached and derived data. Safe to delete while Magnitude is not running. |
+| `cache/` | Cached and derived data. Safe to delete while ModelDock is not running. |
 | `harness-connections.json` | Connection records for **Connections**. |
 | `huggingface.json` | Your Hugging Face sign-in. Remove it with `magnitude hf logout`. |
 | `logs/` | Service and inference logs. |

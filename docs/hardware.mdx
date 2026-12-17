@@ -3,7 +3,7 @@ title: "Hardware"
 description: "What your machine can run and what affects speed."
 ---
 
-Magnitude measures your machine and recommends models that run well on it. Start with those rather than choosing a model by parameter count. To see what Magnitude found, open **Settings → General → Your machine**, or run `magnitude hardware`.
+ModelDock measures your machine and recommends models that run well on it. Start with those rather than choosing a model by parameter count. To see what ModelDock found, open **Settings → General → Your machine**, or run `magnitude hardware`.
 
 ## Supported configurations
 
@@ -24,7 +24,7 @@ Metal comes with macOS; you don't need a separate GPU toolkit.
 
 ## NVIDIA GPUs
 
-On Linux and Windows, Magnitude uses CUDA on NVIDIA GPUs from the Ampere generation (RTX 30 series, A100) and newer. A dedicated GPU's memory is separate from your RAM: a machine with 64 GB of RAM and an 8 GB GPU has 8 GB of GPU memory, not 72 GB. Install your GPU's NVIDIA driver; you don't need the CUDA toolkit. To check that the driver sees the GPU:
+On Linux and Windows, ModelDock uses CUDA on NVIDIA GPUs from the Ampere generation (RTX 30 series, A100) and newer. A dedicated GPU's memory is separate from your RAM: a machine with 64 GB of RAM and an 8 GB GPU has 8 GB of GPU memory, not 72 GB. Install your GPU's NVIDIA driver; you don't need the CUDA toolkit. To check that the driver sees the GPU:
 
 ```sh
 nvidia-smi
@@ -32,11 +32,11 @@ nvidia-smi
 
 ## AMD, Intel, and other Vulkan GPUs
 
-On Linux and Windows, Magnitude uses Vulkan 1.1 or later for other GPUs. Use your system's graphics driver and Vulkan runtime. Magnitude does not use ROCm.
+On Linux and Windows, ModelDock uses Vulkan 1.1 or later for other GPUs. Use your system's graphics driver and Vulkan runtime. ModelDock does not use ROCm.
 
 ## CPU only
 
-Magnitude runs models without a supported GPU, including on Intel Macs. It can't measure speed on every CPU, so recommendations may say a model fits with its speed unknown. Smaller models and quants respond faster.
+ModelDock runs models without a supported GPU, including on Intel Macs. It can't measure speed on every CPU, so recommendations may say a model fits with its speed unknown. Smaller models and quants respond faster.
 
 ## How a model fits
 
@@ -46,6 +46,6 @@ Each quant shows where it runs on your machine:
 - **Experts streamed from RAM or SSD:** a mixture-of-experts model larger than your GPU memory can still run, with the experts it isn't using kept in RAM or read from your SSD. It's slower than a model that fits entirely.
 - **Doesn't fit:** too large for this machine.
 
-When a model's full context doesn't fit in memory, Magnitude serves it with a shorter one: the largest power of two that fits, which the app shows in orange, such as **64K context**. It never goes below 32K, because a coding agent's prompt and tools fill much of a smaller context.
+When a model's full context doesn't fit in memory, ModelDock serves it with a shorter one: the largest power of two that fits, which the app shows in orange, such as **64K context**. It never goes below 32K, because a coding agent's prompt and tools fill much of a smaller context.
 
 On a machine with several GPUs, a model runs on one GPU.

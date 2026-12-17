@@ -34,7 +34,7 @@ export const makeDesktopApplicationHost = (developmentRepository: Option.Option<
   })
   const localAppDataDirectory = Effect.flatMap(NativeHost, native => native.localAppDataDirectory).pipe(Effect.provide(hostNative))
   const windowsExecutable = process.env.MAGNITUDE_DESKTOP_PATH ? Effect.succeed(process.env.MAGNITUDE_DESKTOP_PATH)
-    : localAppDataDirectory.pipe(Effect.map(directory => join(directory, "Programs/Magnitude/Magnitude.exe")),
+    : localAppDataDirectory.pipe(Effect.map(directory => join(directory, "Programs/ModelDock/ModelDock.exe")),
       Effect.mapError(error => new ApplicationLaunchFailed({ message: error.message })))
   const applicationDataDirectory = Effect.succeed(desktopDataDirectory)
   const stateDirectory = applicationDataDirectory.pipe(Effect.flatMap(dataDirectory =>

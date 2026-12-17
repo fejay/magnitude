@@ -21,24 +21,27 @@ describe("reachable address", () => {
 describe("restart reason", () => {
   const network = (enabled: boolean, reachableAddresses: ReadonlyArray<string>) => Option.some({ enabled, bind: Option.none(), reachableAddresses })
   it("says network access starts only after a restart when it was just turned on", () => {
-    expect(restartReason({ storage: false, network: network(true, []) })).toBe("Network access starts when Magnitude restarts. Until then, only this computer can connect.")
+    expect(restartReason({ storage: false, network: network(true, []), source: false })).toBe("Network access starts when ModelDock restarts. Until then, only this computer can connect.")
   })
   it("says other devices can still connect when it was just turned off", () => {
-    expect(restartReason({ storage: false, network: network(false, ["192.168.1.67"]) })).toBe("Other devices can still connect until Magnitude restarts.")
+    expect(restartReason({ storage: false, network: network(false, ["192.168.1.67"]), source: false })).toBe("Other devices can still connect until ModelDock restarts.")
   })
   it("names both changes when the model folder changed too", () => {
-    expect(restartReason({ storage: true, network: network(true, ["192.168.1.67"]) })).toBe("Magnitude is still using the previous model folder and network settings.")
+    expect(restartReason({ storage: true, network: network(true, ["192.168.1.67"]), source: false })).toBe("ModelDock is still using the previous model folder and network settings.")
+  })
+  it("says the previous model source is still in use", () => {
+    expect(restartReason({ storage: false, network: Option.none(), source: true })).toBe("ModelDock is still using the previous model source.")
   })
 })
 
 describe("restart notice", () => {
-  const render = (canRestart: boolean) => renderToStaticMarkup(<RestartNotice reason="Network access starts when Magnitude restarts." canRestart={canRestart} failed={false} restarting={false} onRestart={() => {}} />)
+  const render = (canRestart: boolean) => renderToStaticMarkup(<RestartNotice reason="Network access starts when ModelDock restarts." canRestart={canRestart} failed={false} restarting={false} onRestart={() => {}} />)
   it("sits in the flow of the page or dialog that shows it instead of floating over its content", () => {
     expect(render(true)).not.toMatch(/\b(fixed|absolute|sticky)\b/)
   })
   it("offers the restart where the service can be restarted, and says how otherwise", () => {
-    expect(render(true)).toContain("Restart Magnitude")
-    expect(render(false)).not.toContain("Restart Magnitude")
-    expect(render(false)).toContain("Restart the Magnitude server to apply them.")
+    expect(render(true)).toContain("Restart ModelDock")
+    expect(render(false)).not.toContain("Restart ModelDock")
+    expect(render(false)).toContain("Restart the ModelDock server to apply them.")
   })
 })

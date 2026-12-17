@@ -130,6 +130,41 @@ describe("model storage", () => {
   })
 })
 
+describe("model source", () => {
+  it("reports Hugging Face until another source is saved", async () => {
+    const settings = await run(fresh(), Effect.flatMap(ServerSettings, service => service.modelSource))
+    expect(settings).toEqual({ source: "huggingFace", active: "huggingFace" })
+  })
+
+  it("saves a source for the next service start while the running engine keeps its source", async () => {
+    const settings = await run(fresh(), Effect.gen(function* () {
+      const service = yield* ServerSettings
+      yield* service.setModelSource({ source: "hfMirror" })
+      return yield* service.modelSource
+    }))
+    expect(settings).toEqual({ source: "hfMirror", active: "huggingFace" })
+  })
+
+  it("reads the source the service was started with from config.json", async () => {
+    const dataDir = fresh()
+    writeFileSync(join(dataDir, "config.json"), JSON.stringify({ modelSource: "hfMirror" }))
+    const settings = await run(dataDir, Effect.flatMap(ServerSettings, service => service.modelSource))
+    expect(settings).toEqual({ source: "hfMirror", active: "hfMirror" })
+  })
+
+  it("tells other clients the source changed", async () => {
+    const pokes = await run(fresh(), Effect.gen(function* () {
+      const changes = yield* AcnChanges
+      const service = yield* ServerSettings
+      const received = yield* changes.stream.pipe(Stream.take(1), Stream.runCollect, Effect.fork)
+      yield* Effect.sleep("10 millis")
+      yield* service.setModelSource({ source: "hfMirror" })
+      return Chunk.toReadonlyArray(yield* received.await.pipe(Effect.flatten))
+    }))
+    expect(pokes).toEqual([{ operation: "GetModelSource" }])
+  })
+})
+
 describe("network access", () => {
   it("generates a key when first enabled and reports that a restart is pending", async () => {
     const settings = await run(fresh(), Effect.gen(function* () {

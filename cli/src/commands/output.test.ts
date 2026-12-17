@@ -35,7 +35,7 @@ describe("service refusals", () => {
       version: "deepseek.gguf",
       verdict: { _tag: "Unsupported", reasons: [{ _tag: "Architecture", architecture: "deepseek4" }] },
     })
-    expect(renderCommandError(error, false)).toBe("Magnitude can't run deepseek.gguf: No kernels for the deepseek4 architecture.\n")
+    expect(renderCommandError(error, false)).toBe("ModelDock can't run deepseek.gguf: No kernels for the deepseek4 architecture.\n")
   })
 })
 
@@ -68,13 +68,13 @@ describe("command output", () => {
   it("prefers an actionable reason to an inherited generic message", async () => {
     const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true)
     const failure = Object.assign(Object.create({ message: "Generic failure" }) as object, {
-      reason: "Magnitude service is not responding",
+      reason: "ModelDock service is not responding",
     })
     await runCommand({
       effect: Effect.fail(failure),
       render: () => "unused\n",
     })
-    expect(stderr).toHaveBeenCalledWith("Magnitude service is not responding\n")
+    expect(stderr).toHaveBeenCalledWith("ModelDock service is not responding\n")
   })
 
   it("reports a decode defect as a message instead of crashing", async () => {

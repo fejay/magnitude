@@ -7,8 +7,8 @@ $env:MAGNITUDE_DESKTOP_STATE_DIR = $state
 $addon = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..\daemon-management\dist\native\win32-x64\desktop-host.node'))
 & bun -e 'const native=require(process.argv[1]); for (const path of process.argv.slice(2)) native.preparePrivateDirectory(path)' $addon $data $state (Join-Path $data 'updates')
 if ($LASTEXITCODE -ne 0) { throw 'Native fixture profile initialization failed' }
-$installation = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude'
-$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MagnitudeDesktop'
+$installation = Join-Path $env:LOCALAPPDATA 'Programs\ModelDock'
+$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ModelDockDesktop'
 if (Test-Path $installation) { throw 'Installer fixture requires an unused installation path' }
 if (Test-Path $registration) { throw 'Installer fixture requires an unused registration' }
 function Invoke-Installer([string]$Path, [int]$Expected) {
@@ -25,14 +25,14 @@ function Assert-Version([string]$Version) {
 }
 $environment = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
 $originalPath = $environment.GetValue('Path', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-$cliDirectory = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude CLI'
+$cliDirectory = Join-Path $env:LOCALAPPDATA 'Programs\ModelDock CLI'
 function Assert-CliPath {
   $expected = if ([string]::IsNullOrEmpty($originalPath)) { $cliDirectory } else { "$cliDirectory;$originalPath" }
   if ($environment.GetValue('Path', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) -cne $expected) { throw 'Installer PATH registration differs' }
   if ((Get-ItemProperty $registration).OwnedCliPath -ne $cliDirectory) { throw 'Installer did not record CLI PATH ownership' }
 }
-$old = Join-Path $Root '1.2.3\magnitude-desktop-windows-x64-1.2.3.exe'
-$next = Join-Path $Root '1.2.4\magnitude-desktop-windows-x64-1.2.4.exe'
+$old = Join-Path $Root '1.2.3\ModelDock-desktop-windows-x64-1.2.3.exe'
+$next = Join-Path $Root '1.2.4\ModelDock-desktop-windows-x64-1.2.4.exe'
 $conflict = Join-Path $Root 'old npm bin'
 New-Item -ItemType Directory $conflict | Out-Null
 [IO.File]::WriteAllText((Join-Path $conflict 'magnitude.cmd'), '@exit /b 0')
@@ -45,7 +45,7 @@ try {
 Invoke-Installer $old 0
 Assert-CliPath
 Assert-Version '1.2.3'
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Magnitude.lnk'))
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'ModelDock.lnk'))
 if ($shortcut.WorkingDirectory -ne $installation) { throw 'Application shortcut has an invalid working directory' }
 $unknown = Join-Path $installation 'unrelated user file.txt'
 [IO.File]::WriteAllText($unknown, 'preserve this file')
@@ -54,7 +54,7 @@ Assert-Version '1.2.3'
 if ([IO.File]::ReadAllText($unknown) -ne 'preserve this file') { throw 'Unexpected file was changed' }
 Remove-Item -LiteralPath $unknown
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$startup = '"' + (Join-Path $installation 'Magnitude.exe') + '" --background'
+$startup = '"' + (Join-Path $installation 'ModelDock.exe') + '" --background'
 New-Item -Path $run -Force | Out-Null
 New-ItemProperty -Path $run -Name 'dev.magnitude.desktop' -Value $startup -PropertyType String -Force | Out-Null
 $prepared = Join-Path $state ('update-helpers\helper-' + [Guid]::NewGuid())
@@ -69,7 +69,7 @@ Copy-Item -LiteralPath $next -Destination (Join-Path $data 'updates\magnitude-se
 $release = @{ version='1.2.4'; bytes=(Get-Item $next).Length; sha256=(Get-FileHash $next -Algorithm SHA256).Hash.ToLowerInvariant(); signature=('A' * 86 + '==') }
 # This inert installer fixture exercises native ownership and handoff, not publisher cryptography.
 @{ release=$release; installation=@{_tag='Attempted'} } | ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding utf8 (Join-Path $data 'updates\update.json')
-$request = @{ stateDirectory=$state; helperDirectory=$prepared; dataDirectory=$data; applicationPath=(Join-Path $installation 'Magnitude.exe'); continuation=@{_tag="Desktop"; showWindow=$false}; release=$release }
+$request = @{ stateDirectory=$state; helperDirectory=$prepared; dataDirectory=$data; applicationPath=(Join-Path $installation 'ModelDock.exe'); continuation=@{_tag="Desktop"; showWindow=$false}; release=$release }
 
 $start = [Diagnostics.ProcessStartInfo]::new($helper)
 $start.WorkingDirectory = $prepared
@@ -98,7 +98,7 @@ Assert-Version '1.2.4'
 if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Magnitude-installation-stage')) { throw 'Update left its installation stage behind' }
 Assert-CliPath
 if ((Get-ItemProperty $run).'dev.magnitude.desktop' -ne $startup) { throw 'Update changed startup preference' }
-Invoke-Installer (Join-Path $installation 'Uninstall Magnitude.exe') 0
+Invoke-Installer (Join-Path $installation 'Uninstall ModelDock.exe') 0
 $deadline = (Get-Date).AddSeconds(30)
 while ((Test-Path $installation) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100 }
 if ((Test-Path $installation) -or (Test-Path $registration)) { throw 'Uninstaller did not finish' }

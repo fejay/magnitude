@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Root)
 $ErrorActionPreference = 'Stop'
-$installation = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude'
+$installation = Join-Path $env:LOCALAPPDATA 'Programs\ModelDock'
 if (Test-Path $installation) { throw 'Continuation probe requires an unused test installation' }
 $data = Join-Path $Root 'foreground-profile'
 New-Item -ItemType Directory -Force $data | Out-Null
@@ -8,7 +8,7 @@ $env:MAGNITUDE_DEV_DATA_DIR = $data
 $env:MAGNITUDE_DESKTOP_STATE_DIR = Join-Path $data 'state'
 $script:installerUncertain = $false
 function Install-Version([string]$Version) {
-  $installer = Join-Path $Root "$Version\magnitude-desktop-windows-x64-$Version.exe"
+  $installer = Join-Path $Root "$Version\ModelDock-desktop-windows-x64-$Version.exe"
   $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru
   try {
     if (!$process.WaitForExit(60000)) {
@@ -56,7 +56,7 @@ try {
     }
     $foreground.Dispose()
   }
-  $uninstaller = Join-Path $installation 'Uninstall Magnitude.exe'
+  $uninstaller = Join-Path $installation 'Uninstall ModelDock.exe'
   if (!$script:installerUncertain -and (Test-Path $uninstaller)) {
     $process = Start-Process -FilePath $uninstaller -ArgumentList '/S' -PassThru
     try { if (!$process.WaitForExit(60000) -or $process.ExitCode -ne 0) { throw 'Fixture uninstallation failed' } }

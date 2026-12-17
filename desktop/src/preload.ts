@@ -20,7 +20,7 @@ const command = (select: (client: InferenceHostClient) => Effect.Effect<unknown,
     const failure = Cause.failureOption(cause)
     // contextBridge preserves ordinary Error messages, not Effect's FiberFailure identity.
     throw new Error(Option.isSome(failure) && Schema.is(HostError)(failure.value)
-      ? failure.value.message : "Magnitude could not complete this action. Try again or check Settings.")
+      ? failure.value.message : "ModelDock could not complete this action. Try again or check Settings.")
   },
 }))
 const query = <A>(select: (client: InferenceHostClient) => Effect.Effect<A, unknown>) => runtime.runPromiseExit(Effect.flatMap(HostClient, select)).then(Exit.match({
@@ -28,7 +28,7 @@ const query = <A>(select: (client: InferenceHostClient) => Effect.Effect<A, unkn
   onFailure: cause => {
     const failure = Cause.failureOption(cause)
     throw new Error(Option.isSome(failure) && Schema.is(HostError)(failure.value)
-      ? failure.value.message : "Magnitude could not complete this action. Try again or check Settings.")
+      ? failure.value.message : "ModelDock could not complete this action. Try again or check Settings.")
   },
 }))
 const api: DesktopApi = {
@@ -38,6 +38,8 @@ const api: DesktopApi = {
   presentModel: value => command(client => client.PresentModel(Schema.decodeUnknownSync(ModelTrayPresentation)(value))),
   getAppearance: () => runtime.runPromise(Effect.flatMap(HostClient, client => client.GetAppearance({}))),
   setAppearance: preference => command(client => client.SetAppearance({ preference })),
+  getLanguage: () => runtime.runPromise(Effect.flatMap(HostClient, client => client.GetLanguage({}))),
+  setLanguage: preference => command(client => client.SetLanguage({ preference })),
   retry: () => command(client => client.Retry({})),
   resolveQuitFailure: decision => command(client => client.ResolveQuitFailure({ decision })),
   chooseOpenPath: request => query(client => client.ChooseOpenPath(Schema.decodeUnknownSync(OpenPathRequest)(request))).then(Schema.encodeSync(OpenPathResult)),

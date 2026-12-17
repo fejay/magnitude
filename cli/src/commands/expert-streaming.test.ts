@@ -33,7 +33,7 @@ const streamedLoad = () => {
     servingState: model.servingState,
     acquisitionState: {
       _tag: "Installed",
-      installation: { _tag: "Resolved", installedBytes: 1, primaryPath: "/models/catalog-model.gguf", ownership: "Magnitude" },
+      installation: { _tag: "Resolved", installedBytes: 1, primaryPath: "/models/catalog-model.gguf", ownership: "ModelDock" },
       residencyState: streamedReadyResidency(["cuda-0", "system"]),
     },
   })

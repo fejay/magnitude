@@ -10,7 +10,7 @@ export const modelLoadNotice = (failure: ModelInstanceFailure): NoticeContent =>
   if ("_tag" in failure) return { title: MEMORY_SHORTAGE_TITLE, description: describeMemoryShortage(failure.shortage) }
   return failure.retryable
     ? { title: "This model couldn’t start", description: "Try loading it again. If it still won’t start, choose another model." }
-    : { title: "This model couldn’t start", description: "It can’t run on this computer with this version of Magnitude. Choose another model." }
+    : { title: "This model couldn’t start", description: "It can’t run on this computer with this version of ModelDock. Choose another model." }
 }
 
 export function ModelLoadNotice({ failure, actions }: { failure: ModelInstanceFailure; actions?: ReactNode }) {
@@ -49,7 +49,7 @@ export const downloadNotice = (failure: ModelAcquisitionFailure): NoticeContent 
 
 export const modelRemovalNotice = (failure: ModelFailure): NoticeContent => {
   switch (failure.code) {
-    case "model_removal_retained_external": return { title: "This model is managed outside Magnitude", description: "Another app manages its files, so Magnitude doesn’t delete them. Hide it from Magnitude instead." }
+    case "model_removal_retained_external": return { title: "This model is managed outside ModelDock", description: "Another app manages its files, so ModelDock doesn’t delete them. Hide it from ModelDock instead." }
     case "model_removal_retained_shared": return { title: "These model files are shared", description: "Another model uses these files, so they have not been removed." }
     default: return { title: "Couldn’t remove the model", description: "The files may still be on disk. Check that the model folder is accessible before trying again." }
   }
@@ -76,7 +76,7 @@ export const modelCommandNotice = (failure: LocalModelCommandFailure): NoticeCon
     title: MEMORY_SHORTAGE_TITLE, description: "Quit apps you aren’t using, or choose a smaller model.",
   }
   if (failure.operation === "load" && Option.isSome(failure.rejection) && !failure.rejection.value.retryable) return {
-    title: "This model couldn’t load", description: "It can’t run on this computer with this version of Magnitude. Choose another model.",
+    title: "This model couldn’t load", description: "It can’t run on this computer with this version of ModelDock. Choose another model.",
   }
   switch (failure.operation) {
     case "load": return { title: "This model couldn’t load", description: "Try loading it again, or choose another model." }

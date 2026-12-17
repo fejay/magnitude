@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react"
 import { ArrowRightIcon, CheckIcon, CircleNotchIcon, DownloadSimpleIcon, FolderOpenIcon, InfoIcon, StarIcon } from "@phosphor-icons/react"
 import { formatStorageSize } from "@magnitudedev/client-common"
+import { t } from "../../i18n/language-store"
 import { Button } from "../ui/button"
 import { HuggingFaceLogo, type ModelLab } from "../model-logo"
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog"
@@ -10,7 +11,7 @@ import { MachineCardSkeleton, OfferedModelsSkeleton } from "./skeletons"
 import type { OfferedModel } from "./expanding-model"
 import { useRecommendedSelection } from "./recommended-for-your-machine"
 import type { Recommendation } from "./recommendations"
-import { HARDWARE_BENCHMARK_TITLE } from "./benchmark"
+import { hardwareBenchmarkTitle } from "./benchmark"
 import { downloadContents } from "./data"
 import type { UnrunnableFile } from "./your-models"
 import type { MachineView, QuantView } from "./view"
@@ -36,12 +37,15 @@ export interface PreparationStep {
 }
 
 /** What the service does before it can recommend, in order. */
-export const preparationLabels = [
-  "Starting Magnitude",
-  "Reading your hardware",
-  "Looking for models already on this computer",
-  HARDWARE_BENCHMARK_TITLE,
-] as const
+export const preparationLabels = (): readonly string[] => {
+  const tt = t().models
+  return [
+    tt.startingModelDock,
+    tt.readingHardware,
+    tt.lookingForModels,
+    hardwareBenchmarkTitle(),
+  ] as const
+}
 
 export function PreparationProgress({ steps }: { steps: readonly PreparationStep[] }) {
   return <div role="status" aria-live="polite" className={cn(cardClass, "mt-3 px-5 py-4")}>
@@ -68,7 +72,7 @@ export function PreparationProgress({ steps }: { steps: readonly PreparationStep
 /** Onboarding before the app has reached the service: the first step under way, the rest to come. */
 export function OnboardingStarting() {
   return <Onboarding machine={null} discovered={[]} unrunnable={[]} recommendations={[]} roomNote={null} usOnly={false} setUsOnly={() => {}} owned={new Set()}
-    preparation={preparationLabels.map((label, index) => ({ label, detail: null, fraction: null, state: index === 0 ? "active" : "pending" }))}
+    preparation={preparationLabels().map((label, index) => ({ label, detail: null, fraction: null, state: index === 0 ? "active" : "pending" }))}
     onDownload={() => {}} onUse={() => {}} onFinish={() => {}} />
 }
 
@@ -137,10 +141,10 @@ export function OnboardingSurface({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4 dark:border-slate-750">
         <div className="min-w-0">
           {inDialog
-            ? <DialogTitle className="font-heading text-lg font-semibold">Start with a model</DialogTitle>
-            : <h1 className="font-heading text-lg font-semibold">Start with a model</h1>}
+            ? <DialogTitle className="font-heading text-lg font-semibold">{t().models.startWithAModel}</DialogTitle>
+            : <h1 className="font-heading text-lg font-semibold">{t().models.startWithAModel}</h1>}
           <p className="mt-0.5 text-xs text-slate-500">
-            You can switch models or add more anytime in Models
+            {t().modelsPage.onboardingHint}
           </p>
         </div>
 
@@ -149,7 +153,7 @@ export function OnboardingSurface({
             <button
               type="button"
               onClick={onUseExisting ?? onFinish}
-              className="group inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition-colors hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-400 dark:hover:text-blue-400"
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-400"
             >
               <FolderOpenIcon aria-hidden="true" className="size-3.5 text-slate-400 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400" />
               <span>Existing ({existingCount})</span>
@@ -168,7 +172,7 @@ export function OnboardingSurface({
           <button
             type="button"
             onClick={onFinish}
-            className="cursor-pointer font-medium text-slate-400 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-500 dark:hover:text-slate-200"
+            className="cursor-pointer rounded-md px-1.5 py-1 font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             Skip
           </button>
@@ -183,9 +187,9 @@ export function OnboardingSurface({
 
         <section className="mt-5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-sm font-semibold text-slate-900 dark:text-slate-100">Recommended for your machine</h2>
+            <h2 className="font-heading text-sm font-semibold text-slate-900 dark:text-slate-100">{t().models.recommendedForYourMachine}</h2>
             {!measuring && recommendations.length > 1 && (
-              <div role="tablist" aria-label="Recommended picks" className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-750 dark:bg-slate-850">
+              <div role="tablist" aria-label={t().modelsPage.recommendedPicks} className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5 text-xs shadow-xs dark:border-slate-750 dark:bg-slate-850 dark:shadow-none">
                 {recommendations.map(({ model }, index) => {
                   const isActive = picked?.key === model.key
                   return (
@@ -223,7 +227,7 @@ export function OnboardingSurface({
           {measuring ? (
             <OfferedModelsSkeleton count={1} firstOpened />
           ) : picked && pickedQuant ? (
-            <div className="overflow-hidden rounded-xl border border-blue-500 bg-white ring-1 ring-blue-500/30 dark:border-blue-400 dark:bg-slate-850">
+            <div className="overflow-hidden rounded-xl border border-blue-500 bg-white shadow-sm ring-1 ring-blue-500/30 dark:border-blue-400 dark:bg-slate-850 dark:shadow-none">
               <div className="flex items-center gap-3.5 px-4 py-3.5">
                 <LabMark lab={picked.lab} className="size-9" />
                 <div className="min-w-0 flex-1">
@@ -233,7 +237,7 @@ export function OnboardingSurface({
                       <StarIcon weight="fill" aria-hidden="true" className="size-2.5" />
                       Pick #{activeRank}
                     </span>
-                    {owned.has(pickedQuant.key) && <Badge>Downloaded</Badge>}
+                    {owned.has(pickedQuant.key) && <Badge>{t().models.downloaded}</Badge>}
                   </div>
                   {quantLine && (
                     <p className="mt-0.5 truncate text-xs text-slate-500">{quantLine}</p>
@@ -293,9 +297,9 @@ export function OnboardingSurface({
         <div className="min-w-0 flex-1">{storage}</div>
         <div className="flex shrink-0 items-center gap-3">
           {measuring ? (
-            <Button disabled><DownloadSimpleIcon />Download</Button>
+            <Button disabled><DownloadSimpleIcon />{t().models.download}</Button>
           ) : picked && pickedQuant && owned.has(pickedQuant.key) ? (
-            <Button onClick={() => onUse(pickedQuant)}>Start chatting</Button>
+            <Button onClick={() => onUse(pickedQuant)}>{t().models.startChatting}</Button>
           ) : picked && pickedQuant ? (
             <>
               {downloadContents(picked, pickedQuant) && (
@@ -303,11 +307,11 @@ export function OnboardingSurface({
               )}
               <Button disabled={!pickedQuant.fits || pickedQuant.missingDiskBytes > 0} onClick={() => onDownload(picked, pickedQuant)}>
                 <DownloadSimpleIcon />
-                Download {formatStorageSize(pickedQuant.downloadBytes)}
+                {t().modelsPage.downloadSize.replace("{size}", formatStorageSize(pickedQuant.downloadBytes))}
               </Button>
             </>
           ) : (
-            <Button onClick={onFinish}>Continue</Button>
+            <Button onClick={onFinish}>{t().models.continue}</Button>
           )}
         </div>
       </div>

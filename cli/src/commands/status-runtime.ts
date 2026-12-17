@@ -74,7 +74,7 @@ const portAccount = Effect.gen(function* () {
 /**
  * The service answering on this computer's own port when this account has no application of its
  * own: another account's app, `serve` or server. Isolated profiles use their own ports, so they
- * never mistake another Magnitude on the default port for theirs. One this account runs isn't elsewhere.
+ * never mistake another ModelDock on the default port for theirs. One this account runs isn't elsewhere.
  */
 const readElsewhere: Effect.Effect<Option.Option<{ readonly health: AcnHealthResponse; readonly elsewhere: Elsewhere }>> = desktopIsolatedProfile ? Effect.succeed(Option.none()) : Effect.gen(function* () {
   const response = yield* HttpClient.get(`${desktopServiceOrigin}/health`)
@@ -163,7 +163,7 @@ const listeningAddress = (status: ServiceStatusPresentation) => {
 }
 
 export const renderStatus = (status: ServiceStatusPresentation): string => [
-  "Magnitude service",
+  "ModelDock service",
   `  Runtime         ${status.status}`,
   ...Option.match(status.retrying, { onNone: () => [], onSome: retry => [
     `  Retrying        ${retry.message} Trying again ${retry.inSeconds === 0 ? "now" : `in ${retry.inSeconds} s`}.`] }),
@@ -191,11 +191,11 @@ export const renderStatus = (status: ServiceStatusPresentation): string => [
   ...Option.match(status.reach, { onNone: () => [], onSome: reach => ["", ...renderServerReach(reach).map(line => `  ${line}`)] }),
   ...Option.match(status.imageNotice, { onNone: () => [], onSome: notice => ["", notice] }),
   ...Option.match(status.elsewhere, { onNone: () => [], onSome: other => other._tag === "OtherAccount" ? ["",
-    `Magnitude is running on this computer for another account (${other.account}). This account can't see or control it;`,
+    `ModelDock is running on this computer for another account (${other.account}). This account can't see or control it;`,
     "that account can quit it."]
-    : ["", "Another Magnitude is answering on this computer's port, outside this profile. This account can't see or control it."] }),
+    : ["", "Another ModelDock is answering on this computer's port, outside this profile. This account can't see or control it."] }),
   ...(Option.isNone(status.owner) && Option.isNone(status.elsewhere) ? [
-    "", "Not running", "Run `magnitude serve`, or open the Magnitude desktop app if it's installed.",
+    "", "Not running", "Run `magnitude serve`, or open the ModelDock desktop app if it's installed.",
   ] : []),
   "",
 ].join("\n")

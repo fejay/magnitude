@@ -7,7 +7,7 @@ export type CliModelsClient = Pick<MagnitudeClient, "models" | "huggingFace"> & 
   readonly configuration?: Pick<MagnitudeClient["configuration"], "getGpuDevices" | "setGpuDevices">
 }
 
-/** How inference commands reach the service; by default the running Magnitude service, acquired only when a command needs it. */
+/** How inference commands reach the service; by default the running ModelDock service, acquired only when a command needs it. */
 export class CliModelsConnection extends Context.Reference<CliModelsConnection>()("CliModelsConnection", {
   defaultValue: (): { readonly connect: Effect.Effect<CliModelsClient, unknown, Scope.Scope> } => ({
     connect: Effect.map(existingAcnConnection, ({ client }) => client),

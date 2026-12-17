@@ -1,10 +1,10 @@
 # Custom models
 
-Magnitude runs any GGUF whose model family the engine has kernels for, not only the models it recommends:
+ModelDock runs any GGUF whose model family the engine has kernels for, not only the models it recommends:
 other quantizations, finetunes, merges, and abliterated or uncensored versions. Models come from
 two places:
 
-- **Hugging Face, through Magnitude.** `models pull owner/repo[:QUANT]` downloads into Magnitude's
+- **Hugging Face, through ModelDock.** `models pull owner/repo[:QUANT]` downloads into ModelDock's
   own store. `models rm` deletes that copy.
 - **Found on this computer.** The Hugging Face cache, LM Studio, the llama.cpp cache, Ollama, and
   folders you add are scanned for GGUFs. These files belong to their apps; `models hide` hides a
@@ -28,7 +28,7 @@ magnitude models load <model-id>
 
 `models search` lists repositories with the base model each derives from (fine-tune, merge, adapter
 or quant of it), the recommended quant with its size, estimated speed and placement on this
-computer, and downloads. Results whose architecture Magnitude doesn't run follow in their own table
+computer, and downloads. Results whose architecture ModelDock doesn't run follow in their own table
 with the architecture and the reason. `models show <model-id>` of a recommended model lists its other
 quants and prints the search that finds other versions.
 
@@ -41,7 +41,7 @@ depth, the drafter choices, and the exact command to download.
 
 `models pull` with no quant picks the recommended version and says so. It pins the repository's
 current commit and prints the model ID. If that version is already on this computer, only the
-drafter downloads. A version Magnitude can't run is refused with the reason; one that needs more
+drafter downloads. A version ModelDock can't run is refused with the reason; one that needs more
 memory than this computer can provide is refused unless you pass `--force`. A gated repository
 says what it needs: run `magnitude hf login` to sign in, or accept the model's terms on
 its Hugging Face page (some models also need the author's approval), then try again. A recommended model's ID downloads or updates that model. A custom model ID updates
@@ -50,7 +50,7 @@ its recommended model's drafter.
 
 ## Drafters
 
-Every model that runs gets the best drafter known to work with it. Only drafters Magnitude can
+Every model that runs gets the best drafter known to work with it. Only drafters ModelDock can
 stand behind are chosen automatically, and the first one the engine binds, in this order, is
 preselected:
 
@@ -60,7 +60,7 @@ preselected:
 4. no drafter.
 
 Within one source, methods go LiLiCorr, DFlash2, DSpark, DFlash, a separate MTP file, then built-in MTP heads,
-and ties go to the smaller download. Magnitude never searches Hugging Face for drafters. A drafter
+and ties go to the smaller download. ModelDock never searches Hugging Face for drafters. A drafter
 you name is checked like the others but is never chosen automatically.
 
 `--drafter` on `models pull`, and `models drafter <model-id> <drafter>`, take:
@@ -105,15 +105,15 @@ generation is never interrupted.
 ## What's on this computer
 
 `models list` lists recommended models on this computer and every custom model with its quant, size,
-estimated speed, served context (marked when below the model's own), source (Magnitude, HF cache,
+estimated speed, served context (marked when below the model's own), source (ModelDock, HF cache,
 LM Studio, llama.cpp, Ollama, or folder) and status, then counts the models that can't run in
-Magnitude and hidden models, and ends with the assessment progress. `--all` lists both: models that
+ModelDock and hidden models, and ends with the assessment progress. `--all` lists both: models that
 can't run with a plain reason, such as "No kernels for the deepseek4 architecture" or "Uses IQ1_M
-weights, which Magnitude doesn't support yet", and hidden models marked `Hidden`. `models show <model-id>`
+weights, which ModelDock doesn't support yet", and hidden models marked `Hidden`. `models show <model-id>`
 of a model that can't run shows where it is and why. `models unhide` shows a hidden model again.
 
 `models folders list` shows the automatic locations and your own folders, each directory with its
-status: Found, Off, Not found, or Can't read. A directory Magnitude can't read is followed by what
+status: Found, Off, Not found, or Can't read. A directory ModelDock can't read is followed by what
 to do, such as giving your account read access to a system Ollama service's folder or setting
 `OLLAMA_MODELS` to a folder you can read. `models folders add <path>` watches a folder: GGUFs added
 later appear and deleted ones disappear. `models folders remove <path>` stops watching it.

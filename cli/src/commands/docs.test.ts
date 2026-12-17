@@ -5,7 +5,7 @@ import {
   resolveDocumentationCommand,
 } from "./docs"
 
-describe("Magnitude documentation", () => {
+describe("ModelDock documentation", () => {
   it("renders the complete topic directory in registry order", () => {
     const directory = renderDocumentationDirectory()
 
@@ -76,7 +76,7 @@ describe("Magnitude documentation", () => {
     expect(result.output).toContain(
       "None (usually slowest) -> MTP -> DFlash -> DSpark -> DFlash2 -> LiLiCorr (usually fastest)",
     )
-    expect(result.output).toContain("Magnitude then activates the method automatically")
+    expect(result.output).toContain("ModelDock then activates the method automatically")
     expect(result.output).toContain("typical ordering, not a guarantee")
   })
 
@@ -118,7 +118,7 @@ describe("Magnitude documentation", () => {
     expect(result._tag).toBe("Failure")
     if (result._tag === "Success") return
     expect(result.error).toContain(
-      "Unknown Magnitude documentation topic: CUSTOM-ENDPOINTS",
+      "Unknown ModelDock documentation topic: CUSTOM-ENDPOINTS",
     )
     expect(result.error).toContain("custom-endpoints")
   })

@@ -5,6 +5,8 @@ import { CountryCodeSchema, type LocalModel, type RecommendedModel, type RoomSho
 import { useAgentClient, useLocalInferenceHardware, useLocalModels, type ServingMemory } from "@magnitudedev/client-common"
 import { hardwareBenchmarkView, type HardwareBenchmarkView } from "./benchmark"
 import { offeredFromRecommendation, runnableFamily } from "./data"
+import { bitWidthLabel } from "./parts"
+import { t } from "@/i18n/language-store"
 import type { OfferedModel } from "./expanding-model"
 import type { RunnableFamily } from "./explore-view"
 
@@ -65,13 +67,15 @@ export const recommendedForYourMachine = (offered: readonly OfferedRecommendatio
   const belowFloor = choices.length > 0 && !speedUnknown && !choices.some(entry => entry.recommendation.meetsTarget)
   return choices.map((entry, index) => {
     const have = entry.model.quants.find(quant => owned.has(quant.key))
-    const ownedNote = have ? (have.bits > 0 ? `You have the ${have.bits}-bit quant` : `You have ${have.name}`) : undefined
+    const ownedNote = have
+      ? (have.bits > 0 ? t().modelsPage.noteHaveQuant.replace("{bits}", bitWidthLabel(have.bits) ?? String(have.bits)) : t().modelsPage.noteHaveModel.replace("{name}", have.name))
+      : undefined
     return {
       model: entry.model,
       note: ownedNote
-        ?? (speedUnknown ? (index === 0 ? "Fits this computer; its speed can’t be measured here" : undefined)
-          : belowFloor ? (index === 0 ? "Fastest on this computer" : undefined)
-          : index === 0 ? "Smartest that runs well here" : entry === fastest ? "Fastest" : undefined),
+        ?? (speedUnknown ? (index === 0 ? t().modelsPage.noteSpeedUnknown : undefined)
+          : belowFloor ? (index === 0 ? t().modelsPage.noteFastestHere : undefined)
+          : index === 0 ? t().modelsPage.noteSmartest : entry === fastest ? t().modelsPage.noteFastest : undefined),
     }
   })
 }

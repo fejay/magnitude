@@ -394,6 +394,17 @@ pub(crate) fn build_metadata_http_client() -> Result<reqwest::Client, InventoryE
         .map_err(|error| InventoryError::Upstream(error.to_string()))
 }
 
+/// The official Hugging Face Hub endpoint. Any other endpoint is a mirror: a third party that a
+/// Hugging Face token is never presented to.
+const DEFAULT_HUB_ENDPOINT: &str = "https://huggingface.co";
+
+fn presents_hub_credential(config: &InventoryConfig) -> bool {
+    match config.hub_endpoint.as_deref() {
+        None => true,
+        Some(endpoint) => endpoint.trim_end_matches('/') == DEFAULT_HUB_ENDPOINT,
+    }
+}
+
 /// A Hub client presenting `token`, or an anonymous one. ICN starts with implicit Hub credentials
 /// disabled (`isolate_hub_credentials` in the service), so an anonymous client never picks up a
 /// token from the environment or the Hugging Face token file.
@@ -416,8 +427,10 @@ fn hub_client(config: &InventoryConfig, token: Option<String>) -> Result<HFClien
     if let Some(endpoint) = &config.hub_endpoint {
         builder = builder.endpoint(endpoint.clone());
     }
-    if let Some(token) = token {
-        builder = builder.token(token);
+    if presents_hub_credential(config) {
+        if let Some(token) = token {
+            builder = builder.token(token);
+        }
     }
     builder
         .build()
@@ -1053,6 +1066,9 @@ impl ManagedModelStore {
     }
 
     pub(crate) fn hub_credential(&self) -> Option<HubCredential> {
+        if !presents_hub_credential(&self.config) {
+            return None;
+        }
         self.hub_credential
             .read()
             .ok()
@@ -3223,6 +3239,39 @@ mod tests {
                 .expect("absolute model and cache roots");
 
         assert!(config.local_models.roots.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_mirror_source_never_presents_the_hub_credential() {
+        let temporary = tempfile::tempdir().expect("temporary root");
+        let official_root = temporary.path().join("official");
+        let mirror_root = temporary.path().join("mirror");
+
+        let official = ManagedModelStore::open_unbounded(
+            InventoryConfig::with_roots(official_root, temporary.path().join("official-cache"))
+                .expect("official roots"),
+        )
+        .await
+        .expect("official store");
+        official
+            .configure_hub_credential(Some("hf_secret".to_owned()))
+            .expect("credential");
+        assert_eq!(official.hub_token().as_deref(), Some("hf_secret"));
+
+        let mut mirror_config = InventoryConfig::with_roots(
+            mirror_root,
+            temporary.path().join("mirror-cache"),
+        )
+        .expect("mirror roots");
+        mirror_config.hub_endpoint = Some("https://hf-mirror.com".to_owned());
+        let mirror = ManagedModelStore::open_unbounded(mirror_config)
+            .await
+            .expect("mirror store");
+        mirror
+            .configure_hub_credential(Some("hf_secret".to_owned()))
+            .expect("credential");
+        assert_eq!(mirror.hub_token(), None);
+        assert!(mirror.hub_credential().is_none());
     }
 
     #[test]

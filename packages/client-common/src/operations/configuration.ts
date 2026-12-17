@@ -8,6 +8,10 @@ const GetModelStorage = query(Rpcs.getModelStorage, (client) => client.configura
 const SetModelStorage = mutation(Rpcs.setModelStorage, (client) => client.configuration.setModelStorage, {
   synchronize: () => QueryClient.invalidate(GetModelStorage.match({})),
 });
+const GetModelSource = query(Rpcs.getModelSource, (client) => client.configuration.getModelSource);
+const SetModelSource = mutation(Rpcs.setModelSource, (client) => client.configuration.setModelSource, {
+  synchronize: () => QueryClient.invalidate(GetModelSource.match({})),
+});
 const GetGpuDevices = query(Rpcs.getGpuDevices, (client) => client.configuration.getGpuDevices);
 const SetGpuDevices = mutation(Rpcs.setGpuDevices, (client) => client.configuration.setGpuDevices, {
   synchronize: () => Effect.all([
@@ -34,6 +38,8 @@ const CompleteOnboarding = mutation(Rpcs.completeOnboarding, (client) => client.
 export const Configuration = Group.make({
   GetModelStorage,
   SetModelStorage,
+  GetModelSource,
+  SetModelSource,
   GetGpuDevices,
   SetGpuDevices,
   BrowseDirectories,

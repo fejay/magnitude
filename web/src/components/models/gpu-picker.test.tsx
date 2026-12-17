@@ -152,11 +152,11 @@ describe("useMachineGpuPicker", () => {
 
   it("surfaces ServerSettingsFailed errors and dispatches changes when idle", () => {
     fake.value = Result.failure(
-      Cause.fail(new ServerSettingsFailed({ message: "Magnitude couldn't update GPU selection." })),
+      Cause.fail(new ServerSettingsFailed({ message: "ModelDock couldn't update GPU selection." })),
     )
     const picker = capturePicker(dualGpuHardware)
     expect(picker?.pending).toBe(false)
-    expect(picker?.error).toBe("Magnitude couldn't update GPU selection.")
+    expect(picker?.error).toBe("ModelDock couldn't update GPU selection.")
 
     picker?.onToggleGpu("cuda:1", false)
     expect(fake.setter).toHaveBeenCalledWith({ mode: "custom", deviceIds: ["cuda:0"] })

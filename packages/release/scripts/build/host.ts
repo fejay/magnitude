@@ -213,12 +213,16 @@ export const parseHostBuildArgs = (argv: readonly string[]): {
   readonly catalogRoot: string
   readonly outputRoot: string
   readonly skipDesktopLifecycle: boolean
+  readonly desktopOnly: boolean
 } => {
   let skipDesktopLifecycle = false
+  let desktopOnly = false
   const positional: string[] = []
   for (const arg of argv) {
     if (arg === "--skip-desktop-lifecycle") {
       skipDesktopLifecycle = true
+    } else if (arg === "--desktop-only") {
+      desktopOnly = true
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown host build flag: ${arg}`)
     } else {
@@ -231,6 +235,7 @@ export const parseHostBuildArgs = (argv: readonly string[]): {
     catalogRoot: resolve(positional[1] ?? "inference/target/catalog-inputs"),
     outputRoot: resolve(positional[2] ?? `release/${hostId}`),
     skipDesktopLifecycle,
+    desktopOnly,
   }
 }
 
@@ -238,8 +243,9 @@ export const buildHostArtifacts = async (
   hostId: HostId,
   catalogRoot: string,
   outputRoot: string,
-  options?: { readonly skipDesktopLifecycle?: boolean },
+  options?: { readonly skipDesktopLifecycle?: boolean; readonly desktopOnly?: boolean },
 ): Promise<void> => {
+  const desktopOnly = options?.desktopOnly ?? false
   const host = hostById(hostId)
   // Resolved before compiling so a missing or malformed publisher identity fails immediately.
   const desktopEnvironment = await Effect.runPromise(desktopBuildEnvironment(host.id))
@@ -265,7 +271,7 @@ export const buildHostArtifacts = async (
 
   // Track A (Rust inference) and Track B (JS CLI -> ACN -> Desktop + OS packaging) have disjoint inputs
   // and build directories, so overlapping them hides JS/Desktop/notarization behind Cargo compilation.
-  const inferenceTrack = (async () => {
+  const inferenceTrack = desktopOnly ? undefined : (async () => {
     const inference = await buildInferenceBinary({ host, profile: "release", diagnostics: "all" })
     await verifyOwnedLoaderPaths({
       host: host.id,
@@ -351,6 +357,18 @@ export const buildHostArtifacts = async (
     if (host.id.startsWith("darwin-")) {
       const darwinHost = Schema.decodeUnknownSync(Schema.Literal("darwin-arm64", "darwin-x64"))(host.id)
       const arch = darwinHost === "darwin-arm64" ? "arm64" : "x64"
+      const desktopTask = (async () => {
+        const packages = await runAppleBuild(buildDesktopApplication({
+          service: acn, cli, outputDirectory: resolve(output, ".desktop-build"),
+          version, revision: ACN_COORDINATION_REVISION, target: { platform: "darwin", arch },
+        }))
+        if (packages.length !== 1) throw new Error("Desktop packaging did not produce exactly one host application")
+        return runAppleBuild(buildDesktopDmg({ app: resolve(packages[0]!, "Magnitude.app"), output, host: darwinHost }))
+      })()
+      if (desktopOnly) {
+        const desktop = await desktopTask
+        return { desktopOnly: true as const, desktopArtifacts: [desktop.artifact, desktop.updateArtifact] }
+      }
       // Run all 4 Apple packaging + notarization tracks concurrently (local codesign calls are serialized via withCodesignLock).
       const [cliResult, appResult, desktopResult, cliOnlyResult] = await Promise.all([
         (async () => {
@@ -370,14 +388,7 @@ export const buildHostArtifacts = async (
           const artifact = await buildAcnArtifact(acnSources)
           return { artifact, notarization }
         })(),
-        (async () => {
-          const packages = await runAppleBuild(buildDesktopApplication({
-            service: acn, cli, outputDirectory: resolve(output, ".desktop-build"),
-            version, revision: ACN_COORDINATION_REVISION, target: { platform: "darwin", arch },
-          }))
-          if (packages.length !== 1) throw new Error("Desktop packaging did not produce exactly one host application")
-          return runAppleBuild(buildDesktopDmg({ app: resolve(packages[0]!, "Magnitude.app"), output, host: darwinHost }))
-        })(),
+        desktopTask,
         (async () => {
           const cliOnly = await runAppleBuild(stageCliOnlyPayload({ host, cli, service: acn, stage: resolve(output, ".cli-only"), output }))
           await verifyAppleDeploymentTarget(host.id, cliOnly.sources.filter((source) => source.mode === 0o755).map((source) => source.source))
@@ -386,6 +397,7 @@ export const buildHostArtifacts = async (
         })(),
       ])
       return {
+        desktopOnly: false as const,
         cliArtifact: cliResult.artifact,
         acnArtifact: appResult.artifact,
         cliOnlyArtifact: cliOnlyResult.artifact,
@@ -399,22 +411,26 @@ export const buildHostArtifacts = async (
 
     if (host.id.startsWith("linux-")) {
       const arch = host.id === "linux-arm64-gnu" ? "arm64" : "x64"
+      const desktopTask = Effect.runPromise(Effect.gen(function* () {
+        const applications = yield* buildDesktopApplication({
+          service: acn, cli, outputDirectory: resolve(output, ".desktop-build"),
+          version, revision: ACN_COORDINATION_REVISION, target: { platform: "linux", arch },
+        })
+        if (applications.length !== 1) return yield* new DesktopBuildFailed({ message: "Desktop packaging did not produce exactly one Linux application" })
+        const installers = yield* Effect.forEach(
+          linuxPackageFormats(arch),
+          (format) => buildLinuxDesktopInstaller({
+            app: applications[0]!, output, arch, format, version, revision: ACN_COORDINATION_REVISION,
+          }),
+          { concurrency: "unbounded" },
+        )
+        return installers.map((installer) => installer.artifact)
+      }).pipe(Effect.provide(BunContext.layer)))
+      if (desktopOnly) {
+        return { desktopOnly: true as const, desktopArtifacts: await desktopTask }
+      }
       const [desktopArtifacts, cliArtifact, acnArtifact, cliOnlyArtifact] = await Promise.all([
-        Effect.runPromise(Effect.gen(function* () {
-          const applications = yield* buildDesktopApplication({
-            service: acn, cli, outputDirectory: resolve(output, ".desktop-build"),
-            version, revision: ACN_COORDINATION_REVISION, target: { platform: "linux", arch },
-          })
-          if (applications.length !== 1) return yield* new DesktopBuildFailed({ message: "Desktop packaging did not produce exactly one Linux application" })
-          const installers = yield* Effect.forEach(
-            linuxPackageFormats(arch),
-            (format) => buildLinuxDesktopInstaller({
-              app: applications[0]!, output, arch, format, version, revision: ACN_COORDINATION_REVISION,
-            }),
-            { concurrency: "unbounded" },
-          )
-          return installers.map((installer) => installer.artifact)
-        }).pipe(Effect.provide(BunContext.layer))),
+        desktopTask,
         buildCliArtifact(),
         buildAcnArtifact([{ path: `bin/${ACN_EXECUTABLE_NAME}${host.executableExtension}`, source: acn, mode: 0o755 }]),
         (async () => {
@@ -423,6 +439,7 @@ export const buildHostArtifacts = async (
         })(),
       ])
       return {
+        desktopOnly: false as const,
         cliArtifact,
         acnArtifact,
         cliOnlyArtifact,
@@ -451,6 +468,9 @@ export const buildHostArtifacts = async (
           revision: ACN_COORDINATION_REVISION, output,
         })
       }).pipe(Effect.provide(BunContext.layer)))
+      if (desktopOnly) {
+        return { desktopOnly: true as const, desktopArtifacts: [installer.artifact] as readonly ReleaseArtifact[] }
+      }
       const cliOnly = await runAppleBuild(stageCliOnlyPayload({ host, cli, service: acn, stage: resolve(output, ".cli-only"), output }))
       const [cliArtifact, acnArtifact, cliOnlyArtifact] = await Promise.all([
         buildCliArtifact(),
@@ -458,6 +478,7 @@ export const buildHostArtifacts = async (
         buildCliOnlyArtifact(cliOnly.sources),
       ])
       return {
+        desktopOnly: false as const,
         cliArtifact,
         acnArtifact,
         cliOnlyArtifact,
@@ -473,6 +494,12 @@ export const buildHostArtifacts = async (
   })()
 
   const [inferenceResult, platformResult] = await Promise.all([inferenceTrack, platformTrack])
+  if (platformResult.desktopOnly) {
+    // Desktop-only builds ship no archives: no inference signing, no archive smoke, no Apple receipt.
+    await rm(resolve(output, ".desktop-build"), { recursive: true, force: true })
+    return
+  }
+  if (inferenceResult === undefined) throw new Error("Full host build ran without the inference track")
   let icnArtifact = inferenceResult.icnArtifact
   if (icnArtifact === undefined) {
     // Sign Windows inference binary after Track B finishes so signtool never runs concurrently.
@@ -530,6 +557,6 @@ if (import.meta.main) {
     parsed.hostId,
     parsed.catalogRoot,
     parsed.outputRoot,
-    { skipDesktopLifecycle: parsed.skipDesktopLifecycle },
+    { skipDesktopLifecycle: parsed.skipDesktopLifecycle, desktopOnly: parsed.desktopOnly },
   )
 }

@@ -1,9 +1,9 @@
 import { Cause, Option, Schema } from "effect"
 import { DataFolderUnusable } from "@magnitudedev/daemon-management/desktop-native"
 
-export const STARTUP_FAILED = "Quit Magnitude and open it again. If it still won’t start, reinstall the application. Your downloaded models and configuration are stored separately."
+export const STARTUP_FAILED = "Quit ModelDock and open it again. If it still won’t start, reinstall the application. Your downloaded models and configuration are stored separately."
 
-export const RUNNING_FROM_DISK_IMAGE = "Magnitude is running from its disk image. Drag it to your Applications folder, then open it from there."
+export const RUNNING_FROM_DISK_IMAGE = "ModelDock is running from its disk image. Drag it to your Applications folder, then open it from there."
 
 export class RunningFromDiskImage extends Schema.TaggedError<RunningFromDiskImage>()("RunningFromDiskImage", {}) {
   override get message() { return RUNNING_FROM_DISK_IMAGE }

@@ -1,4 +1,4 @@
-import { useState } from "react"
+﻿import { useState } from "react"
 import { Cause, Effect, Exit, Option } from "effect"
 import { Result, useAtomSet, useAtomValue } from "@effect-atom/atom-react"
 import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react"
@@ -16,10 +16,11 @@ import { SettingsRow } from "./settings-row"
 import { HuggingFaceLogo } from "./model-logo"
 import { SkeletonLine } from "./page-skeletons"
 import type { CandidateNotice } from "./candidate-errors"
+import { t } from "@/i18n/language-store"
 
-const failureNotice = (cause: Cause.Cause<unknown>, title: string): NoticeContent => Option.match(Cause.failureOption(cause), {
-  onSome: error => ({ title, description: error instanceof HuggingFaceSignInFailed ? error.message : "Couldn’t reach the Magnitude service. Try again." }),
-  onNone: () => ({ title, description: "Try again." }),
+const failureNotice = (cause: Cause.Cause<unknown>, title: string, unreachable: string): NoticeContent => Option.match(Cause.failureOption(cause), {
+  onSome: error => ({ title, description: error instanceof HuggingFaceSignInFailed ? error.message : unreachable }),
+  onNone: () => ({ title, description: unreachable }),
 })
 
 /** A device sign-in this window started: the code to enter, the page to enter it on, and when the code expires. */
@@ -62,7 +63,7 @@ export function useHuggingFaceSignIn() {
       ? () => void startBrowser({}).then(exit => { if (Exit.isSuccess(exit)) openExternalUrl(exit.value.authorizationUrl) })
       : () => startDevice({}),
     starting: starting.waiting,
-    failure: Result.isFailure(starting) && !starting.waiting ? failureNotice(starting.cause, "Couldn’t start signing in to Hugging Face") : undefined,
+    failure: Result.isFailure(starting) && !starting.waiting ? failureNotice(starting.cause, t().settingsPage.couldntStartSignIn, t().settingsPage.couldntReachService) : undefined,
     deviceCode: code,
     copyCode: (): Promise<boolean> => Option.match(code, {
       onNone: () => Promise.resolve(false),
@@ -78,16 +79,16 @@ const expiryTime = (expiresAt: number) => new Date(expiresAt).toLocaleTimeString
 export function DeviceCodePanel({ code, onCopy, onOpen }: { code: DeviceCode; onCopy: () => Promise<boolean>; onOpen: () => void }) {
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle")
   return <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900">
-    <p className="m-0 text-xs text-slate-600 dark:text-slate-400">Enter this code on Hugging Face</p>
+    <p className="m-0 text-xs text-slate-600 dark:text-slate-400">{t().settingsPage.enterCodeOnHuggingFace}</p>
     <div className="mt-1.5 flex flex-wrap items-center gap-2">
-      <code aria-label="Hugging Face sign-in code" className="mr-1 select-all font-mono text-2xl font-semibold tracking-[0.15em] text-slate-900 dark:text-slate-100">{code.userCode}</code>
+      <code aria-label={t().settingsPage.signInCodeAria} className="mr-1 select-all font-mono text-2xl font-semibold tracking-[0.15em] text-slate-900 dark:text-slate-100">{code.userCode}</code>
       <Button size="sm" variant="outline" onClick={() => void onCopy().then(ok => setCopied(ok ? "copied" : "failed"))}>
-        {copied === "copied" ? <CheckIcon aria-hidden="true" className="text-green-600" /> : <CopyIcon aria-hidden="true" />}{copied === "copied" ? "Copied" : "Copy"}
+        {copied === "copied" ? <CheckIcon aria-hidden="true" className="text-green-600" /> : <CopyIcon aria-hidden="true" />}{copied === "copied" ? t().settingsPage.copied : t().settingsPage.copy}
       </Button>
-      <Button size="sm" onClick={onOpen}>Open huggingface.co<ArrowUpRightIcon aria-hidden="true" /></Button>
+      <Button size="sm" onClick={onOpen}>{t().settingsPage.openHuggingFaceCo}<ArrowUpRightIcon aria-hidden="true" /></Button>
     </div>
-    <p className="mt-1.5 mb-0 text-xs text-slate-500">The code expires at {expiryTime(code.expiresAt)}.</p>
-    {copied === "failed" && <p role="alert" className="mt-1 mb-0 text-xs text-red-700 dark:text-red-300">Couldn’t copy the code. Select it and copy it yourself.</p>}
+    <p className="mt-1.5 mb-0 text-xs text-slate-500">{t().settingsPage.codeExpiresAt.replace("{time}", expiryTime(code.expiresAt))}</p>
+    {copied === "failed" && <p role="alert" className="mt-1 mb-0 text-xs text-red-700 dark:text-red-300">{t().settingsPage.couldntCopyCode}</p>}
   </div>
 }
 
@@ -116,13 +117,13 @@ export function HuggingFaceRowView({ account, pending, notice, deviceCode, onSig
 }) {
   if (!Result.isSuccess(account)) return <SettingsRow label={huggingFaceLabel}
     hint={Result.isFailure(account) ? undefined : <SkeletonLine className="h-4 text-xs" width="220px" />}
-    alert={Result.isFailure(account) ? <ErrorNotice title="Couldn’t read your Hugging Face account" description="Check the service in Settings, then try again." /> : undefined} />
+    alert={Result.isFailure(account) ? <ErrorNotice title={t().settingsPage.couldntReadHuggingFaceAccount} description={t().settingsPage.checkServiceThenTryAgain} /> : undefined} />
   const current = account.value
   const code = visibleDeviceCode(current, deviceCode, Date.now())
   return <SettingsRow label={huggingFaceLabel} hint={<AccountHint account={current} />} alert={notice && <ErrorNotice {...notice} />}
-    control={current._tag === "SignedOut" ? <Button size="sm" variant="outline" disabled={pending} onClick={onSignIn}>Sign in</Button>
-      : current._tag === "SigningIn" ? <Button size="sm" variant="outline" disabled={pending} onClick={onCancel}>Cancel</Button>
-      : <Button size="sm" variant="outline" disabled={pending} onClick={onSignOut}>Sign out</Button>}>
+    control={current._tag === "SignedOut" ? <Button size="sm" variant="outline" disabled={pending} onClick={onSignIn}>{t().settingsPage.signIn}</Button>
+      : current._tag === "SigningIn" ? <Button size="sm" variant="outline" disabled={pending} onClick={onCancel}>{t().settingsPage.cancel}</Button>
+      : <Button size="sm" variant="outline" disabled={pending} onClick={onSignOut}>{t().settingsPage.signOut}</Button>}>
     {Option.isSome(code) && <DeviceCodePanel key={code.value.attemptId} code={code.value} onCopy={onCopyCode} onOpen={onOpenVerification} />}
   </SettingsRow>
 }
@@ -139,8 +140,8 @@ export function HuggingFaceRow() {
   const notice = Option.match(tag, {
     onNone: () => undefined,
     onSome: current => current === "SignedOut" ? failure
-      : current === "SigningIn" && Result.isFailure(cancelling) && !cancelling.waiting ? { title: "Couldn’t cancel signing in", description: "Try again." }
-      : current === "SignedIn" && Result.isFailure(signingOut) && !signingOut.waiting ? failureNotice(signingOut.cause, "Couldn’t sign out of Hugging Face")
+      : current === "SigningIn" && Result.isFailure(cancelling) && !cancelling.waiting ? { title: t().settingsPage.couldntCancelSignIn, description: t().settingsPage.tryAgain }
+      : current === "SignedIn" && Result.isFailure(signingOut) && !signingOut.waiting ? failureNotice(signingOut.cause, t().settingsPage.couldntSignOutHuggingFace, t().settingsPage.couldntReachService)
       : undefined,
   })
   return <HuggingFaceRowView account={account} pending={starting || cancelling.waiting || signingOut.waiting} notice={notice} deviceCode={deviceCode}
@@ -160,15 +161,15 @@ export function HuggingFaceAccessActions({ error, account, starting, onSignIn, o
   onSignIn: () => void
   onRetry: (() => void) | undefined
 }) {
-  const retry = onRetry && <NoticeAction onClick={onRetry}>Try again</NoticeAction>
+  const retry = onRetry && <NoticeAction onClick={onRetry}>{t().settingsPage.tryAgain}</NoticeAction>
   if (error.access === "AcceptTerms") return <>
-    <a href={huggingFaceRepositoryUrl(error.repository)} target="_blank" rel="noreferrer" className={linkAction}>Open on Hugging Face<ArrowUpRightIcon aria-hidden="true" className="size-3" /></a>
+    <a href={huggingFaceRepositoryUrl(error.repository)} target="_blank" rel="noreferrer" className={linkAction}>{t().settingsPage.openOnHuggingFace}<ArrowUpRightIcon aria-hidden="true" className="size-3" /></a>
     {retry}
   </>
   const state = Option.map(account, current => current._tag)
   return <>
     {Option.isSome(account) && account.value._tag === "SigningIn" ? <NoticeAction disabled onClick={onSignIn}>{huggingFaceAccountSummary(account.value)}</NoticeAction>
-      : !Option.contains(state, "SignedIn") && <NoticeAction disabled={starting} onClick={onSignIn}>Sign in</NoticeAction>}
+      : !Option.contains(state, "SignedIn") && <NoticeAction disabled={starting} onClick={onSignIn}>{t().settingsPage.signIn}</NoticeAction>}
     {retry}
   </>
 }
@@ -188,5 +189,5 @@ function HuggingFaceAccessNotice({ notice, error, onRetry }: { notice: Candidate
 /** A candidate failure with Try again when it may clear, and Hugging Face's sign-in or terms when a gated repository needs them. */
 export function CandidateErrorNotice({ notice, onRetry }: { notice: CandidateNotice; onRetry?: () => void }) {
   if (notice.access) return <HuggingFaceAccessNotice notice={notice} error={notice.access} onRetry={onRetry} />
-  return <ErrorNotice {...notice} actions={notice.retryable && onRetry ? <NoticeAction onClick={onRetry}>Try again</NoticeAction> : undefined} />
+  return <ErrorNotice {...notice} actions={notice.retryable && onRetry ? <NoticeAction onClick={onRetry}>{t().settingsPage.tryAgain}</NoticeAction> : undefined} />
 }

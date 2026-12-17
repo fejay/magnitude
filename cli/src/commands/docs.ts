@@ -15,7 +15,7 @@ class DocumentationTopicNotFound extends Data.TaggedError("DocumentationTopicNot
 }> {}
 
 export const renderDocumentationDirectory = (): string => [
-  "Magnitude documentation",
+  "ModelDock documentation",
   "",
   "Usage: magnitude docs <topic-id>",
   "",
@@ -44,7 +44,7 @@ export const resolveDocumentationCommand = (
   return {
     _tag: "Failure",
     error: [
-      `Unknown Magnitude documentation topic: ${topicId}`,
+      `Unknown ModelDock documentation topic: ${topicId}`,
       "",
       "Available topics:",
       ...documentationTopics.map(({ id }) => `  ${id}`),
@@ -56,7 +56,7 @@ export const resolveDocumentationCommand = (
 export const registerDocsCommand = (program: Command): void => {
   program
     .command("docs")
-    .description("Read bundled documentation for Magnitude agents")
+    .description("Read bundled documentation for ModelDock agents")
     .argument("[topic-id]", "Documentation topic ID from `magnitude docs`")
     .allowExcessArguments(false)
     .action((topicId?: string) => {

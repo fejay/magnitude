@@ -17,6 +17,11 @@ export {
 export const AppearancePreference = Schema.Literal("system", "light", "dark")
 export type AppearancePreference = typeof AppearancePreference.Type
 
+export const LanguagePreference = Schema.Literal("en", "zh-Hans")
+export type LanguagePreference = typeof LanguagePreference.Type
+/** The language a fresh installation shows before anyone chooses one. */
+export const DEFAULT_LANGUAGE_PREFERENCE: LanguagePreference = "zh-Hans"
+
 export const ApplicationUpdateAction = Schema.Literal("status", "check", "download", "install", "discard", "pin", "unpin")
 export type ApplicationUpdateAction = typeof ApplicationUpdateAction.Type
 export class ApplicationUpdateControlFailed extends Schema.TaggedError<ApplicationUpdateControlFailed>()("ApplicationUpdateControlFailed", { message: Schema.String }) {}

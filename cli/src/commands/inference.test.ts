@@ -286,7 +286,7 @@ describe("recommendations, families, and assessment progress", () => {
     expect(renderRecommendations({ ...view, recommended: [model].map(recommendedModel), unmeasured: 3 }))
       .toContain("Measuring 3 more quants; recommendations may change.")
     const empty = renderRecommendations({ ...view, recommended: [], unmeasured: 1 }).split("\n")
-    expect(empty[0]).toBe("Magnitude is still measuring how models run on this computer.")
+    expect(empty[0]).toBe("ModelDock is still measuring how models run on this computer.")
     expect(empty[1]).toBe("Measuring 1 more quant; recommendations may change.")
     expect(renderRecommendations({ ...view, recommended: [], unmeasured: 0 }).split("\n")[0]).toBe("No models run on this computer.")
   })
@@ -304,13 +304,13 @@ describe("recommendations, families, and assessment progress", () => {
     ])
   })
 
-  it("lists the families Magnitude runs", () => {
+  it("lists the families ModelDock runs", () => {
     const families = [
       { name: "Qwen", developer: { lab: LabIdSchema.make("qwen"), name: "Alibaba", country: CountryCodeSchema.make("CN") }, architectures: ["qwen3", "qwen3moe"] as const, status: "Supported" as const },
       { name: "DeepSeek", developer: { lab: LabIdSchema.make("deepseek"), name: "DeepSeek", country: CountryCodeSchema.make("CN") }, architectures: ["deepseek4"] as const, status: "ComingSoon" as const },
     ]
     expect(renderFamilies(families)).toBe([
-      "Model families Magnitude runs; their finetunes run too",
+      "Model families ModelDock runs; their finetunes run too",
       "",
       "FAMILY    DEVELOPER  COUNTRY  ARCHITECTURES    STATUS",
       "Qwen      Alibaba    CN       qwen3, qwen3moe  Supported",
@@ -429,18 +429,18 @@ describe("Hugging Face search", () => {
     expect(output).toContain("Qwen Test Uncensored · Requires access on Hugging Face")
   })
 
-  it("lists results of architectures Magnitude doesn't run apart, with why", () => {
+  it("lists results of architectures ModelDock doesn't run apart, with why", () => {
     const response = makeSearchResponse({ results: [...makeSearchResponse().results, makeUnsupportedSearchResult()] })
     const output = renderSearch({ query: "qwen test", response, memory: "Device" })
     expect(output).toContain([
-      "Can't run in Magnitude",
+      "Can't run in ModelDock",
       "",
       "MODEL              ARCHITECTURE  REASON                               REPOSITORY",
-      "DeepSeek V4 Flash  deepseek4     Magnitude doesn't run deepseek4 yet  unsloth/DeepSeek-V4-Flash-GGUF",
+      "DeepSeek V4 Flash  deepseek4     ModelDock doesn't run deepseek4 yet  unsloth/DeepSeek-V4-Flash-GGUF",
     ].join("\n"))
-    expect(output.split("Can't run in Magnitude")[0]).not.toContain("DeepSeek")
+    expect(output.split("Can't run in ModelDock")[0]).not.toContain("DeepSeek")
     const only = renderSearch({ query: "deepseek", response: makeSearchResponse({ results: [makeUnsupportedSearchResult()] }), memory: "Device" })
-    expect(only).toContain("No Hugging Face models that run in Magnitude match \"deepseek\".")
+    expect(only).toContain("No Hugging Face models that run in ModelDock match \"deepseek\".")
     expect(only).not.toContain("See every quant")
   })
 })
@@ -473,7 +473,7 @@ describe("candidate inspection", () => {
       expect.stringMatching(/^DRAFTER\s+SIZE\s+VERDICT\s+NOTE\s+USE$/),
       expect.stringMatching(/^ {2}HauhauCS\/Qwen-Test-Uncensored-GGUF\/dflash\.gguf\s+1\.2 GB\s+Can't be used: Its drafter wasn't built for this model\s+In this repository\s+/),
     ])
-    expect(lines[22]).toMatch(/^\* Magnitude DFlash for Qwen Test\s+900 MB\s+Works · DFlash\s+Recommended · Trained for Qwen Test\s+magnitudedev\/Qwen3\.5-9B-DFlash-GGUF\/Qwen3\.5-9B-DFlash\.gguf$/)
+    expect(lines[22]).toMatch(/^\* ModelDock DFlash for Qwen Test\s+900 MB\s+Works · DFlash\s+Recommended · Trained for Qwen Test\s+magnitudedev\/Qwen3\.5-9B-DFlash-GGUF\/Qwen3\.5-9B-DFlash\.gguf$/)
     expect(lines[23]).toMatch(/^ {2}MTP heads\s+Included\s+Works · MTP\s+Built into this model\s+built-in$/)
     expect(lines[24]).toMatch(/^ {2}None\s+—\s+—\s+Run without a drafter\s+none$/)
     expect(lines.at(-3)).toBe("Download size: 24.3 GB (model 23.4 GB + drafter 900 MB)")
@@ -510,7 +510,7 @@ describe("candidate inspection", () => {
       models: [],
       memory: "Device",
     })
-    expect(output).toContain("Magnitude can't run this model: No kernels for the deepseek4 architecture.")
+    expect(output).toContain("ModelDock can't run this model: No kernels for the deepseek4 architecture.")
     expect(output).not.toContain("VERSION")
     expect(output).not.toContain("Download:")
   })
@@ -522,7 +522,7 @@ describe("candidate inspection", () => {
     expect(renderInspection({ inspection: tooLarge, drafters: [], models: [], memory: "Device" })).toContain("No version of this model runs on this computer. Every version is too large for this machine.")
     const nothingRuns = makeInspection({ versions: [makeInspection().versions[0]!, makeInspection().versions[3]!] })
     expect(renderInspection({ inspection: nothingRuns, drafters: [], models: [], memory: "Device" })).toContain(
-      "No version of this model runs on this computer. Some versions are too large for this machine, and Magnitude can't run the others: Uses Q2_K weights, which Magnitude doesn't support yet.",
+      "No version of this model runs on this computer. Some versions are too large for this machine, and ModelDock can't run the others: Uses Q2_K weights, which ModelDock doesn't support yet.",
     )
   })
 
@@ -535,7 +535,7 @@ describe("candidate inspection", () => {
     const tensors = Array.from({ length: 60 }, (_, index) => ({ _tag: "UnrecognizedTensor" as const, name: `blk.${index}.attn_k` }))
     expect(versionVerdict({ ...large!, assessment: Option.some({
       _tag: "Unsupported", environmentId: "environment", profile: { contextLength: 32_768 }, reasons: tensors, detail: "",
-    } as never) }, false)).toBe("Unsupported: Has parts Magnitude doesn't recognize (60 tensors)")
+    } as never) }, false)).toBe("Unsupported: Has parts ModelDock doesn't recognize (60 tensors)")
   })
 })
 
@@ -551,7 +551,7 @@ describe("pull and model mutations", () => {
   it("prints the chosen version, drafter, and model ID", () => {
     expect(renderPull({ _tag: "HuggingFace", repository: TEST_REPOSITORY, versionRequested: false, added: added("Started") })).toBe([
       `Downloading ${TEST_REPOSITORY}:Q4_K_P (the recommended version).`,
-      "Drafter: Magnitude DFlash for Qwen Test",
+      "Drafter: ModelDock DFlash for Qwen Test",
       `Model ID: ${ADDED_MODEL_ID}`,
       `Check progress: magnitude models show ${ADDED_MODEL_ID}`,
       "",
@@ -589,11 +589,11 @@ describe("pull and model mutations", () => {
     expect(renderSetDrafter({ modelId, drafter: Option.none(), drafterDownloadStarted: false }, "Auto"))
       .toBe(`No drafter is known to work with ${modelId}, so it runs without one.\n`)
     expect(renderRemoval(modelId, Option.some("hide")))
-      .toBe(`Hid ${modelId} from Magnitude. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`)
+      .toBe(`Hid ${modelId} from ModelDock. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`)
     expect(renderRemoval(FOUND_MODEL_ID, Option.some("hide")))
-      .toContain(`Hid ${FOUND_MODEL_ID} from Magnitude. Its files are untouched.`)
+      .toContain(`Hid ${FOUND_MODEL_ID} from ModelDock. Its files are untouched.`)
     expect(renderRemoval(ADDED_MODEL_ID, Option.some("delete")))
-      .toContain("Magnitude deleted only its own copy")
+      .toContain("ModelDock deleted only its own copy")
     expect(renderSetDrafter({ modelId, drafter: Option.some(makeDrafterCandidate()), drafterDownloadStarted: true }))
       .toContain(`Downloading the drafter.\nCheck progress: magnitude models show ${modelId}`)
     const onDisk = renderSetDrafter({ modelId, drafter: Option.some(makeDrafterCandidate({ onThisComputer: false })), drafterDownloadStarted: false })
@@ -641,7 +641,7 @@ describe("pull and model mutations", () => {
     })
     const cannot = await run(pull(unsupported.client, reference, pullReference(reference), drafterArgument("auto"), true))
     expect(cannot._tag === "Left" && (cannot.left as { message: string }).message)
-      .toBe("Magnitude can't run Q2_K: Uses Q2_K weights, which Magnitude doesn't support yet.")
+      .toBe("ModelDock can't run Q2_K: Uses Q2_K weights, which ModelDock doesn't support yet.")
   })
 
   it("keeps models pull of an Explore model on sync", async () => {
@@ -826,7 +826,7 @@ describe("models list and show", () => {
     if (installed.servingState._tag !== "Assessed") throw new Error("Expected an assessed fixture")
     const tooLarge = { ...installed, servingState: { ...installed.servingState, assessment: { ...doesNotFitAssessment(), totalRequiredBytes: 11.8e9 } } } as typeof installed
     const row = renderModelsList(statusView({ models: [tooLarge] })).split("\n").find((line) => line.includes(tooLarge.modelId))
-    expect(row).toMatch(/Doesn't fit\s+—\s+Magnitude\s+Doesn't fit - needs 8\.6 GB more, even at 32K/)
+    expect(row).toMatch(/Doesn't fit\s+—\s+ModelDock\s+Doesn't fit - needs 8\.6 GB more, even at 32K/)
     const detail = renderModelDetail({ model: tooLarge, models: [tooLarge], hardware: makeHardware(), drafters: { _tag: "NotApplicable" }, hidden: false })
     expect(detail).toMatch(/Fit\s+Doesn't fit - needs 8\.6 GB more, even at 32K/)
     expect(detail).toMatch(/Memory\s+11\.8 GB at 32K/)
@@ -846,7 +846,7 @@ describe("models list and show", () => {
     expect(output).toContain("Unavailable - The file was moved or deleted")
     expect(output).not.toContain("hf:a/b/c.gguf")
     expect(output.trimEnd().split("\n").slice(-4)).toEqual([
-      "2 other models on this computer can't run in Magnitude.",
+      "2 other models on this computer can't run in ModelDock.",
       "1 hidden model.",
       "List them: magnitude models list --all",
       "Assessment: Complete - 1 of 1 model assessed",
@@ -894,7 +894,7 @@ describe("models list and show", () => {
   it("renders explicit empty states", () => {
     expect(renderModelsList(statusView())).toBe("No local models are on this computer.\nFind one: magnitude models recommend\n\nAssessment: Complete - 1 of 1 model assessed\n")
     expect(renderModelsList(statusView({ unsupported: [makeUnsupportedLocalModel()] })))
-      .toContain("1 other model on this computer can't run in Magnitude.")
+      .toContain("1 other model on this computer can't run in ModelDock.")
   })
 
   it("shows source, variant, drafter, and drafter choices for a custom model", () => {
@@ -906,9 +906,9 @@ describe("models list and show", () => {
     })
     expect(output).toContain(`Source        Hugging Face · ${TEST_REPOSITORY}`)
     expect(output).toContain("Variant of    Qwen Test (hf:unsloth/Qwen-Test-GGUF/Qwen-Test-UD-Q4_K_XL.gguf)")
-    expect(output).toMatch(/^ {2}Drafter {7}Magnitude DFlash for Qwen Test$/m)
+    expect(output).toMatch(/^ {2}Drafter {7}ModelDock DFlash for Qwen Test$/m)
     expect(output).toMatch(/^DRAFTER\s+SIZE\s+VERDICT\s+NOTE\s+USE$/m)
-    expect(output).toMatch(/\* Magnitude DFlash for Qwen Test/)
+    expect(output).toMatch(/\* ModelDock DFlash for Qwen Test/)
     expect(output).toMatch(/ {2}None\s+—/)
     expect(output).toContain(`Change: magnitude models drafter ${model.modelId} <auto | none | drafter>`)
   })
@@ -932,7 +932,7 @@ describe("models list and show", () => {
     ]
     const output = renderModelDetail({ model, models: [model], hardware: makeHardware(), drafters: { _tag:"Listed", candidates }, hidden: false })
     expect(output).toMatch(/^\* hand-dspark\.gguf\s+5 MB, no download\s+Works · DSpark\s+.*\/drafters\/hand-dspark\.gguf$/m)
-    expect(output).toMatch(/^ {2}Magnitude DFlash for Qwen Test\s/m)
+    expect(output).toMatch(/^ {2}ModelDock DFlash for Qwen Test\s/m)
   })
 
   it("offers a recommended drafter and survives unavailable drafter choices", () => {
@@ -943,7 +943,7 @@ describe("models list and show", () => {
     })
     expect(output).toContain("Drafter     None · Faster with a drafter · Add (900 MB)")
     expect(output).toContain("Drafter choices are unavailable: Hugging Face is unreachable")
-    expect(output).toContain("Files       On this computer, managed outside Magnitude")
+    expect(output).toContain("Files       On this computer, managed outside ModelDock")
   })
 
   it("renders exactly one Drafter row on installed models when withheld or drafting with MTP", () => {
@@ -1062,7 +1062,7 @@ describe("models list and show", () => {
       },
     })
     const output = renderModelDetail({ model: unsupported, models: [], hardware: makeHardware(), drafters: { _tag:"NotApplicable" }, hidden: false })
-    expect(output).toContain("Can't run     Uses IQ1_M weights, which Magnitude doesn't support yet")
+    expect(output).toContain("Can't run     Uses IQ1_M weights, which ModelDock doesn't support yet")
     expect(renderModelsList(statusView({ models: [unsupported] }))).toContain("Can't run - Uses IQ1_M weights")
   })
 
@@ -1164,9 +1164,9 @@ describe("model locations", () => {
     expect(rendered).toContain("Ollama    Found       /home/ada/.ollama/models")
     expect(rendered).toContain("Ollama    Can't read  /usr/share/ollama/.ollama/models")
     expect(rendered).not.toContain("/var/lib/ollama")
-    expect(rendered).toContain("Can't read /usr/share/ollama/.ollama/models. Magnitude doesn’t have permission to read this folder. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read (Magnitude also scans the default folders).")
+    expect(rendered).toContain("Can't read /usr/share/ollama/.ollama/models. ModelDock doesn’t have permission to read this folder. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read (ModelDock also scans the default folders).")
     expect(rendered).toContain("/srv/models  Can't read")
-    expect(rendered).toContain("Can't read /srv/models. Magnitude doesn’t have permission to read this folder. Give your account read access to it.")
+    expect(rendered).toContain("Can't read /srv/models. ModelDock doesn’t have permission to read this folder. Give your account read access to it.")
     expect(renderModelLocations([{ kind: "Ollama", paths: [{ path: "/o", state: "Unreadable" }], enabled: false, automatic: true, state: "Unreadable" }]))
       .not.toContain("permission")
   })
@@ -1204,7 +1204,7 @@ describe("--json output", () => {
       versions: [recommended!, { ...recommended!, label: "Q3_K_M", recommended: false, assessment: Option.some(unreadableAssessment()) }],
     })
     const output = renderInspection({ inspection, drafters: [], models: [], memory: "Device" })
-    expect(output).toMatch(/Q3_K_M.*Unsupported: Magnitude can't read this file/)
+    expect(output).toMatch(/Q3_K_M.*Unsupported: ModelDock can't read this file/)
     const document = encode(inspectionJson, { inspection, drafters: [], models: [], memory: "Device" })
     const unreadable = (document.inspection as { versions: Record<string, unknown>[] }).versions[1]!.assessment
     expect(unreadable).toMatchObject({ _tag: "Unsupported", reasons: [{ _tag: "Unreadable" }] })

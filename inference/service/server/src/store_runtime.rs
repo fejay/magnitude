@@ -350,6 +350,12 @@ impl StoreRuntime {
         inventory_config.catalog_header_digests = config.release_catalog.file_header_digests();
         inventory_config.header_seed =
             Some(Arc::clone(&config.release_catalog) as Arc<dyn magnitude_service_models::HeaderSeed>);
+        // The model source: ACN names it as `HF_ENDPOINT`, and the store reads it once here so
+        // search, metadata and downloads all address the same Hub.
+        inventory_config.hub_endpoint = std::env::var("HF_ENDPOINT")
+            .ok()
+            .map(|endpoint| endpoint.trim().to_owned())
+            .filter(|endpoint| !endpoint.is_empty());
         inventory_config.architectures = engine_architectures();
         inventory_config.scan_threads = seismic::threads::share();
         Ok(inventory_config)

@@ -5,15 +5,16 @@ import { Switch } from "../ui/switch"
 import { ArrowSquareOutIcon, CaretDownIcon, CheckIcon, CircleNotchIcon, CubeIcon, DesktopTowerIcon, DownloadSimpleIcon, GraphicsCardIcon, HardDrivesIcon, InfoIcon, LaptopIcon, MemoryIcon, MonitorIcon, SlidersHorizontalIcon, WarningCircleIcon } from "@phosphor-icons/react"
 import { formatContext, formatMemoryCapacity, formatStorageSize } from "@magnitudedev/client-common"
 import { cn } from "@/lib/utils"
+import { useTranslation, t } from "@/i18n/language-store"
 import { ErrorNotice } from "../error-notice"
 import { modelLabs, type ModelLab } from "../model-logo"
 import type { GpuInterconnect, MachineGpu, MachineView, PlacementTier, QuantView } from "./view"
 
-export const cardClass = "rounded-xl border border-slate-200 bg-white dark:border-slate-750 dark:bg-slate-850"
+export const cardClass = "rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-750 dark:bg-slate-850 dark:shadow-none"
 
-export const formatSpeed = (speed: number) => speed < 1 ? "<1 tok/s" : `${Math.round(speed)} tok/s`
+export const formatSpeed = (speed: number) => speed < 1 ? t().modelsPage.speedBelowOne : t().modelsPage.speedValue.replace("{value}", String(Math.round(speed)))
 
-export const formatEstSpeed = (speed: number) => `Est. ${formatSpeed(speed)}`
+export const formatEstSpeed = (speed: number) => t().modelsPage.estSpeed.replace("{speed}", formatSpeed(speed))
 
 export const formatDownloads = (count: number): string => {
   if (count >= 1_000_000) {
@@ -28,13 +29,13 @@ export const formatDownloads = (count: number): string => {
 }
 
 export function DownloadsCount({ count }: { count: number }) {
-  return <span title={`${count.toLocaleString()} downloads on Hugging Face in the last 30 days`} className="inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
+  return <span title={t().modelsPage.downloadsTooltip.replace("{count}", count.toLocaleString())} className="inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
     <DownloadSimpleIcon aria-hidden="true" className="size-3 shrink-0" />
-    {formatDownloads(count)} / mo
+    {formatDownloads(count)} {t().modelsPage.perMonth}
   </span>
 }
 
-export const bitWidthLabel = (bits: number): string | null => bits > 0 ? `${bits}-bit` : null
+export const bitWidthLabel = (bits: number): string | null => bits > 0 ? t().modelsPage.bitWidth.replace("{bits}", String(bits)) : null
 
 export const quantSource = (quant: Pick<QuantView, "publisher" | "name">) => quant.publisher ? `${quant.publisher} ${quant.name}` : quant.name
 
@@ -47,27 +48,28 @@ export function LabMark({ lab, className = "size-8" }: { lab: ModelLab | undefin
 export const labByName = (name: string | null) => name === null ? undefined : modelLabs.find(lab => lab.name === name)
 
 /** What to say for a quant with no speed yet: it is still being measured, or it does not fit. */
-export const fitLabel = (quant: QuantView) => quant.measuring ? "Measuring…" : quant.fits ? "Speed unavailable" : "Doesn’t fit"
+export const fitLabel = (quant: QuantView) => quant.measuring ? t().modelsPage.measuring : quant.fits ? t().modelsPage.speedUnavailable : t().modelsPage.doesntFit
 
 /** An estimate, so it stays small and muted. */
 export function Speed({ quant }: { quant: QuantView }) {
   if (!quant.fits || quant.speed === null) return <span className="text-xs text-slate-500">{fitLabel(quant)}</span>
-  return <span title={`Estimated decode speed in a long agent conversation.${quant.phrase ? ` ${quant.phrase}.` : ""}`} className="whitespace-nowrap text-xs tabular-nums text-slate-500">{formatEstSpeed(quant.speed)}</span>
+  return <span title={`${t().modelsPage.speedTooltip}${quant.phrase ? ` ${quant.phrase}.` : ""}`} className="whitespace-nowrap text-xs tabular-nums text-slate-500">{formatEstSpeed(quant.speed)}</span>
 }
 
 /** Context, with a quiet icon + ActionTooltip when custom or limited by this machine. */
 export function ContextText({ quant, limit, modelName }: { quant: QuantView; limit: number | null; modelName: string }) {
+  const t = useTranslation()
   if (quant.servedContext === null) return null
   if (quant.customContext != null) {
     const tooltip = limit !== null && quant.servedContext < limit
-      ? `Set to ${formatContext(quant.servedContext)} context. Supports up to ${formatContext(limit)}.`
-      : `Set to ${formatContext(quant.servedContext)} context.`
+      ? t.modelsPage.contextCustomLimited.replace("{value}", formatContext(quant.servedContext)).replace("{limit}", formatContext(limit))
+      : t.modelsPage.contextCustom.replace("{value}", formatContext(quant.servedContext))
     return (
       <ActionTooltip
         label={tooltip}
         trigger={
           <span data-context-tip="custom" className="inline-flex items-center gap-1 whitespace-nowrap">
-            {formatContext(quant.servedContext)} context
+            {t.modelsPage.contextCount.replace("{value}", formatContext(quant.servedContext))}
             <SlidersHorizontalIcon aria-hidden="true" className="size-3 text-slate-400 dark:text-slate-500" />
           </span>
         }
@@ -75,25 +77,25 @@ export function ContextText({ quant, limit, modelName }: { quant: QuantView; lim
     )
   }
   if (limit !== null && quant.servedContext < limit) {
-    const tooltip = `${formatContext(quant.servedContext)} is the largest context that fits on this computer. ${modelName} supports up to ${formatContext(limit)}.`
+    const tooltip = t.modelsPage.contextHardwareLimit.replace("{value}", formatContext(quant.servedContext)).replace("{model}", modelName).replace("{limit}", formatContext(limit))
     return (
       <ActionTooltip
         label={tooltip}
         trigger={
           <span data-context-tip="hardware-limited" className="inline-flex items-center gap-1 whitespace-nowrap">
-            {formatContext(quant.servedContext)} context
+            {t.modelsPage.contextCount.replace("{value}", formatContext(quant.servedContext))}
             <WarningCircleIcon aria-hidden="true" className="size-3 text-orange-600 dark:text-orange-400" />
           </span>
         }
       />
     )
   }
-  return <span className="whitespace-nowrap">{formatContext(quant.servedContext)} context</span>
+  return <span className="whitespace-nowrap">{t.modelsPage.contextCount.replace("{value}", formatContext(quant.servedContext))}</span>
 }
 
 /** A repository's page on Hugging Face as an icon alone, beside a name that does something else when clicked. */
 export function RepositoryIconLink({ repository }: { repository: string }) {
-  return <a href={`https://huggingface.co/${repository}`} target="_blank" rel="noreferrer" title={repository} aria-label={`Open ${repository} on Hugging Face`}
+  return <a href={`https://huggingface.co/${repository}`} target="_blank" rel="noreferrer" title={repository} aria-label={t().modelsPage.openOnHuggingFace.replace("{repository}", repository)}
     className="relative z-10 inline-flex shrink-0 items-center rounded p-0.5 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-400">
     <ArrowSquareOutIcon className="size-3" />
   </a>
@@ -127,16 +129,17 @@ const tierDotColor: Record<PlacementTier["kind"], string> = {
   Disk: "bg-slate-300 dark:bg-slate-500",
   Lookup: "border border-dashed border-slate-400",
 }
-const tierPhrase: Record<PlacementTier["kind"], string> = {
-  Device: "held in GPU",
-  Unified: "held in memory",
-  Host: "held in RAM",
-  Disk: "streamed from SSD",
-  Lookup: "lookup table on SSD",
+const tierPhrase = (kind: PlacementTier["kind"]): string => {
+  const p = t().modelsPage
+  switch (kind) {
+    case "Device": return p.heldInGpu
+    case "Unified": return p.heldInMemory
+    case "Host": return p.heldInRam
+    case "Disk": return p.streamedFromSsd
+    case "Lookup": return p.lookupTableOnSsd
+  }
 }
-const tierHint: Partial<Record<PlacementTier["kind"], string>> = {
-  Lookup: "Kept on SSD to save memory. Each token reads only a tiny part of it, so it barely affects speed.",
-}
+const tierHint = (kind: PlacementTier["kind"]): string | undefined => kind === "Lookup" ? t().modelsPage.lookupHint : undefined
 
 /**
  * Compact proportional placement bar for summary cards: hovering any segment subtly lifts and
@@ -157,7 +160,7 @@ export function InteractiveMiniPlacementBar({
   if (total === 0) return null
   const multiGpu = (gpuCount ?? 1) > 1
   const phraseFor = (kind: PlacementTier["kind"]) =>
-    kind === "Device" && multiGpu ? `held across ${gpuCount} GPUs` : tierPhrase[kind]
+    kind === "Device" && multiGpu ? t().modelsPage.heldAcrossGpus.replace("{count}", String(gpuCount ?? 0)) : tierPhrase(kind)
 
   return (
     <span
@@ -213,7 +216,7 @@ export function InteractiveMiniPlacementBar({
   )
 }
 
-/** Subtle numeric rank badge (`1`, `2`, `3`) for Magnitude Picks. */
+/** Subtle numeric rank badge (`1`, `2`, `3`) for ModelDock Picks. */
 export function RankBadge({ rank, active = false }: { rank: number; active?: boolean }) {
   return (
     <span
@@ -239,17 +242,19 @@ export function PlacementBar({ quant }: { quant: QuantView }) {
   if (total === 0) return null
   const bits = bitWidthLabel(quant.bits)
   const multiGpu = (quant.gpuCount ?? 1) > 1
+  const copy = t().modelsPage
+  const splitEvenly = (count: number, each: string) => copy.splitEvenly.replace("{count}", String(count)).replace("{each}", each)
   const devicePhrase = (kind: PlacementTier["kind"]) => {
-    if (kind !== "Device") return tierPhrase[kind]
-    if (multiGpu) return `held across ${quant.gpuCount} GPUs`
-    return quant.singleGpuReason ? "held in GPU 1" : tierPhrase[kind]
+    if (kind !== "Device") return tierPhrase(kind)
+    if (multiGpu) return copy.heldAcrossGpus.replace("{count}", String(quant.gpuCount ?? 0))
+    return quant.singleGpuReason ? copy.heldInFirstGpu : tierPhrase(kind)
   }
   const deviceHint = (kind: PlacementTier["kind"]): ReactNode | undefined => {
-    if (kind === "Lookup") return tierHint.Lookup
+    if (kind === "Lookup") return tierHint(kind)
     if (kind !== "Device") return undefined
     if (multiGpu && quant.gpuSplits && quant.gpuSplits.length > 1) {
       const equal = quant.gpuSplits.every(slice => slice.percent === quant.gpuSplits![0]!.percent)
-      if (equal) return `Split evenly across ${quant.gpuSplits.length} GPUs (${formatStorageSize(quant.gpuSplits[0]!.bytes)} each).`
+      if (equal) return splitEvenly(quant.gpuSplits.length, formatStorageSize(quant.gpuSplits[0]!.bytes))
       return <span className="flex flex-col gap-0.5 tabular-nums">
         {quant.gpuSplits.map(slice => <span key={slice.label}>{slice.label}: {formatStorageSize(slice.bytes)} ({slice.percent}%)</span>)}
       </span>
@@ -258,18 +263,18 @@ export function PlacementBar({ quant }: { quant: QuantView }) {
     return undefined
   }
   const deviceHintLabel = (kind: PlacementTier["kind"]): string | undefined => {
-    if (kind === "Lookup") return tierHint.Lookup
+    if (kind === "Lookup") return tierHint(kind)
     if (kind !== "Device") return undefined
     if (multiGpu && quant.gpuSplits && quant.gpuSplits.length > 1) {
       const equal = quant.gpuSplits.every(slice => slice.percent === quant.gpuSplits![0]!.percent)
-      if (equal) return `Split evenly across ${quant.gpuSplits.length} GPUs (${formatStorageSize(quant.gpuSplits[0]!.bytes)} each).`
+      if (equal) return splitEvenly(quant.gpuSplits.length, formatStorageSize(quant.gpuSplits[0]!.bytes))
       return quant.gpuSplits.map(slice => `${slice.label}: ${formatStorageSize(slice.bytes)} (${slice.percent}%)`).join(" · ")
     }
     if (!multiGpu && quant.singleGpuReason) return quant.singleGpuReason
     return undefined
   }
   return <div>
-    <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300">{bits ? `How ${bits} runs on your machine` : "How this model runs on your machine"}</p>
+    <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300">{bits ? copy.placementTitleBits.replace("{bits}", bits) : copy.placementTitle}</p>
     <div className="flex gap-0.5">
       {tiers.map(tier => <div key={tier.kind} className={cn("h-2 min-w-1 rounded-full", tierColor[tier.kind])} style={{ width: `${tier.bytes / total * 100}%` }} />)}
     </div>
@@ -343,9 +348,9 @@ export function QuantLadder({ quants, selected, recommended, owned, limit, onSel
       const tightOnly = !quant.fits && !quant.measuring && quant.tightFitContext != null
       const selectable = (quant.fits || tightOnly) && !quant.measuring && !noRoom
       const metric = noRoom
-        ? `Needs ${formatStorageSize(quant.missingDiskBytes)} more disk`
+        ? t().modelsPage.needsMoreDisk.replace("{size}", formatStorageSize(quant.missingDiskBytes))
         : quant.measuring
-          ? <span aria-label="Measuring" title="Measuring speed on this computer" className="inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500"><CircleNotchIcon className="size-3.5 motion-safe:animate-spin" /></span>
+          ? <span aria-label={t().modelsPage.measuringAria} title={t().modelsPage.measuringTitle} className="inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500"><CircleNotchIcon className="size-3.5 motion-safe:animate-spin" /></span>
           : quant.fits && quant.speed !== null
             ? formatEstSpeed(quant.speed)
             : tightOnly && quant.tightFitContext!.speed !== null
@@ -354,12 +359,12 @@ export function QuantLadder({ quants, selected, recommended, owned, limit, onSel
       return <button key={quant.key} type="button" disabled={!selectable} onClick={() => onSelect(quant.key)} title={quant.quality ?? undefined}
         className={cn("flex min-w-0 flex-col items-start rounded-lg border px-3 py-2.5 text-left", (!selectable && !quant.measuring) && "opacity-40", active ? "border-blue-600 bg-blue-50/60 ring-1 ring-blue-600/30 dark:border-blue-400 dark:bg-slate-800" : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-750 dark:bg-slate-850")}>
         <span className="flex w-full items-center justify-between gap-1 whitespace-nowrap text-[13px] font-medium"><span>{bitWidthLabel(quant.bits) ?? quant.name}</span>
-          {owned.has(quant.key) ? <Badge>Downloaded</Badge> : recommended === quant.key && <Badge tone="blue">Best</Badge>}</span>
+          {owned.has(quant.key) ? <Badge>{t().models.downloaded}</Badge> : recommended === quant.key && <Badge tone="blue">{t().models.best}</Badge>}</span>
         <span className="w-full truncate text-[11px] text-slate-500">{quantSource(quant)}</span>
         {tightOnly ? (
-          <span className="w-full truncate text-[11px] text-slate-500">Fits at {formatContext(quant.tightFitContext!.tokens)}</span>
+          <span className="w-full truncate text-[11px] text-slate-500">{t().modelsPage.fitsAt.replace("{value}", formatContext(quant.tightFitContext!.tokens))}</span>
         ) : quant.fits && quant.servedContext !== null && limit !== null && quant.servedContext < limit && (
-          <span className="w-full truncate text-[11px] text-slate-500">{formatContext(quant.servedContext)} context</span>
+          <span className="w-full truncate text-[11px] text-slate-500">{t().modelsPage.contextCount.replace("{value}", formatContext(quant.servedContext))}</span>
         )}
         <span className="mt-2.5 flex w-full items-baseline justify-between gap-2 tabular-nums">
           <span className={cn("whitespace-nowrap text-[13px] font-medium", (quant.measuring || noRoom) && "font-normal text-slate-500", noRoom && "truncate text-[11px]")}>{metric}</span>
@@ -388,9 +393,9 @@ export function QuantList({ quants, selected, recommended, owned, onSelect }: {
         <span className={cn("font-medium", active && "text-blue-700 dark:text-blue-400")}>{bits ?? "—"}</span>
         <span className="flex min-w-0 items-center gap-1 text-xs text-slate-500"><span className="truncate">{source}</span>{quant.repository && <RepositoryIconLink repository={quant.repository} />}</span>
         <span>
-          {owned.has(quant.key) ? <Badge>Downloaded</Badge>
-            : recommended === quant.key ? <Badge tone="blue">Best</Badge>
-            : tightOnly && <Badge>{formatContext(quant.tightFitContext!.tokens)} context</Badge>}
+          {owned.has(quant.key) ? <Badge>{t().models.downloaded}</Badge>
+            : recommended === quant.key ? <Badge tone="blue">{t().models.best}</Badge>
+            : tightOnly && <Badge>{t().modelsPage.contextCount.replace("{value}", formatContext(quant.tightFitContext!.tokens))}</Badge>}
         </span>
         <span className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700 dark:text-slate-300">
           {quant.fits && quant.speed !== null
@@ -465,11 +470,14 @@ const formatMultiGpuLine = (machine: MachineView, active: readonly MachineGpu[])
   if (active.length === 1) {
     const only = active[0]!
     const idx = machine.gpus.indexOf(only)
-    return `${only.name} · GPU ${idx + 1} of ${machine.gpus.length}`
+    return `${only.name} · ${t().modelsPage.gpuOfTotal.replace("{index}", String(idx + 1)).replace("{total}", String(machine.gpus.length))}`
   }
   const allSame = active.every(gpu => gpu.name === active[0]!.name && gpu.memoryBytes === active[0]!.memoryBytes)
   if (allSame) {
-    return withLink(`${active.length}× ${shortGpuName(active[0]!.name)} · ${formatMemoryCapacity(active[0]!.memoryBytes)} each`)
+    return withLink(t().modelsPage.gpuSameTimes
+      .replace("{count}", String(active.length))
+      .replace("{name}", shortGpuName(active[0]!.name))
+      .replace("{memory}", formatMemoryCapacity(active[0]!.memoryBytes)))
   }
   return withLink(active.map(gpu => `${shortGpuName(gpu.name)} (${formatMemoryCapacity(gpu.memoryBytes)})`).join(" + "))
 }
@@ -485,35 +493,36 @@ export interface MachineGpuPickerProps {
 
 /** Single-line summary of the machine for the Models page: name, memory tiers and free disk, separated by spacing. */
 export function MachineStrip({ machine, formFactor }: { machine: MachineView; formFactor?: string }) {
+  const t = useTranslation()
   const active = activeMachineGpus(machine)
   const several = machine.gpus.length > 1
   const pooledBytes = active.reduce((sum, gpu) => sum + gpu.memoryBytes, 0)
   const DeviceIcon = formFactor === "Laptop" ? LaptopIcon : formFactor === "Server" ? HardDrivesIcon : formFactor === "Desktop" ? DesktopTowerIcon : MonitorIcon
   const gpuSpecLabel = active.length > 1
-    ? `${active.length} GPUs`
+    ? t.modelsPage.gpus.replace("{count}", String(active.length))
     : several
-      ? `GPU ${machine.gpus.indexOf(active[0]!) + 1}`
-      : "GPU"
+      ? t.modelsPage.gpuIndex.replace("{index}", String(machine.gpus.indexOf(active[0]!) + 1))
+      : t.modelsPage.gpu
   const specs = [
-    ...(machine.unifiedMemoryBytes !== null ? [{ icon: MemoryIcon, value: formatMemoryCapacity(machine.unifiedMemoryBytes), label: "memory" }] : []),
+    ...(machine.unifiedMemoryBytes !== null ? [{ icon: MemoryIcon, value: formatMemoryCapacity(machine.unifiedMemoryBytes), label: t.modelsPage.memory }] : []),
     ...(machine.unifiedMemoryBytes === null && active.length > 0 ? [{ icon: GraphicsCardIcon, value: formatMemoryCapacity(pooledBytes), label: gpuSpecLabel }] : []),
-    ...(machine.unifiedMemoryBytes === null ? [{ icon: MemoryIcon, value: formatMemoryCapacity(machine.ramBytes), label: "RAM" }] : []),
-    ...(machine.freeDiskBytes !== null ? [{ icon: HardDrivesIcon, value: formatStorageSize(machine.freeDiskBytes), label: "free disk" }] : []),
+    ...(machine.unifiedMemoryBytes === null ? [{ icon: MemoryIcon, value: formatMemoryCapacity(machine.ramBytes), label: t.modelsPage.ram }] : []),
+    ...(machine.freeDiskBytes !== null ? [{ icon: HardDrivesIcon, value: formatStorageSize(machine.freeDiskBytes), label: t.modelsPage.freeDisk }] : []),
   ]
   const chipDetail = machine.chip && machine.chip !== machine.name ? machine.chip : null
   const subtitle = several
     ? active.length === machine.gpus.length
       ? null
-      : `${active.length} of ${machine.gpus.length} GPUs`
+      : t.modelsPage.gpuFraction.replace("{active}", String(active.length)).replace("{total}", String(machine.gpus.length))
     : chipDetail
-  return <div aria-label={`Your machine: ${machine.name}`} className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+  return <div aria-label={`${t.modelsPage.machine} ${machine.name}`} className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <DeviceIcon aria-hidden="true" className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
-      <span>Your machine:</span>
+      <span>{t.modelsPage.machine}</span>
       <span className="truncate font-medium text-slate-700 dark:text-slate-200">{machine.name}</span>
       {subtitle && <span className="truncate text-slate-500">{subtitle}</span>}
     </span>
-    {specs.map(spec => <span key={spec.label} className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+    {specs.map(spec => <span key={spec.label} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 tabular-nums shadow-xs dark:border-slate-750 dark:bg-slate-850 dark:shadow-none">
       <spec.icon aria-hidden="true" className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
       <span className="font-medium text-slate-700 dark:text-slate-200">{spec.value}</span>
       <span>{spec.label}</span>
@@ -523,6 +532,7 @@ export function MachineStrip({ machine, formFactor }: { machine: MachineView; fo
 
 /** The machine everything is measured against: what it is and its numbers. */
 export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuPicker?: MachineGpuPickerProps }) {
+  const t = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(gpuPicker?.defaultExpanded ?? false)
   const active = activeMachineGpus(machine)
   const several = machine.gpus.length > 1
@@ -532,14 +542,14 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
   const chipDetail = machine.chip && machine.chip !== machine.name ? machine.chip : null
   const subtitle = several
     ? active.length === machine.gpus.length
-      ? `${machine.gpus.length} GPUs`
-      : `${active.length} of ${machine.gpus.length} GPUs`
+      ? t.modelsPage.gpus.replace("{count}", String(machine.gpus.length))
+      : t.modelsPage.gpuFraction.replace("{active}", String(active.length)).replace("{total}", String(machine.gpus.length))
     : chipDetail
   const parts = [
-    ...(machine.unifiedMemoryBytes !== null ? [{ icon: MemoryIcon, name: "Memory", value: formatMemoryCapacity(machine.unifiedMemoryBytes) }] : []),
-    ...(machine.unifiedMemoryBytes === null && active.length > 0 ? [{ icon: GraphicsCardIcon, name: "GPU memory", value: formatMemoryCapacity(pooledBytes) }] : []),
-    ...(machine.unifiedMemoryBytes === null ? [{ icon: MemoryIcon, name: "RAM", value: formatMemoryCapacity(machine.ramBytes) }] : []),
-    ...(machine.freeDiskBytes !== null ? [{ icon: HardDrivesIcon, name: "Free disk", value: formatStorageSize(machine.freeDiskBytes) }] : []),
+    ...(machine.unifiedMemoryBytes !== null ? [{ icon: MemoryIcon, name: t.modelsPage.memorySpec, value: formatMemoryCapacity(machine.unifiedMemoryBytes) }] : []),
+    ...(machine.unifiedMemoryBytes === null && active.length > 0 ? [{ icon: GraphicsCardIcon, name: t.modelsPage.gpuMemorySpec, value: formatMemoryCapacity(pooledBytes) }] : []),
+    ...(machine.unifiedMemoryBytes === null ? [{ icon: MemoryIcon, name: t.modelsPage.ramSpec, value: formatMemoryCapacity(machine.ramBytes) }] : []),
+    ...(machine.freeDiskBytes !== null ? [{ icon: HardDrivesIcon, name: t.modelsPage.freeDiskSpec, value: formatStorageSize(machine.freeDiskBytes) }] : []),
   ]
   const usable = machine.gpus.filter(gpu => !gpu.unavailableReason)
   const enabledCount = usable.filter(gpu => gpu.active !== false).length
@@ -557,7 +567,7 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
       <div className="flex min-w-52 flex-1 items-start gap-4">
         {machine.photo && <MachinePhoto photo={machine.photo} />}
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-base font-semibold leading-snug">Your machine</h2>
+          <h2 className="font-heading text-base font-semibold leading-snug">{t.modelsPage.yourMachineHeading}</h2>
           <p className="mt-1 truncate text-[13px] text-slate-700 dark:text-slate-300">
             {machine.name}
             {subtitle && <span className="text-slate-500"> · {subtitle}</span>}
@@ -574,13 +584,13 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
                     onClick={() => setDrawerOpen(value => !value)}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 whitespace-nowrap font-medium text-slate-700 transition-colors hover:text-slate-900 hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-300 dark:hover:text-slate-100"
                   >
-                    <span>Manage</span>
+                    <span>{t.modelsPage.manageGpus}</span>
                     <CaretDownIcon aria-hidden="true" className={cn("size-3 transition-transform", drawerOpen && "rotate-180")} />
                   </button>
                   {pending && (
                     <span role="status" aria-live="polite" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-blue-600 dark:text-blue-400">
                       <CircleNotchIcon aria-hidden="true" className="size-3 shrink-0 motion-safe:animate-spin" />
-                      <span>Updating…</span>
+                      <span>{t.modelsPage.updating}</span>
                     </span>
                   )}
                 </>
@@ -598,19 +608,19 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
     </div>
     {several && gpuPicker && !drawerOpen && pickerError && (
       <div className="border-t border-slate-200 px-5 py-3 dark:border-slate-750">
-        <ErrorNotice title="GPU selection couldn’t be updated" description={pickerError} />
+        <ErrorNotice title={t.modelsPage.gpuSelectionError} description={pickerError} />
       </div>
     )}
     {several && gpuPicker && drawerOpen && (
       <div className="space-y-3 border-t border-slate-200 bg-slate-50/40 px-5 py-3.5 dark:border-slate-750 dark:bg-slate-900/25">
-        {pickerError && <ErrorNotice title="GPU selection couldn’t be updated" description={pickerError} />}
+        {pickerError && <ErrorNotice title={t.modelsPage.gpuSelectionError} description={pickerError} />}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200">Automatic</p>
-            <p className="text-xs text-slate-500">Use all compatible GPUs and split models automatically based on memory and speed.</p>
+            <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{t.modelsPage.automatic}</p>
+            <p className="text-xs text-slate-500">{t.modelsPage.automaticDesc}</p>
           </div>
           <Switch
-            aria-label="Automatic GPU selection"
+            aria-label={t.modelsPage.automaticGpuSelection}
             checked={gpuPicker.mode === "automatic"}
             disabled={pending}
             onCheckedChange={checked => gpuPicker.onModeChange(checked ? "automatic" : "custom")}
@@ -618,13 +628,13 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 px-0.5 text-[11px] text-slate-500">
-            <span className="font-medium uppercase tracking-wide">Detected GPUs</span>
+            <span className="font-medium uppercase tracking-wide">{t.modelsPage.detectedGpus}</span>
             {pending
               ? <span role="status" aria-live="polite" className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
                   <CircleNotchIcon aria-hidden="true" className="size-3 shrink-0 motion-safe:animate-spin" />
-                  <span>Updating GPU selection…</span>
+                  <span>{t.modelsPage.updatingGpuSelection}</span>
                 </span>
-              : link && active.length > 1 && <span>Connected via {link}</span>}
+              : link && active.length > 1 && <span>{t.modelsPage.connectedVia.replace("{link}", link)}</span>}
           </div>
           <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-750 dark:border-slate-750 dark:bg-slate-850">
             {machine.gpus.map((gpu, index) => {
@@ -637,19 +647,19 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
                   <GraphicsCardIcon className="size-4 shrink-0 text-slate-400" />
                   <div className="min-w-0">
                     <p className={cn("truncate text-[13px] font-medium", checked ? "text-slate-800 dark:text-slate-200" : "text-slate-400 dark:text-slate-500")}>
-                      GPU {index + 1} · {gpu.name}
+                      {t.modelsPage.gpuIndex.replace("{index}", String(index + 1))} · {gpu.name}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {formatMemoryCapacity(gpu.memoryBytes)} VRAM
+                      {formatMemoryCapacity(gpu.memoryBytes)} {t.modelsPage.vram}
                       {gpu.backend ? ` · ${gpu.backend}` : ""}
                       {gpu.unavailableReason && <span className="text-orange-700 dark:text-orange-300"> · {gpu.unavailableReason}</span>}
                     </p>
                   </div>
                 </div>
                 {gpuPicker.mode === "automatic"
-                  ? <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{unavailable ? "Not used" : "Active"}</span>
+                  ? <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{unavailable ? t.modelsPage.gpuNotUsed : t.modelsPage.gpuActive}</span>
                   : <Switch
-                      aria-label={`Use GPU ${index + 1} (${gpu.name})`}
+                      aria-label={t.modelsPage.useGpu.replace("{index}", String(index + 1)).replace("{name}", gpu.name)}
                       checked={checked}
                       disabled={pending || unavailable || lastActive}
                       onCheckedChange={next => gpuPicker.onToggleGpu(id, next)}
@@ -660,10 +670,10 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
         </div>
         {gpuPicker.mode === "automatic" && heterogeneous && <p className="flex items-start gap-1.5 text-xs text-slate-500">
           <InfoIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
-          <span>Mismatched GPUs are balanced automatically. Faster or larger GPUs take a larger share of each model.</span>
+          <span>{t.modelsPage.mismatchedGpus}</span>
         </p>}
         {gpuPicker.mode === "custom" && <p className="text-xs text-slate-500">
-          Toggle individual GPUs on or off. Model fit and speed estimates update immediately for your selected GPUs.
+          {t.modelsPage.customGpuHint}
         </p>}
       </div>
     )}
@@ -671,17 +681,17 @@ export function MachineCard({ machine, gpuPicker }: { machine: MachineView; gpuP
 }
 
 /** A selectable model card whose header summarizes the chosen quant and whose body opens in place. */
-export function ModelCardShell({ lab, title, badge, note, detail, quant, sizeLabel = "on disk", disclosure = "check", featured = false, active, onSelect, children }: {
+export function ModelCardShell({ lab, title, badge, note, detail, quant, sizeLabel = t().modelsPage.onDisk, disclosure = "check", featured = false, active, onSelect, children }: {
   lab: ModelLab | undefined; title: string; badge?: ReactNode; note?: string | undefined; detail: ReactNode; quant: QuantView
   sizeLabel?: ReactNode; disclosure?: "check" | "chevron"; featured?: boolean; active: boolean; onSelect: () => void; children?: ReactNode
 }) {
   return <div className={cn(
-    "overflow-hidden rounded-xl border bg-white transition-colors dark:bg-slate-850",
+    "overflow-hidden rounded-xl border bg-white shadow-xs transition-[border-color,box-shadow] duration-150 dark:bg-slate-850 dark:shadow-none",
     active
       ? "border-blue-600 ring-1 ring-blue-600/30 dark:border-blue-400"
       : featured
-        ? "border-blue-300 hover:border-blue-400 dark:border-blue-500/45 dark:hover:border-blue-400/70"
-        : "border-slate-200 hover:border-slate-300 dark:border-slate-750 dark:hover:border-slate-700",
+        ? "border-blue-300 hover:border-blue-400 hover:shadow-sm dark:border-blue-500/45 dark:hover:border-blue-400/70"
+        : "border-slate-200 hover:border-slate-300 hover:shadow-sm dark:border-slate-750 dark:hover:border-slate-700",
   )}>
     {/* The card opens from a button laid over it, so the repository link in its line is beside the button, not inside it. */}
     <div className="relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 text-left [&_a]:relative [&_a]:z-10">

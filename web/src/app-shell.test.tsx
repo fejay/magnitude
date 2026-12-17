@@ -20,7 +20,7 @@ describe("NavigationDrawer", () => {
     expect(html).toContain("w-64")
     expect(html).toContain("max-w-[85vw]")
     expect(html).not.toContain("-translate-x-full")
-    expect(html).toContain("Magnitude")
+    expect(html).toContain("ModelDock")
     expect(html).toContain('aria-label="Close navigation"')
     expect(html).toContain(">Models<")
     expect(html).toContain(">Connections<")

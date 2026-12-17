@@ -1,9 +1,9 @@
 ---
 title: "Overview"
-description: "Use Magnitude models with your agent."
+description: "Use ModelDock models with your agent."
 ---
 
-Download a model in Magnitude, then open **Connections** to configure your agent. Magnitude supports Pi, OpenCode, Hermes, OpenClaw, Codex, Claude Code, Oh My Pi, and Cline.
+Download a model in ModelDock, then open **Connections** to configure your agent. ModelDock supports Pi, OpenCode, Hermes, OpenClaw, Codex, Claude Code, Oh My Pi, and Cline.
 
 For apps and agents that are not listed, see [Other agents](/integrations/other-agents). For an agent inside WSL, in a container, or on another computer, see [Network access](/api/network-access).
 
@@ -16,7 +16,7 @@ For apps and agents that are not listed, see [Other agents](/integrations/other-
 
 From a terminal, `magnitude connections connect HARNESS` connects an agent, with `--set-model MODEL_ID` to choose its model. In a browser, such as with the [CLI only](/installation/cli-only), **Connections** shows **Copy setup prompt** instead of **Connect**: paste it into your agent and it configures itself.
 
-Connecting configures the agent; it does not launch it. The copied command starts the agent with your selected model. OpenClaw uses a separate `/model` command inside its TUI; its card shows both commands. Keep Magnitude running while you use its local models.
+Connecting configures the agent; it does not launch it. The copied command starts the agent with your selected model. OpenClaw uses a separate `/model` command inside its TUI; its card shows both commands. Keep ModelDock running while you use its local models.
 
 ## Connection states
 
@@ -32,7 +32,7 @@ Connected means the configuration is present and valid. It does not mean a model
 
 ## Refresh or disconnect
 
-Use the **Refresh connection** icon to refresh a connected agent's Magnitude configuration. Use **Disconnect** to remove the Magnitude connection. Restart the agent if it still has the old settings loaded.
+Use the **Refresh connection** icon to refresh a connected agent's ModelDock configuration. Use **Disconnect** to remove the ModelDock connection. Restart the agent if it still has the old settings loaded.
 
 The connected card lists its configuration files. Prefer the app's actions over deleting the agent's configuration: those files may also contain unrelated settings.
 

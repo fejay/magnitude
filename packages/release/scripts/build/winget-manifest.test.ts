@@ -23,10 +23,10 @@ describe("WinGet manifest generation", () => {
     expect(installer).toContain("Silent: /S")
     expect(installer).toContain(`InstallerSha256: ${sha.toUpperCase()}`)
     expect(installer).toContain(
-      "InstallerUrl: https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev%2Fcli%400.3.19/magnitude-desktop-windows-x64-0.3.19.exe",
+      "InstallerUrl: https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev%2Fcli%400.3.19/ModelDock-desktop-windows-x64-0.3.19.exe",
     )
     expect(installer).toContain("Publisher: Magnitude AI Inc.")
-    expect(installer).toContain("ProductCode: MagnitudeDesktop")
+    expect(installer).toContain("ProductCode: ModelDockDesktop")
 
     const locale = rendered.files[`${WINGET_PACKAGE_ID}.locale.en-US.yaml`]!
     expect(locale).toContain("Publisher: Magnitude AI Inc.")

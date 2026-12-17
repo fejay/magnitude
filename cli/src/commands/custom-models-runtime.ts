@@ -208,7 +208,7 @@ export const hideModel = (modelInput: string, options: JsonOption = {}) => comma
   effect: withResolvedModelId(modelInput, (client, modelId) =>
     client.models.hideModel({ modelId }).pipe(Effect.as(modelId)),
   ),
-  render: (modelId) => `Hid ${modelId} from Magnitude. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`,
+  render: (modelId) => `Hid ${modelId} from ModelDock. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`,
   json: asJson(options, modelIdJson),
 })
 
@@ -216,7 +216,7 @@ export const unhideModel = (modelInput: string, options: JsonOption = {}) => com
   effect: withResolvedModelId(modelInput, (client, modelId) =>
     client.models.unhideModel({ modelId }).pipe(Effect.as(modelId)),
   ),
-  render: (modelId) => `${modelId} is visible in Magnitude again.\n`,
+  render: (modelId) => `${modelId} is visible in ModelDock again.\n`,
   json: asJson(options, modelIdJson),
 })
 
@@ -292,14 +292,14 @@ const folderJson = jsonDocument(FolderJsonSchema, (path: string) => ({ path }))
 export const addModelFolder = (pathInput: string, options: JsonOption = {}) => commandEffect({
   effect: requirePath(pathInput, "a folder path").pipe(Effect.flatMap((path) =>
     withClient((client) => client.models.addModelFolder({ path }).pipe(Effect.as(path))))),
-  render: (path) => `Added ${path}. Magnitude watches it for GGUF files.\nSee them: magnitude models list\n`,
+  render: (path) => `Added ${path}. ModelDock watches it for GGUF files.\nSee them: magnitude models list\n`,
   json: asJson(options, folderJson),
 })
 
 export const removeModelFolder = (pathInput: string, options: JsonOption = {}) => commandEffect({
   effect: requirePath(pathInput, "a folder path").pipe(Effect.flatMap((path) =>
     withClient((client) => client.models.removeModelFolder({ path }).pipe(Effect.as(path))))),
-  render: (path) => `Removed ${path} from Magnitude's folders. Its files are untouched.\n`,
+  render: (path) => `Removed ${path} from ModelDock's folders. Its files are untouched.\n`,
   json: asJson(options, folderJson),
 })
 
@@ -321,7 +321,7 @@ export const setModelLocationEnabled = (locationInput: string, enabled: boolean,
     onSome: (kind) => withClient((client) => client.models.setModelLocationEnabled({ kind, enabled }).pipe(Effect.as(kind))),
   }),
   render: (kind) => enabled
-    ? `Magnitude scans ${LOCATION_NAMES[kind]} again.\n`
-    : `Magnitude no longer scans ${LOCATION_NAMES[kind]}. Its files are untouched.\n`,
+    ? `ModelDock scans ${LOCATION_NAMES[kind]} again.\n`
+    : `ModelDock no longer scans ${LOCATION_NAMES[kind]}. Its files are untouched.\n`,
   json: asJson(options, jsonDocument(LocationEnabledJsonSchema, (kind: AutomaticModelLocationKind) => ({ location: kind, enabled }))),
 })

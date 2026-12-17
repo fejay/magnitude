@@ -1,6 +1,6 @@
 ---
 title: "CLI only"
-description: "Install Magnitude without the desktop app."
+description: "Install ModelDock without the desktop app."
 ---
 
 ## Install
@@ -20,7 +20,7 @@ irm https://magnitude.dev/install.ps1 | iex
 
 It installs into your home folder (`~/.magnitude/cli`, or `%USERPROFILE%\.magnitude\cli` on Windows) and needs no `sudo` or administrator rights. Open a new terminal or SSH session to use `magnitude`.
 
-To run Magnitude in a container instead, see [Docker](/installation/docker).
+To run ModelDock in a container instead, see [Docker](/installation/docker).
 
 ## Serve
 
@@ -32,16 +32,16 @@ It serves until you press Ctrl+C. Check on it from another terminal with `magnit
 
 ## Open the app
 
-Without the desktop app, you can still use Magnitude's app in your browser. While `serve` runs, run `magnitude app open`, or open [http://127.0.0.1:10100](http://127.0.0.1:10100) on the same machine. To open it from another computer, see [Serve other computers](#serve-other-computers).
+Without the desktop app, you can still use ModelDock's app in your browser. While `serve` runs, run `magnitude app open`, or open [http://127.0.0.1:10100](http://127.0.0.1:10100) on the same machine. To open it from another computer, see [Serve other computers](#serve-other-computers).
 
 ## Serve other computers
 
-Turn on network access with a key, as described in [Network access](/api/network-access#configuration-file), and [connect your agent](/api/network-access#configure-the-app-or-agent) with the base URL `http://SERVER_IP:10100/inference/v1` and the key. Network access exposes only the inference API; to open the Magnitude browser app from another computer, use an [SSH tunnel](/api/network-access#ssh-tunnel).
+Turn on network access with a key, as described in [Network access](/api/network-access#configuration-file), and [connect your agent](/api/network-access#configure-the-app-or-agent) with the base URL `http://SERVER_IP:10100/inference/v1` and the key. Network access exposes only the inference API; to open the ModelDock browser app from another computer, use an [SSH tunnel](/api/network-access#ssh-tunnel).
 
 If the machine runs a firewall, allow inbound TCP port `10100`: for example `sudo ufw allow 10100/tcp`, or `sudo firewall-cmd --permanent --add-port=10100/tcp && sudo firewall-cmd --reload`. On Windows, from an administrator PowerShell:
 
 ```powershell
-New-NetFirewallRule -DisplayName "Magnitude" -Direction Inbound -Protocol TCP -LocalPort 10100 -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "ModelDock" -Direction Inbound -Protocol TCP -LocalPort 10100 -Action Allow -Profile Private
 ```
 
 This allows connections on networks Windows treats as private. If the server's network is set to Public, change its profile to Private in Settings, or use `-Profile Private,Public` only if you trust that network.
@@ -102,7 +102,7 @@ A systemd user unit runs `serve` as you, and lingering starts it at boot and kee
 mkdir -p ~/.config/systemd/user
 cat > ~/.config/systemd/user/magnitude.service <<'EOF'
 [Unit]
-Description=Magnitude
+Description=ModelDock
 
 [Service]
 ExecStart=%h/.magnitude/bin/magnitude serve
@@ -129,21 +129,21 @@ systemctl --user daemon-reload
 If you turned on lingering only for this, turn it off with `sudo loginctl disable-linger $USER`.
 </Tab>
 <Tab title="Windows">
-A scheduled task runs `serve` as the account that installed Magnitude. From an administrator PowerShell, set `$account` and `$userProfile` to that account and its profile folder:
+A scheduled task runs `serve` as the account that installed ModelDock. From an administrator PowerShell, set `$account` and `$userProfile` to that account and its profile folder:
 
 ```powershell
 $account = "$env:COMPUTERNAME\alice"
 $userProfile = "C:\Users\alice"
 # A task that runs before sign-in logs on as a batch job; Performance Log Users holds that right by default.
 Add-LocalGroupMember -Group "Performance Log Users" -Member $account -ErrorAction SilentlyContinue
-$action = New-ScheduledTaskAction -Execute "$userProfile\AppData\Local\Programs\Magnitude CLI\magnitude.exe" -Argument "serve"
+$action = New-ScheduledTaskAction -Execute "$userProfile\AppData\Local\Programs\ModelDock CLI\magnitude.exe" -Argument "serve"
 $trigger = New-ScheduledTaskTrigger -AtStartup
 # Checks every minute and starts serve again if it has exited; a running serve is left alone.
 $restart = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1)
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 $password = (Get-Credential $account).GetNetworkCredential().Password
-Register-ScheduledTask -TaskName "Magnitude" -Action $action -Trigger $trigger, $restart -Settings $settings -User $account -Password $password -RunLevel Limited
-Start-ScheduledTask -TaskName "Magnitude"
+Register-ScheduledTask -TaskName "ModelDock" -Action $action -Trigger $trigger, $restart -Settings $settings -User $account -Password $password -RunLevel Limited
+Start-ScheduledTask -TaskName "ModelDock"
 ```
 
 Windows runs a task with nobody signed in only with the account's password, so the task keeps it (entered in a prompt, never on the command line). Register the task again after the password changes.
@@ -153,8 +153,8 @@ Logs: `%USERPROFILE%\.magnitude\logs\service.log`
 To stop and remove it, from an administrator PowerShell:
 
 ```powershell
-Stop-ScheduledTask -TaskName "Magnitude"
-Unregister-ScheduledTask -TaskName "Magnitude" -Confirm:$false
+Stop-ScheduledTask -TaskName "ModelDock"
+Unregister-ScheduledTask -TaskName "ModelDock" -Confirm:$false
 ```
 </Tab>
 </Tabs>
@@ -194,7 +194,7 @@ While pinned, automatic downloads, unattended restarts, and update notices are p
 
 ## The desktop app on the same machine
 
-The desktop app always takes priority. While it is open, it serves, and `magnitude serve`, by hand or as a background service, waits and prints that another Magnitude app is serving. When you quit the app, `serve` resumes by itself.
+The desktop app always takes priority. While it is open, it serves, and `magnitude serve`, by hand or as a background service, waits and prints that another ModelDock app is serving. When you quit the app, `serve` resumes by itself.
 
 Installing the desktop app, from [Download](https://magnitude.dev/download) or with `--desktop` (`-Desktop` on Windows), replaces the CLI-only install. Your models and settings stay. A background service keeps working on every OS, because it runs the `magnitude` command, which becomes the app's CLI. On Linux, `~/.magnitude/bin/magnitude` points at the package's `/usr/bin/magnitude` once the app has been opened.
 
@@ -208,7 +208,7 @@ Installing the desktop app, from [Download](https://magnitude.dev/download) or w
 ```sh
 rm -rf ~/.magnitude/cli ~/.magnitude/bin/magnitude && rmdir ~/.magnitude/bin 2>/dev/null
 for f in "${ZDOTDIR:-$HOME}/.zprofile" "${ZDOTDIR:-$HOME}/.zshrc" ~/.bash_profile ~/.bash_login ~/.profile ~/.bashrc "${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish"; do
-  if [ -f "$f" ]; then sed -i.bak '/# >>> Magnitude CLI PATH >>>/,/# <<< Magnitude CLI PATH <<</d' "$f"; fi
+  if [ -f "$f" ]; then sed -i.bak '/# >>> ModelDock CLI PATH >>>/,/# <<< ModelDock CLI PATH <<</d' "$f"; fi
 done
 ```
 
@@ -216,7 +216,7 @@ The loop removes the PATH block the installer added to your shell startup files,
 </Tab>
 <Tab title="Windows PowerShell">
 ```powershell
-$dir = "$env:LOCALAPPDATA\Programs\Magnitude CLI"
+$dir = "$env:LOCALAPPDATA\Programs\ModelDock CLI"
 Remove-Item -Recurse -Force $dir, "$env:USERPROFILE\.magnitude\cli"
 # Edit the registry value directly so it keeps its type and unexpanded entries such as %USERPROFILE%.
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)

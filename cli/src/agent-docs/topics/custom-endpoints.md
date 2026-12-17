@@ -1,6 +1,6 @@
 # Custom endpoints
 
-Add an OpenAI-compatible Chat Completions endpoint to `~/.magnitude/config.json`. Declare the connection and the models you want Magnitude to expose, then save the file. Magnitude applies valid changes automatically.
+Add an OpenAI-compatible Chat Completions endpoint to `~/.magnitude/config.json`. Declare the connection and the models you want ModelDock to expose, then save the file. ModelDock applies valid changes automatically.
 
 ## Example
 
@@ -39,7 +39,7 @@ Add an endpoint under `providers`, preserving any other fields already in the fi
 }
 ```
 
-Set the referenced credential before starting Magnitude:
+Set the referenced credential before starting ModelDock:
 
 ```bash
 export OPENROUTER_API_KEY="your-key"
@@ -87,4 +87,4 @@ For any endpoint:
 - Declare the model's actual context and output limits.
 - Reference secrets through environment variables instead of storing them in the file.
 
-After you save the file, configured models appear in Magnitude's normal model picker. Removing a selected endpoint or model clears that model slot without choosing a replacement. Restoring the same keys makes the model available again but does not reselect it.
+After you save the file, configured models appear in ModelDock's normal model picker. Removing a selected endpoint or model clears that model slot without choosing a replacement. Restoring the same keys makes the model available again but does not reselect it.

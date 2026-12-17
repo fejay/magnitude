@@ -80,7 +80,7 @@ const installCli = (owner: { readonly uid: number; readonly gid: number }) => Ef
 })
 
 const wrapper = `#!/bin/sh
-# Written by the Magnitude desktop package: runs the Magnitude server's command as its account.
+# Written by the ModelDock desktop package: runs the ModelDock server's command as its account.
 exec sudo -u ${LEGACY_SERVER_USER} -H ${COMMAND} "$@"
 `
 
@@ -120,7 +120,7 @@ const retireDesktopPackage = Effect.gen(function* () {
  */
 export const convertServer = Effect.gen(function* () {
   if (!(yield* isLegacyServerMarked(process.platform))) return
-  if (process.getuid?.() !== 0) return yield* new ServerConversionFailed({ message: "The server conversion runs as root from the Magnitude service." })
+  if (process.getuid?.() !== 0) return yield* new ServerConversionFailed({ message: "The server conversion runs as root from the ModelDock service." })
   const owner = yield* account
   yield* moveData(owner)
   yield* installCli(owner)
@@ -128,7 +128,7 @@ export const convertServer = Effect.gen(function* () {
   yield* step("Could not remove the old update permission", () => rm(LEGACY_SERVER_SUDOERS, { force: true }))
   yield* step("Could not remove the server marker", () => rm(LEGACY_SERVER_MARKER, { force: true }))
   yield* step("Could not remove the server folder", () => rm("/etc/magnitude", { recursive: true, force: true }))
-  yield* Effect.sync(() => process.stdout.write(`Converted the Magnitude server into a CLI-only install at ${INSTALLATION} (version ${CLI_VERSION}); `
+  yield* Effect.sync(() => process.stdout.write(`Converted the ModelDock server into a CLI-only install at ${INSTALLATION} (version ${CLI_VERSION}); `
     + `its data is now in ${PROFILE}, and the desktop package is ${desktop}.\n`))
 }).pipe(Effect.provide(BunContext.layer))
 
@@ -138,7 +138,7 @@ export const convertServer = Effect.gen(function* () {
  */
 export const writeConvertedServerUnit = Effect.gen(function* () {
   if (!(yield* isLegacyServerMarked(process.platform))) return
-  if (process.getuid?.() !== 0) return yield* new ServerConversionFailed({ message: "The converted server unit is written as root by the Magnitude package." })
+  if (process.getuid?.() !== 0) return yield* new ServerConversionFailed({ message: "The converted server unit is written as root by the ModelDock package." })
   const temporary = `${LEGACY_SERVER_UNIT}.${process.pid}`
   yield* step("Could not write the converted server unit", () => writeFile(temporary, legacyServerUnit, { mode: 0o644 }).then(() => rename(temporary, LEGACY_SERVER_UNIT)))
   yield* output("systemctl", "daemon-reload").pipe(Effect.ignore)

@@ -241,13 +241,13 @@ export function renderRecommendations({
   recommended,
   unmeasured,
 }: RecommendationsView): string {
-  if (catalog._tag === "Initializing") return "Magnitude is still preparing its recommendations.\n"
+  if (catalog._tag === "Initializing") return "ModelDock is still preparing its recommendations.\n"
   const system = describeLocalHardware(hardware).system.name
   const notice = [...assessmentNotice(models, unmeasured), ...catalogWarnings(catalog)]
   const scope = Option.match(developerCountry, { onNone: () => "", onSome: (country) => ` from ${country} developers` })
   if (recommended.length === 0) return ensureTrailingNewline([
     unmeasured > 0
-      ? `Magnitude is still measuring how models${scope} run on this computer.`
+      ? `ModelDock is still measuring how models${scope} run on this computer.`
       : `No models${scope} run on this computer.`,
     ...notice,
     "",
@@ -273,9 +273,9 @@ export function renderRecommendations({
 const familyStatus = (status: LocalModelFamily["status"]): string => status === "ComingSoon" ? "Coming soon" : "Supported"
 
 export const renderFamilies = (families: readonly LocalModelFamily[]): string => families.length === 0
-  ? "Magnitude lists no model families.\n"
+  ? "ModelDock lists no model families.\n"
   : ensureTrailingNewline([
-      "Model families Magnitude runs; their finetunes run too",
+      "Model families ModelDock runs; their finetunes run too",
       "",
       renderTable(families, [
         { heading: "FAMILY", value: ({ name }) => name },

@@ -57,7 +57,7 @@ describe.skipIf(process.platform !== "win32")("Windows installer staging", () =>
         const windows = yield* makeWindowsUpdateSource({ origin: "https://magnitude.dev", trustedPublishers: new Map(),
           metadata: yield* Schema.decodeUnknown(UpdateClientMetadata)({ version: "1.0.0", os: "windows", os_version: "10", arch: "x64", package: "windows-exe" }),
           sign: () => Effect.succeed("unused"), userAgent: "fixture", stateDirectory: directory,
-          applicationPath: join(directory, "Magnitude.exe"), cliPath: cli, dataDirectory: directory, addonPath: join(directory, "desktop-host.node"),
+          applicationPath: join(directory, "ModelDock.exe"), cliPath: cli, dataDirectory: directory, addonPath: join(directory, "desktop-host.node"),
         }).pipe(Effect.provideService(PreparedUpdateStore, store), Effect.provide(permissions), Effect.provideService(WindowsInstallerVerifier, {
           verify: path => Effect.gen(function* () {
             signatures++

@@ -9,9 +9,9 @@ class NativeRuntimeCheckFailed extends Data.TaggedError("NativeRuntimeCheckFaile
 export const runNativeRuntimeCheck = () => Effect.runPromise(Effect.scoped(Effect.gen(function* () {
   const database = yield* BunSqliteDriver.open(":memory:", { create: true })
   yield* database.execute("CREATE TABLE probe (value TEXT)")
-  yield* database.execute("INSERT INTO probe VALUES (?)", ["Magnitude"])
+  yield* database.execute("INSERT INTO probe VALUES (?)", ["ModelDock"])
   const rows = yield* database.query("SELECT value FROM probe")
-  yield* Schema.decodeUnknown(Schema.Tuple(Schema.Struct({ value: Schema.Literal("Magnitude") })))(rows).pipe(
+  yield* Schema.decodeUnknown(Schema.Tuple(Schema.Struct({ value: Schema.Literal("ModelDock") })))(rows).pipe(
     Effect.mapError(() => new NativeRuntimeCheckFailed({ message: "Native database probe failed" })),
   )
   const result = yield* Effect.sync(() => {

@@ -26,7 +26,7 @@ describe("application update routing", () => {
   it("reaches the installed-only maintenance guard after confirmed absence without launching", async () => {
     calls.observe.mockReturnValue(Effect.fail({ _tag: "ApplicationControlUnavailable", message: "Absent" }))
     const error = await Effect.runPromise(updateApplication("status").pipe(Effect.flip))
-    expect(error.message).toBe("Application updates require an installed Magnitude application.")
+    expect(error.message).toBe("Application updates require an installed ModelDock application.")
     expect(calls.update).not.toHaveBeenCalled()
     expect(calls.launch).not.toHaveBeenCalled()
   })

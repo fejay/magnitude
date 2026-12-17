@@ -9,7 +9,7 @@ import { nativeWindowsJobOwnerLayer, nativeWindowsPrivatePipesLayer } from "@mag
 import { WindowsIcnChildSpawner } from "./windows-child";
 import { Clock, Duration, Effect, Layer, Option, Ref, Schema } from "effect";
 import type { LocalModelsConfiguration } from "@magnitudedev/icn-protocol/schemas";
-import { EMPTY_CUSTOM_MODELS_CONFIG, MagnitudeStorage, resolveUsableModelStoreLocation } from "@magnitudedev/storage";
+import { EMPTY_CUSTOM_MODELS_CONFIG, DEFAULT_MODEL_SOURCE, MagnitudeStorage, modelSourceEndpoint, resolveUsableModelStoreLocation } from "@magnitudedev/storage";
 import {
   type AcnInstallationPlan,
   type AcnStartupProgress,
@@ -157,6 +157,26 @@ const resolveLocalModelsSnapshot = Effect.gen(function* () {
   return localModelsConfiguration(config, locations);
 });
 
+/**
+ * The Hub endpoint ICN fetches models from. Like the model store, it is read once at spawn, so a
+ * Settings change applies at the next service start.
+ */
+const resolveModelSource = Effect.gen(function* () {
+  const storage = yield* MagnitudeStorage;
+  const configured = yield* storage.config.load().pipe(
+    Effect.map((config) => config.modelSource),
+    Effect.tapError((error) =>
+      Effect.logWarning("Could not read modelSource from config.json; using Hugging Face").pipe(
+        Effect.annotateLogs({ cause: error.message })
+      )
+    ),
+    Effect.orElseSucceed(() => Option.none())
+  );
+  const endpoint = modelSourceEndpoint(Option.getOrElse(configured, () => DEFAULT_MODEL_SOURCE));
+  yield* Effect.logInfo("Model source resolved").pipe(Effect.annotateLogs({ endpoint }));
+  return endpoint;
+});
+
 const resolveDevicePreference = Effect.gen(function* () {
   const storage = yield* MagnitudeStorage;
   return yield* storage.config.load().pipe(
@@ -175,6 +195,7 @@ const makeProcess = (
   modelStore: string,
   localModels: LocalModelsConfiguration,
   devices: Option.Option<{ readonly mode: "automatic" | "custom"; readonly deviceIds: readonly string[] }>,
+  hubEndpoint: string,
   container: boolean,
 ) =>
   makeIcnProcess(
@@ -208,6 +229,7 @@ const makeProcess = (
           : {}),
       }),
       host: "127.0.0.1",
+      hubEndpoint,
       startupTimeout: Duration.seconds(150),
       gracefulShutdownTimeout: Duration.millis(500),
       forceShutdownTimeout: Duration.millis(500),
@@ -337,10 +359,11 @@ export const makeAcnIcn = (dataDir: string = defaultDataDir()) => {
       resolveModelStore(dataDir),
       resolveLocalModelsSnapshot,
       resolveDevicePreference,
+      resolveModelSource,
       isContainerInstallation(),
     ]).pipe(
-      Effect.map(([modelStore, localModels, devices, container]) =>
-        makeProcess(dataDir, modelStore, localModels, devices, container).pipe(Layer.provide(preparation)))
+      Effect.map(([modelStore, localModels, devices, hubEndpoint, container]) =>
+        makeProcess(dataDir, modelStore, localModels, devices, hubEndpoint, container).pipe(Layer.provide(preparation)))
     )
   );
   const supervisedProcess = Layer.provideMerge(makeSupervision(), process);

@@ -1,6 +1,6 @@
 ---
 title: "CLI reference"
-description: "Run Magnitude, manage models, and install updates from your terminal."
+description: "Run ModelDock, manage models, and install updates from your terminal."
 ---
 
 The desktop app includes the `magnitude` CLI, and the CLI-only install provides it alone for servers and headless use (see [CLI only](/installation/cli-only)). In a new terminal, run:
@@ -11,19 +11,19 @@ magnitude --help
 
 Running `magnitude` without a subcommand prints help. No npm installation is required.
 
-## Run Magnitude
+## Run ModelDock
 
 | Command | Purpose |
 | --- | --- |
 | `magnitude app open` | Show the desktop window, or with the CLI only, open the app in a browser. |
 | `magnitude serve` | Run the service in the foreground without opening Desktop. |
-| `magnitude status` | Check whether Magnitude is running and inspect service and model status. |
+| `magnitude status` | Check whether ModelDock is running and inspect service and model status. |
 
 Model, hardware, and connection setup commands require a running Desktop or `magnitude serve`.
 Stop a foreground server with Ctrl+C. While Desktop is open it serves, and `serve` waits until Desktop quits, then resumes.
 Only one `serve` can run under the same user account. To keep `serve` running in the background, see [CLI only](/installation/cli-only#keep-it-running-in-the-background).
 
-Use **Launch at login** in Desktop Settings for login startup, and **Quit Magnitude** to stop Desktop.
+Use **Launch at login** in Desktop Settings for login startup, and **Quit ModelDock** to stop Desktop.
 
 ## Find and download models
 
@@ -40,11 +40,11 @@ Assessment and downloads run in the background. Use status commands to check pro
 | `models cancel <model-id>` | Cancel a download or model update. |
 | `models load <model-id>` | Load a downloaded model into memory. |
 | `models stop [model-id]` | Stop a model, or the active one, without deleting it. |
-| `models rm <model-id>` | Remove a model Magnitude downloaded; a model found in another app's folder is hidden instead. |
+| `models rm <model-id>` | Remove a model ModelDock downloaded; a model found in another app's folder is hidden instead. |
 | `models drafter <model-id> <drafter>` | Add, change or turn off the drafter of a model that isn't recommended: `auto`, `none`, or a drafter reference. |
 | `models hide <model-id>` / `models unhide <model-id>` | Hide a model found in another app's folder, or show it again; its files are untouched. |
-| `models folders list` | List where Magnitude looks for GGUF files. `add <path>` and `remove <path>` manage your folders; `enable` and `disable` turn an automatic location (`huggingface-cache`, `lm-studio`, `llama-cpp`, `ollama`) on or off. |
-| `models families` | List the model families Magnitude runs. |
+| `models folders list` | List where ModelDock looks for GGUF files. `add <path>` and `remove <path>` manage your folders; `enable` and `disable` turn an automatic location (`huggingface-cache`, `lm-studio`, `llama-cpp`, `ollama`) on or off. |
+| `models families` | List the model families ModelDock runs. |
 
 Prefix each command with `magnitude`. Use `--country US` with `models recommend` to recommend only models from developers in one country, and `--limit` to show fewer. `models search` takes `--limit` and `--more` for the next page. `models pull` takes `--drafter` to choose a drafter and `--force` to download a quant that needs more memory than this computer has. Every hardware and model command takes `--json` for machine-readable output.
 
@@ -53,7 +53,7 @@ Prefix each command with `magnitude`. Use `--country US` with `models recommend`
 | Command | Purpose |
 | --- | --- |
 | `magnitude hf login` | Sign in with a code you enter on any device, for gated models, private repositories and higher download limits. Works over SSH. |
-| `magnitude hf status` | Show which Hugging Face account Magnitude is signed in to. |
+| `magnitude hf status` | Show which Hugging Face account ModelDock is signed in to. |
 | `magnitude hf logout` | Sign out and remove the saved sign-in. |
 
 ## Connections
@@ -65,7 +65,7 @@ Prefix each command with `magnitude`. Use `--country US` with `models recommend`
 | `magnitude connections sync [harness]` | Refresh one or all configured integrations. |
 | `magnitude connections remove <harness>` | Disconnect an agent. |
 
-`connections connect` accepts `--set-model <model-id>` to select a model and `--install-skill` to install or refresh its Magnitude skill. Connecting from the app's **Connections** always installs the skill.
+`connections connect` accepts `--set-model <model-id>` to select a model and `--install-skill` to install or refresh its ModelDock skill. Connecting from the app's **Connections** always installs the skill.
 
 Harness IDs: `pi`, `opencode`, `hermes`, `openclaw`, `codex`, `claude-code`, `oh-my-pi`, and `cline`. See [Integrations](/integrations/overview) for agent-specific instructions.
 
@@ -73,9 +73,9 @@ Harness IDs: `pi`, `opencode`, `hermes`, `openclaw`, `codex`, `claude-code`, `oh
 
 | Command | Purpose |
 | --- | --- |
-| `magnitude update` | Check for, download, and install the latest Magnitude release (stops inference and restarts Desktop if running). |
+| `magnitude update` | Check for, download, and install the latest ModelDock release (stops inference and restarts Desktop if running). |
 | `magnitude update <version>` | Switch to and pin a specific version. |
-| `magnitude update check` | Check for a newer Magnitude release without installing. |
+| `magnitude update check` | Check for a newer ModelDock release without installing. |
 | `magnitude update status` | Read update state without starting the app. |
 | `magnitude update download` | Download an available update without installing yet. |
 | `magnitude update discard` | Remove a retained update download. |

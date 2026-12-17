@@ -210,7 +210,7 @@ describe("the user's models", () => {
       storageBytes: 1_480_000_000,
     }
     const view = ownedModel(unsupported, "Unified")
-    expect(view.unsupported).toBe("Has parts Magnitude doesn't recognize (lfm3.attention.causal)")
+    expect(view.unsupported).toBe("Has parts ModelDock doesn't recognize (lfm3.attention.causal)")
     const html = renderToStaticMarkup(
       <YourModels
         models={[view, model]}
@@ -222,7 +222,7 @@ describe("the user's models", () => {
     )
     expect(html).toContain("2 downloaded models")
     expect(html).toContain("Not supported")
-    expect(html).toContain("Has parts Magnitude doesn&#x27;t recognize (lfm3.attention.causal)")
+    expect(html).toContain("Has parts ModelDock doesn&#x27;t recognize (lfm3.attention.causal)")
     expect(html).not.toContain("Doesn’t fit")
   })
 

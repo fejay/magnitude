@@ -5,6 +5,7 @@ import { CheckIcon, CircleNotchIcon, DownloadSimpleIcon, LightningIcon } from "@
 import { HUGGING_FACE_SEARCH_QUERY_MAXIMUM_BYTES, repositoryDisplayName, type ContextChoice, type DrafterChoice, type HuggingFaceFormModelId, type HuggingFaceRepositoryCheck, type HuggingFaceRepositoryId, type HuggingFaceSearchResponse, type HuggingFaceSearchResult, type LocalModel } from "@magnitudedev/sdk"
 import { SEARCH_BATCH_SIZE, deriveHardwareRoles, drafterCandidateDownloadBytes, formatContext, formatStorageSize, readSearchChecks, searchResultUnsupportedMessage, useAgentClient, useLocalInferenceHardware, useLocalModelMutations, useLocalModels, type AgentClient, type QuickSearchCheck, type SearchChecksProgress, type ServingMemory } from "@magnitudedev/client-common"
 import { Button } from "../ui/button"
+import { t } from "@/i18n/language-store"
 import { useHuggingFaceSignIn, visibleDeviceCode } from "../hugging-face"
 import { labForDeveloper } from "../model-logo"
 import { downloadContents, transferLabel, methodName, onThisComputer, quantView, transferOf } from "./data"
@@ -308,7 +309,7 @@ export const exploreFirst = (repository: string, offered: readonly { readonly mo
   return model ? { _tag: "Offered", model } : { _tag: "Repository", repository }
 }
 
-/** Maximum curated Magnitude Picks pinned above Hugging Face search results. */
+/** Maximum curated ModelDock Picks pinned above Hugging Face search results. */
 const MAX_MATCHING_PICKS = 3
 
 /** Splits text into lowercase search tokens, separating punctuation and letter↔digit boundaries (`qwen3.8` → `["qwen", "3.8"]`). */
@@ -473,9 +474,9 @@ export function useDownload(
 
 /** A catalog model's drafter, which comes with it: named beside its download, with the bytes it adds. */
 function CatalogDrafter({ drafter }: { drafter: NonNullable<OfferedModel["drafter"]> }) {
-  return <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400" title="A drafter is a small model that drafts tokens ahead to speed up replies.">
+  return <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400" title={t().modelsPage.drafterTip}>
     <LightningIcon weight="fill" className="size-3.5 text-amber-500" />
-    <span>Using <span className="font-medium text-slate-800 dark:text-slate-200">{drafter.method} drafter</span></span>
+    <span>{t().modelsPage.usingPrefix}<span className="font-medium text-slate-800 dark:text-slate-200">{t().modelsPage.drafterName.replace("{method}", drafter.method)}</span></span>
     {drafter.sizeBytes > 0 && <span className="text-slate-500">· {formatStorageSize(drafter.sizeBytes)}</span>}
   </span>
 }
@@ -490,7 +491,7 @@ const drafterFor = (selections: Readonly<Record<string, DrafterSelection>>, sele
     : quant.drafterTarget
       ? <DrafterSection key={quant.key} target={quant.drafterTarget} selection={selections[quant.key] ?? AUTO_DRAFTER} onSelect={selection => select(quant.key, selection)} />
       : model.checking
-        ? <span role="status" className="flex items-center gap-1.5 text-xs text-slate-500"><CircleNotchIcon aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />Finding a drafter…</span>
+        ? <span role="status" className="flex items-center gap-1.5 text-xs text-slate-500"><CircleNotchIcon aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />{t().modelsPage.findingADrafter}</span>
         : null
 
 /** Context selector beside Drafter in an opened Explore card. */
@@ -829,10 +830,13 @@ export function PopularModelsPreloader() {
   return null
 }
 
-/** Explore models on the service's data: curated Magnitude Picks + Popular on Hugging Face in idle, and live Hugging Face search. */
+/** Explore models on the service's data: curated ModelDock Picks + Popular on Hugging Face in idle, and live Hugging Face search. */
 export function Explore(props: ExploreProps) {
   const client = useAgentClient()
   const account = useAtomValue(client.HuggingFace.GetHuggingFaceAccount({})).result
+  const modelSource = useAtomValue(client.Configuration.GetModelSource({})).result
+  // Everything here names the source the service is actually searching, not the saved setting.
+  const activeSource = Result.isSuccess(modelSource) ? modelSource.value.active : "huggingFace"
   const { signIn, starting, failure, deviceCode, copyCode, openVerification } = useHuggingFaceSignIn()
   const accountValue = Result.isSuccess(account) ? account.value : null
   const hfState: ExploreHuggingFaceAccess["state"] = accountValue?._tag === "SignedIn"
@@ -932,5 +936,5 @@ export function Explore(props: ExploreProps) {
   const useOpened = useMemo(() => useRepositoryQuants(props.memory), [props.memory])
   return <ExploreView query={props.query} setQuery={props.setQuery} families={props.recommendations.families} owned={props.owned}
     results={results} download={download} drafters={drafters} contexts={contexts} notices={notices} useOpened={useOpened} huggingFace={huggingFace}
-    onExpand={setOpened} onPrefetch={setHovered} popularTab={popularTab} onPopularTabChange={setPopularTab} />
+    onExpand={setOpened} onPrefetch={setHovered} popularTab={popularTab} onPopularTabChange={setPopularTab} modelSource={activeSource} />
 }

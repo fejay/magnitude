@@ -8,6 +8,7 @@ import { ErrorNotice } from "./components/error-notice"
 import { ConfirmDialog } from "./components/confirm-dialog"
 import { Button } from "./components/ui/button"
 import { Input } from "./components/ui/input"
+import { t } from "./i18n/language-store"
 
 /**
  * How this window reaches its service. `canSignIn` is true for a browser, which may be on another
@@ -43,14 +44,18 @@ export const signOut = (origin: string) => withFetch(signOutRemotely(origin)).pi
 type SignInError = SignInFailure | ServiceUnavailable | InvalidServiceResponse
 
 const failureMessage = (failure: Option.Option<SignInError>) => {
+  const tt = t().remote
   const value = Option.getOrUndefined(failure)
-  if (value?._tag === "SignInThrottled") return { title: "Too many attempts", description: `Wait ${value.retryAfterSeconds === 1 ? "a second" : `${value.retryAfterSeconds} seconds`}, then try again.` }
-  if (value?._tag !== "SignInRefused") return { title: "Can’t reach Magnitude", description: "Check that Magnitude is running on that computer and that this device can reach it." }
+  if (value?._tag === "SignInThrottled") {
+    const wait = value.retryAfterSeconds === 1 ? tt.waitSecond : tt.waitSeconds.replace("{seconds}", String(value.retryAfterSeconds))
+    return { title: tt.tooManyAttempts, description: tt.tryAgainAfterWait.replace("{wait}", wait) }
+  }
+  if (value?._tag !== "SignInRefused") return { title: tt.cantReach, description: tt.cantReachDesc }
   switch (value.reason) {
-    case "WrongKey": return { title: "That key didn’t work", description: "Check docker logs or MAGNITUDE_NETWORK_KEY, or read network.apiKey in /data/.magnitude/config.json." }
-    case "NoKey": return { title: "No key is set", description: "Set MAGNITUDE_NETWORK_KEY or restart the container to generate a key." }
-    case "NetworkAccessOff": return { title: "Network access is off", description: "Turn on Network access in Settings on the computer running Magnitude." }
-    case "CrossOrigin": return { title: "Couldn’t sign in", description: "Open Magnitude using its own address, then try again." }
+    case "WrongKey": return { title: tt.wrongKey, description: tt.wrongKeyDesc }
+    case "NoKey": return { title: tt.noKey, description: tt.noKeyDesc }
+    case "NetworkAccessOff": return { title: tt.networkOff, description: tt.networkOffDesc }
+    case "CrossOrigin": return { title: tt.couldntSignIn, description: tt.couldntSignInDesc }
   }
 }
 
@@ -63,16 +68,16 @@ export function SignIn({ origin, keyConfigured, onSignedIn }: { origin: string; 
   const error = Result.isFailure(result) && !result.waiting ? failureMessage(Result.error(result)) : undefined
   return <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-925 dark:text-slate-100">
     <div className="w-full max-w-sm">
-      <div className="mb-6 flex items-center gap-2.5"><MagnitudeMark className="size-8" /><span className="font-heading text-lg font-semibold">Magnitude</span></div>
+      <div className="mb-6 flex items-center gap-2.5"><MagnitudeMark className="size-8" /><span className="font-heading text-lg font-semibold">ModelDock</span></div>
       <form className="rounded-lg border border-slate-300 bg-white p-6 dark:border-slate-750 dark:bg-slate-850" onSubmit={event => { event.preventDefault(); if (key.trim()) submit(key.trim()) }}>
-        <h1 className="font-heading text-xl font-semibold tracking-tight">Sign in</h1>
+        <h1 className="font-heading text-xl font-semibold tracking-tight">{t().remote.signIn}</h1>
         {keyConfigured ? <>
-          <p className="mt-2 text-sm text-slate-500">Enter the container’s network key from <code className="font-mono">docker logs</code> or the <code className="font-mono">MAGNITUDE_NETWORK_KEY</code> you set.</p>
-          <label className="mt-5 block text-sm font-medium" htmlFor="network-access-key">Network access key</label>
+          <p className="mt-2 text-sm text-slate-500">{t().remote.signInIntro}</p>
+          <label className="mt-5 block text-sm font-medium" htmlFor="network-access-key">{t().remote.networkAccessKey}</label>
           <Input id="network-access-key" type="password" autoComplete="current-password" autoFocus spellCheck={false} value={key} onChange={event => setKey(event.target.value)} className="mt-1.5 font-mono" />
           {error && <ErrorNotice className="mt-4" title={error.title} description={error.description} />}
-          <Button type="submit" className="mt-5 w-full" disabled={!key.trim() || result.waiting}>Sign in</Button>
-        </> : <ErrorNotice className="mt-4" title="No key is set" description="Set MAGNITUDE_NETWORK_KEY or restart the container to generate a key, then reload this page." />}
+          <Button type="submit" className="mt-5 w-full" disabled={!key.trim() || result.waiting}>{t().remote.signIn}</Button>
+        </> : <ErrorNotice className="mt-4" title={t().remote.noKey} description={t().remote.noKeyReload} />}
       </form>
     </div>
   </main>
@@ -88,32 +93,15 @@ export function useSignInRecheck(): Effect.Effect<boolean> {
 
 export type DisconnectWarning = "TurnOffNetworkAccess" | "RegenerateKey" | "StopRequiringKey" | "ChangeAddress" | "Restart"
 
-const warnings: Record<DisconnectWarning, { title: string; description: string; confirmLabel: string }> = {
-  TurnOffNetworkAccess: {
-    title: "Turn off network access?",
-    description: "This browser is connected over the network. The next time Magnitude restarts, including for an automatic update, remote access stops: this browser and every other device, app and agent lose access, and only someone on the computer running Magnitude can turn it back on.",
-    confirmLabel: "Turn off",
-  },
-  RegenerateKey: {
-    title: "Regenerate the key?",
-    description: "When Magnitude restarts, the current key stops working. This browser will be signed out, and you’ll need the new key to sign in again.",
-    confirmLabel: "Regenerate",
-  },
-  StopRequiringKey: {
-    title: "Stop requiring the key?",
-    description: "When Magnitude restarts, any device that can reach this computer can use it for inference without a key. Only do this on a network you trust. This browser still needs the key to sign in.",
-    confirmLabel: "Stop requiring",
-  },
-  ChangeAddress: {
-    title: "Change the address?",
-    description: "When Magnitude restarts, it accepts connections only on the address you choose. This browser may not be able to reconnect.",
-    confirmLabel: "Change address",
-  },
-  Restart: {
-    title: "Restart Magnitude?",
-    description: "This browser will be disconnected while Magnitude restarts, then reconnects on its own.",
-    confirmLabel: "Restart",
-  },
+const warnings = (): Record<DisconnectWarning, { title: string; description: string; confirmLabel: string }> => {
+  const tt = t().remote
+  return {
+    TurnOffNetworkAccess: { title: tt.turnOffTitle, description: tt.turnOffDesc, confirmLabel: tt.turnOff },
+    RegenerateKey: { title: tt.regenerateTitle, description: tt.regenerateDesc, confirmLabel: tt.regenerate },
+    StopRequiringKey: { title: tt.stopRequireTitle, description: tt.stopRequireDesc, confirmLabel: tt.stopRequire },
+    ChangeAddress: { title: tt.changeAddressTitle, description: tt.changeAddressDesc, confirmLabel: tt.changeAddress },
+    Restart: { title: tt.restartTitle, description: tt.restartDesc, confirmLabel: tt.restart },
+  }
 }
 
 /**
@@ -123,7 +111,7 @@ const warnings: Record<DisconnectWarning, { title: string; description: string; 
 export function useDisconnectWarning(): { readonly warn: (warning: DisconnectWarning, action: () => void) => void; readonly dialog: ReactNode } {
   const { remote } = useRemoteAccess()
   const [pending, setPending] = useState<{ warning: DisconnectWarning; action: () => void } | null>(null)
-  const copy = pending === null ? null : warnings[pending.warning]
+  const copy = pending === null ? null : warnings()[pending.warning]
   return {
     warn: (warning, action) => remote ? setPending({ warning, action }) : action(),
     dialog: copy && <ConfirmDialog open onOpenChange={open => { if (!open) setPending(null) }} title={copy.title} description={copy.description}

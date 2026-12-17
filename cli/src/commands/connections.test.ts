@@ -81,7 +81,7 @@ describe("connections command contract", () => {
       model: Option.some(model),
       connection: {
         companion: Option.some({
-          name: "Magnitude for Pi",
+          name: "ModelDock for Pi",
           source: "npm:@magnitudedev/pi-extension@0.0.1",
           securityNotice: "Pi extensions execute with your user permissions.",
           status: "installed",
@@ -91,8 +91,8 @@ describe("connections command contract", () => {
       },
     })
 
-    expect(output).toContain("Connected pi to Magnitude.")
-    expect(output).toContain("Magnitude for Pi  Installed")
+    expect(output).toContain("Connected pi to ModelDock.")
+    expect(output).toContain("ModelDock for Pi  Installed")
     expect(output).toContain("Skill             Installed")
     expect(output).not.toContain("pi --model")
     expect(output).toContain("run /reload to activate the extension")

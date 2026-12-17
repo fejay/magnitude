@@ -6,7 +6,7 @@ describe("application menu", () => {
     const actions = { open: vi.fn(), quit: vi.fn() }
     const menu = buildApplicationMenu(platform, actions)
     const items = menu.flatMap(item => Array.isArray(item.submenu) ? item.submenu : [])
-    const quit = items.filter(item => item.label === "Quit Magnitude")
+    const quit = items.filter(item => item.label === "Quit ModelDock")
     expect(quit).toHaveLength(1)
     expect(quit[0]?.accelerator).toBe("CmdOrCtrl+Q")
     expect(quit[0]?.click).toBe(actions.quit)
@@ -17,7 +17,7 @@ describe("application menu", () => {
     const close = items.find(item => item.role === "close")
     expect(close).toBeDefined()
     expect(close?.click).toBeUndefined()
-    expect(menu[0]?.label).toBe(platform === "darwin" ? "Magnitude" : "File")
+    expect(menu[0]?.label).toBe(platform === "darwin" ? "ModelDock" : "File")
   })
   it.each(["darwin", "linux", "win32"] as const)("routes all View destinations on %s without quitting", platform => {
     const actions = { open: vi.fn(), quit: vi.fn() }

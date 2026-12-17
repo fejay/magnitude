@@ -12,6 +12,7 @@ import { useMachineGpuPicker } from "./gpu-picker"
 import { ModelStorageInline } from "./model-storage-picker"
 import { Onboarding, preparationLabels, type PreparationStep } from "./onboarding"
 import { recordOnboardingCompleted } from "./onboarding-record"
+import { t } from "@/i18n/language-store"
 import { recommendationsSettled, recommendedForYourMachine, useRecommendations } from "./recommendations"
 
 /** First run on the service's data: the machine, models already found, and the top recommendations that run well here. */
@@ -34,23 +35,24 @@ export function OnboardingScreen() {
   const startupRetry = service?._tag === "Starting" ? service.retry : undefined
   const now = useRetryNowMillis(startupRetry !== undefined)
   const startupAlert = startupRetry
-    ? <ErrorNotice severity="warning" title="Magnitude is having trouble starting" description={formatStartupRetryDescription(startupRetry, now)} />
+    ? <ErrorNotice severity="warning" title={t().modelsPage.startingTrouble} description={formatStartupRetryDescription(startupRetry, now)} />
     : service?._tag === "Failed"
-      ? <ErrorNotice title="Magnitude’s service couldn’t start" description={service.message}
-          actions={observation.canRetry ? <NoticeAction onClick={() => retryService()}>Retry</NoticeAction> : undefined} />
+      ? <ErrorNotice title={t().modelsPage.serviceCouldntStart} description={service.message}
+          actions={observation.canRetry ? <NoticeAction onClick={() => retryService()}>{t().common.retry}</NoticeAction> : undefined} />
       : service?._tag === "Unreachable"
-        ? <ErrorNotice title="Can’t reach Magnitude" description="This page can’t connect to the Magnitude service and keeps trying." />
+        ? <ErrorNotice title={t().modelsPage.cannotReach} description={t().modelsPage.cannotReachDesc} />
         : undefined
   const preparation = local?.preparation
   const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`
   const benchmark = recommendations.benchmark
+  const labels = preparationLabels()
   const progress: readonly { label: string; subtitle?: string | null; done: boolean; detail: string | null; fraction: number | null }[] = [
-    { label: preparationLabels[0], done: Result.isSuccess(observation.service) && observation.service.value._tag === "Ready", detail: null, fraction: null },
-    { label: preparationLabels[1], done: Result.isSuccess(hardware), detail: null, fraction: null },
-    { label: preparationLabels[2], done: preparation?.discovery.complete ?? false,
+    { label: labels[0], done: Result.isSuccess(observation.service) && observation.service.value._tag === "Ready", detail: null, fraction: null },
+    { label: labels[1], done: Result.isSuccess(hardware), detail: null, fraction: null },
+    { label: labels[2], done: preparation?.discovery.complete ?? false,
       detail: preparation && (preparation.discovery.complete || found.length > 0) ? `${plural(found.length, "model")} found` : null, fraction: null },
     // The models are offered once the hardware benchmark and ranking complete, so the list never shifts under the reader.
-    { label: preparationLabels[3], done: recommendationsSettled(recommendations),
+    { label: labels[3], done: recommendationsSettled(recommendations),
       subtitle: benchmark?.subtitle ?? null,
       detail: benchmark && benchmark.percent !== null ? `${benchmark.percent}%` : null,
       fraction: benchmark?.fraction ?? null },

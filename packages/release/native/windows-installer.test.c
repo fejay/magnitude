@@ -56,11 +56,11 @@ static void check_inventory(HMODULE library) {
   LocalFree(descriptor);
   swprintf(resources, 32768, L"%ls\\resources", root);
   swprintf(inventory, 32768, L"%ls\\installation-files.txt", resources);
-  swprintf(executable, 32768, L"%ls\\Magnitude.exe", root);
-  swprintf(uninstaller, 32768, L"%ls\\Uninstall Magnitude.exe", root);
+  swprintf(executable, 32768, L"%ls\\ModelDock.exe", root);
+  swprintf(uninstaller, 32768, L"%ls\\Uninstall ModelDock.exe", root);
   swprintf(unexpected, 32768, L"%ls\\user notes.txt", root);
   require(CreateDirectoryW(resources, NULL), "create resources fixture");
-  LPCWSTR valid = L"\xFEFFmagnitude-installation-v1\n1.2.3\nF\tMagnitude.exe\nF\tUninstall Magnitude.exe\nF\tresources\\installation-files.txt\nD\tresources\n";
+  LPCWSTR valid = L"\xFEFFmodeldock-installation-v1\n1.2.3\nF\tModelDock.exe\nF\tUninstall ModelDock.exe\nF\tresources\\installation-files.txt\nD\tresources\n";
   write_fixture(inventory, valid); write_fixture(executable, L"application"); write_fixture(uninstaller, L"uninstaller");
   require(validate(root, L"1.2.3") == ERROR_SUCCESS, "complete owned inventory accepted");
   require(validate(root, L"1.2.4") != ERROR_SUCCESS, "wrong installed version rejected");
@@ -73,9 +73,9 @@ static void check_inventory(HMODULE library) {
   require(CreateHardLinkW(executable, uninstaller, NULL), "create hard-link fixture");
   require(validate(root, L"1.2.3") != ERROR_SUCCESS, "hard-linked payload rejected");
   require(DeleteFileW(executable), "remove fixture hard link"); write_fixture(executable, L"application");
-  write_fixture(inventory, L"\xFEFFmagnitude-installation-v1\n1.2.3\nF\t..\\outside\n");
+  write_fixture(inventory, L"\xFEFFmodeldock-installation-v1\n1.2.3\nF\t..\\outside\n");
   require(validate(root, L"1.2.3") != ERROR_SUCCESS, "path traversal rejected");
-  write_fixture(inventory, L"\xFEFFmagnitude-installation-v1\n1.2.3\nF\tMagnitude.exe\nF\tMAGNITUDE.EXE\nF\tUninstall Magnitude.exe\nF\tresources\\installation-files.txt\nD\tresources\n");
+  write_fixture(inventory, L"\xFEFFmodeldock-installation-v1\n1.2.3\nF\tModelDock.exe\nF\tMODELDOCK.EXE\nF\tUninstall ModelDock.exe\nF\tresources\\installation-files.txt\nD\tresources\n");
   require(validate(root, L"1.2.3") != ERROR_SUCCESS, "case-insensitive duplicate rejected");
   write_fixture(inventory, valid);
   require(validate(root, L"1.2.3") == ERROR_SUCCESS, "valid inventory remains usable after rejection");
@@ -87,15 +87,15 @@ static void fill_installation(LPCWSTR root, LPCWSTR version) {
   WCHAR path[32768], text[1024];
   swprintf(path, 32768, L"%ls\\resources", root);
   require(CreateDirectoryW(path, NULL), "create replacement resources");
-  swprintf(path, 32768, L"%ls\\Magnitude.exe", root); write_fixture(path, version);
-  swprintf(path, 32768, L"%ls\\Uninstall Magnitude.exe", root); write_fixture(path, version);
+  swprintf(path, 32768, L"%ls\\ModelDock.exe", root); write_fixture(path, version);
+  swprintf(path, 32768, L"%ls\\Uninstall ModelDock.exe", root); write_fixture(path, version);
   swprintf(path, 32768, L"%ls\\resources\\installation-files.txt", root);
-  swprintf(text, 1024, L"\xFEFFmagnitude-installation-v1\n%ls\nF\tMagnitude.exe\nF\tUninstall Magnitude.exe\nF\tresources\\installation-files.txt\nD\tresources\n", version);
+  swprintf(text, 1024, L"\xFEFFmodeldock-installation-v1\n%ls\nF\tModelDock.exe\nF\tUninstall ModelDock.exe\nF\tresources\\installation-files.txt\nD\tresources\n", version);
   write_fixture(path, text);
 }
 static void remove_installation_fixture(LPCWSTR root) {
   WCHAR path[32768];
-  LPCWSTR files[] = {L"Magnitude.exe", L"Uninstall Magnitude.exe", L"resources\\installation-files.txt"};
+  LPCWSTR files[] = {L"ModelDock.exe", L"Uninstall ModelDock.exe", L"resources\\installation-files.txt"};
   for (size_t index = 0; index < sizeof(files) / sizeof(files[0]); ++index) {
     swprintf(path, 32768, L"%ls\\%ls", root, files[index]); require(DeleteFileW(path), "remove exact installation fixture file");
   }
@@ -166,8 +166,8 @@ static void check_replacement(HMODULE library) {
   require(validate(root, L"1.2.4") == ERROR_SUCCESS, "committed replacement has complete new inventory");
   require_success(cleanup(), "remove the stage after a committed replacement");
   require_stage_removed(payload, "a committed replacement leaves no stage container");
-  swprintf(file, 32768, L"%ls\\Magnitude.exe", root); require(DeleteFileW(file), "remove new fixture executable");
-  swprintf(file, 32768, L"%ls\\Uninstall Magnitude.exe", root); require(DeleteFileW(file), "remove new fixture uninstaller");
+  swprintf(file, 32768, L"%ls\\ModelDock.exe", root); require(DeleteFileW(file), "remove new fixture executable");
+  swprintf(file, 32768, L"%ls\\Uninstall ModelDock.exe", root); require(DeleteFileW(file), "remove new fixture uninstaller");
   swprintf(file, 32768, L"%ls\\resources\\installation-files.txt", root); require(DeleteFileW(file), "remove new fixture inventory");
   swprintf(file, 32768, L"%ls\\resources", root); require(RemoveDirectoryW(file), "remove new fixture resources");
   require(RemoveDirectoryW(root), "remove empty replacement fixture");
@@ -273,7 +273,7 @@ static void check_cli_launcher(HMODULE library) {
   require(GetModuleFileNameW(NULL, source, 32768) > 0, "read mapped fixture image");
   require(GetCurrentDirectoryW(32768, directory) > 0 && wcslen(directory) < 32000, "launcher fixture directory");
   wcscat(directory, L"\\cli launcher");
-  swprintf(executable, 32768, L"%ls\\magnitude.exe", directory);
+  swprintf(executable, 32768, L"%ls\\modeldock.exe", directory);
   require_success(install(source, directory), "publish initial native launcher");
   WCHAR ready_name[128];
   swprintf(ready_name, 128, L"Local\\MagnitudeLauncherTest-%lu", GetCurrentProcessId());
@@ -295,10 +295,10 @@ static void check_cli_launcher(HMODULE library) {
   require(WaitForSingleObject(child.hProcess, 10000) == WAIT_OBJECT_0, "observe fixture retirement");
   CloseHandle(child.hProcess);
   require_success(install(source, directory), "retire inactive launcher images on next publication");
-  swprintf(command, 32768, L"%ls\\magnitude-retired-{00000000-0000-0000-0000-000000000001}.exe", directory);
+  swprintf(command, 32768, L"%ls\\modeldock-retired-{00000000-0000-0000-0000-000000000001}.exe", directory);
   require(MoveFileW(executable, command), "simulate interruption after retiring the current launcher");
   WCHAR abandoned[32768];
-  swprintf(abandoned, 32768, L"%ls\\magnitude-incoming-{00000000-0000-0000-0000-000000000001}.exe", directory);
+  swprintf(abandoned, 32768, L"%ls\\modeldock-incoming-{00000000-0000-0000-0000-000000000001}.exe", directory);
   require(CopyFileW(source, abandoned, TRUE), "simulate an unpublished incoming launcher");
   require_success(install(source, directory), "repair an interrupted launcher publication");
   require(GetFileAttributesW(executable) != INVALID_FILE_ATTRIBUTES &&
@@ -345,8 +345,8 @@ int wmain(int argc, wchar_t **argv) {
 
   check_cli_path(library, isolated);
 
-  LPCWSTR executable = L"C:\\Users\\Fixture User\\Magnitude\\Magnitude.exe";
-  LPCWSTR command = L"\"C:\\Users\\Fixture User\\Magnitude\\Magnitude.exe\" --background";
+  LPCWSTR executable = L"C:\\Users\\Fixture User\\ModelDock\\ModelDock.exe";
+  LPCWSTR command = L"\"C:\\Users\\Fixture User\\ModelDock\\ModelDock.exe\" --background";
   require(remove_startup(executable) == ERROR_SUCCESS, "absent startup is already removed");
   set_value(isolated, RUN_KEY, STARTUP_NAME, command);
   set_value(isolated, APPROVAL_KEY, STARTUP_NAME, L"owned approval");
@@ -358,8 +358,8 @@ int wmain(int argc, wchar_t **argv) {
   check_value(isolated, RUN_KEY, L"unrelated", L"keep");
   check_value(isolated, APPROVAL_KEY, L"unrelated", L"keep");
 
-  LPCWSTR replacements[] = { L"\"C:\\Other\\Magnitude.exe\" --background",
-    L"\"C:\\Users\\Fixture User\\Magnitude\\Magnitude.exe\" --other", L"malformed" };
+  LPCWSTR replacements[] = { L"\"C:\\Other\\ModelDock.exe\" --background",
+    L"\"C:\\Users\\Fixture User\\ModelDock\\ModelDock.exe\" --other", L"malformed" };
   for (size_t index = 0; index < sizeof(replacements) / sizeof(replacements[0]); ++index) {
     set_value(isolated, RUN_KEY, STARTUP_NAME, replacements[index]);
     set_value(isolated, APPROVAL_KEY, STARTUP_NAME, L"keep approval");

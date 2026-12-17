@@ -1,4 +1,5 @@
 import { Schema } from 'effect'
+import { ModelSource } from '@magnitudedev/acn-protocol'
 import { CustomEndpointDeclarationsSchema } from './custom-endpoints'
 import { CustomModelsConfigSchema } from './custom-models'
 
@@ -50,7 +51,9 @@ export const MagnitudeConfigSchema = Schema.Struct({
   autoDownloadUpdates: SerializableOptional(Schema.Boolean),
   pinnedVersion: SerializableOptional(SemverVersionSchema),
   appearance: SerializableOptional(Schema.Literal("system", "light", "dark")),
+  language: SerializableOptional(Schema.Literal("en", "zh-Hans")),
   modelsDirectory: SerializableOptional(Schema.NonEmptyTrimmedString.pipe(Schema.maxLength(4_096))),
+  modelSource: SerializableOptional(ModelSource),
   devices: SerializableOptional(GpuDevicesConfigSchema),
   network: SerializableOptional(NetworkAccessConfigSchema),
   models: SerializableOptional(CustomModelsConfigSchema),
@@ -59,6 +62,22 @@ export const MagnitudeConfigSchema = Schema.Struct({
 })
 
 export type MagnitudeConfig = Schema.Schema.Type<typeof MagnitudeConfigSchema>
+
+// =============================================================================
+// Model sources
+// =============================================================================
+
+/** The Hugging Face Hub endpoint each model source reads from. */
+export const MODEL_SOURCE_ENDPOINTS: Readonly<Record<ModelSource, string>> = {
+  huggingFace: 'https://huggingface.co',
+  hfMirror: 'https://hf-mirror.com',
+}
+
+/** The source a configuration without `modelSource` uses. */
+export const DEFAULT_MODEL_SOURCE: ModelSource = 'huggingFace'
+
+export const modelSourceEndpoint = (source: ModelSource): string =>
+  MODEL_SOURCE_ENDPOINTS[source]
 
 // =============================================================================
 // Context limit policy defaults and helpers

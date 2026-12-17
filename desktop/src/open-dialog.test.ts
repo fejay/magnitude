@@ -20,7 +20,7 @@ describe("native open dialog", () => {
     expect(shown[0]?.properties).toContain("openDirectory")
     expect(await Effect.runPromise(chooseOpenPath(async () => ({ canceled: true, filePaths: [] }))(folder))).toEqual({ path: Option.none() })
     const failed = await Effect.runPromise(Effect.flip(chooseOpenPath(() => Promise.reject(new Error("PRIVATE")))(folder)))
-    expect(failed).toMatchObject({ _tag: "HostError", message: "Magnitude couldn’t open the file dialog. Try again." })
+    expect(failed).toMatchObject({ _tag: "HostError", message: "ModelDock couldn’t open the file dialog. Try again." })
   })
   it("serves ChooseOpenPath over the host RPC group", async () => {
     expect(InferenceHostRpcs.requests.get("ChooseOpenPath")).toBe(ChooseOpenPath)

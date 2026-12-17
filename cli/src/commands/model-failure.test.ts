@@ -7,7 +7,7 @@ describe("a model that failed to load", () => {
     const model = makeInstalledCatalogModel({
       acquisitionState: {
         _tag: "Installed",
-        installation: { _tag: "Resolved", installedBytes: 1, primaryPath: "/models/catalog-model.gguf", ownership: "Magnitude" },
+        installation: { _tag: "Resolved", installedBytes: 1, primaryPath: "/models/catalog-model.gguf", ownership: "ModelDock" },
         residencyState: { _tag: "Failed", failure: { code: "worker_exited", message: "worker exited with status 134", retryable: true } },
       },
     })

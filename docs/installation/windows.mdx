@@ -1,6 +1,6 @@
 ---
 title: "Windows"
-description: "Install Magnitude on Windows."
+description: "Install ModelDock on Windows."
 ---
 
 ## Requirements
@@ -13,11 +13,11 @@ The current Windows build supports CPU inference and compatible NVIDIA CUDA or V
 
 ## Download the installer
 
-1. Download the Windows installer from [Download Magnitude](https://magnitude.dev/download?os=windows#downloads).
+1. Download the Windows installer from [Download ModelDock](https://magnitude.dev/download?os=windows#downloads).
 2. Run the `.exe` and complete installation.
-3. Open Magnitude and follow [Quick start](/get-started).
+3. Open ModelDock and follow [Quick start](/get-started).
 
-The installer installs for your user account under `%LOCALAPPDATA%\Programs\Magnitude`.
+The installer installs for your user account under `%LOCALAPPDATA%\Programs\ModelDock`.
 
 ## Install from PowerShell
 
@@ -37,12 +37,12 @@ For a machine that serves other computers or apps without the desktop app:
 irm https://magnitude.dev/install.ps1 | iex
 ```
 
-This installs only the CLI, into `%USERPROFILE%\.magnitude\cli`, with the `magnitude` command in `%LOCALAPPDATA%\Programs\Magnitude CLI`. It needs no administrator rights and updates itself while `magnitude serve` runs. Run `magnitude serve` to serve; to keep it running in the background, see [CLI only](/installation/cli-only#keep-it-running-in-the-background). Installing the desktop app later replaces the CLI-only install.
+This installs only the CLI, into `%USERPROFILE%\.magnitude\cli`, with the `magnitude` command in `%LOCALAPPDATA%\Programs\ModelDock CLI`. It needs no administrator rights and updates itself while `magnitude serve` runs. Run `magnitude serve` to serve; to keep it running in the background, see [CLI only](/installation/cli-only#keep-it-running-in-the-background). Installing the desktop app later replaces the CLI-only install.
 
 ## Updates and removal
 
 Use **Settings → About** to check for updates, switch or revert to a specific version, or pin the current release (stored as `"pinnedVersion"` in `%USERPROFILE%\.magnitude\config.json`). You can also pin at install time with `-Desktop -Version <version>` or from PowerShell with `magnitude update install <version>`, `magnitude update pin`, and `magnitude update unpin`. **Restart to update** stops local inference while the application is replaced.
 
-Uninstall Magnitude through Windows **Settings → Apps**. To remove a CLI-only install, see [CLI only](/installation/cli-only#uninstall). Downloaded models and settings are stored separately in `%USERPROFILE%\.magnitude`; keep them if you intend to reinstall.
+Uninstall ModelDock through Windows **Settings → Apps**. To remove a CLI-only install, see [CLI only](/installation/cli-only#uninstall). Downloaded models and settings are stored separately in `%USERPROFILE%\.magnitude`; keep them if you intend to reinstall.
 
 Agents installed inside WSL need a small amount of configuration; see [Windows and WSL](/api/windows-wsl).

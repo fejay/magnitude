@@ -37,7 +37,7 @@ const prepareWindowsInstallerInput = (input: typeof WindowsInstallerInput.Encode
   const directories = new Set<string>(["resources"])
   for (const file of files) {
     const key = file.toUpperCase()
-    if (names.has(key) || key.split("/")[0] === "UNINSTALL MAGNITUDE.EXE" || key === "RESOURCES/INSTALLATION-FILES.TXT") {
+    if (names.has(key) || key.split("/")[0] === "UNINSTALL MODELDOCK.EXE" || key === "RESOURCES/INSTALLATION-FILES.TXT") {
       return yield* new DesktopBuildFailed({ message: `Conflicting Windows payload filename: ${file}` })
     }
     names.add(key)
@@ -60,8 +60,8 @@ const prepareWindowsInstallerInput = (input: typeof WindowsInstallerInput.Encode
 /** The inventory describes only files owned by this installer, including its generated records. */
 export const renderWindowsInstallationInventory = (input: typeof WindowsInstallerInput.Encoded) => prepareWindowsInstallerInput(input).pipe(
   Effect.map(({ options, files, directories }) => [
-    "magnitude-installation-v1", options.version,
-    ...[...files, "resources/installation-files.txt", "Uninstall Magnitude.exe"].sort().map(file => `F\t${file.replaceAll("/", "\\")}`),
+    "modeldock-installation-v1", options.version,
+    ...[...files, "resources/installation-files.txt", "Uninstall ModelDock.exe"].sort().map(file => `F\t${file.replaceAll("/", "\\")}`),
     ...[...directories].sort((a, b) => b.split("/").length - a.split("/").length || a.localeCompare(b)).map(directory => `D\t${directory.replaceAll("/", "\\")}`),
     "",
   ].join("\n")),
@@ -86,11 +86,11 @@ export const renderWindowsInstaller = (template: string, input: typeof WindowsIn
   }
   const metadata = [
     `VIProductVersion "${versionParts.join(".")}.${options.revision}"`,
-    `VIAddVersionKey "ProductName" "Magnitude"`,
+    `VIAddVersionKey "ProductName" "ModelDock"`,
     `VIAddVersionKey "CompanyName" "${quote(company)}"`,
     `VIAddVersionKey "LegalCopyright" "Copyright (c) ${quote(company)}"`,
-    `VIAddVersionKey "FileDescription" "Magnitude Setup"`,
-    `VIAddVersionKey "InternalName" "Magnitude-setup"`,
+    `VIAddVersionKey "FileDescription" "ModelDock Setup"`,
+    `VIAddVersionKey "InternalName" "ModelDock-setup"`,
     `VIAddVersionKey "OriginalFilename" "${quote(windowsDesktopInstaller(options.version))}"`,
     `VIAddVersionKey "FileVersion" "${quote(options.version)}"`,
     `VIAddVersionKey "ProductVersion" "${quote(options.version)}"`,
@@ -120,7 +120,7 @@ export const buildWindowsDesktopInstaller = (options: {
     }
   })
   yield* inspect("")
-  for (const required of ["Magnitude.exe", "resources/app.asar", "resources/magnitude.exe", "resources/magnitude-launcher.exe", "resources/magnitude-service.exe", "resources/desktop-host.node", "resources/Magnitude-LICENSE.txt"]) {
+  for (const required of ["ModelDock.exe", "resources/app.asar", "resources/magnitude.exe", "resources/magnitude-launcher.exe", "resources/magnitude-service.exe", "resources/desktop-host.node", "resources/Magnitude-LICENSE.txt"]) {
     if (!files.includes(required)) return yield* new DesktopBuildFailed({ message: `Windows application is missing ${required}` })
   }
   const guard = yield* fs.readFile(resolve(options.guard))
@@ -132,7 +132,7 @@ export const buildWindowsDesktopInstaller = (options: {
     return yield* new DesktopBuildFailed({ message: "NSIS installer helper must be an x86 PE DLL" })
   }
   const ownedBinaries = new Set([
-    "Magnitude.exe",
+    "ModelDock.exe",
     "resources/magnitude-service.exe",
     "resources/magnitude.exe",
     "resources/magnitude-launcher.exe",

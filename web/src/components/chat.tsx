@@ -56,6 +56,7 @@ import { ChatSkeleton, ChatTranscriptSkeleton, ModelPickerSkeleton } from "./cha
 import { submitBlocked } from "./chat/submit-blocked"
 import { MESSAGE_CHARS, PASTE_TOO_LONG, noticeAfterEdit, pasteTooLong } from "./chat/paste"
 import { useNavigate } from "../session"
+import { t } from "../i18n/language-store"
 import type { ServiceObservation } from "../service-view"
 
 export function ChatPage({ observation }: { observation?: ServiceObservation }) {
@@ -67,7 +68,7 @@ export function ChatPage({ observation }: { observation?: ServiceObservation }) 
     if (service?._tag !== "Ready") {
       modelsSettled.current = false
       if (Result.isFailure(observation.service)) {
-        return <ErrorNotice title="Magnitude needs your attention" description="The inference service is unavailable." />
+        return <ErrorNotice title={t().errors.needsAttention} description={t().errors.serviceUnavailable} />
       }
       return <ChatSkeleton startingService />
     }
@@ -274,9 +275,9 @@ function ChatView({
     const found = localFor(m.id)
     const limit = contextLimitFor(m)
     return [
-      limit === undefined ? null : `${number(contextFor(m))} of ${number(limit)} context`,
-      found && Option.exists(localModelResidency(found), (r) => r._tag === "Ready") ? "Loaded" : null,
-      m.id in saved ? "Your defaults" : null,
+      limit === undefined ? null : t().chat.contextOf.replace("{used}", number(contextFor(m))).replace("{limit}", number(limit)),
+      found && Option.exists(localModelResidency(found), (r) => r._tag === "Ready") ? t().chat.loaded : null,
+      m.id in saved ? t().chat.yourDefaults : null,
     ].filter(Boolean).join(" · ") || null
   }
   const pickerModels: readonly PickerModel[] = models.map((m) => ({
@@ -314,16 +315,18 @@ function ChatView({
               <ChatTranscriptSkeleton />
             ) : id && removed ? (
               <p className="py-10 text-sm text-slate-500">
-                This conversation was deleted.
+                {t().chat.conversationDeleted}
               </p>
             ) : Result.isFailure(watched) ? (
               <ErrorNotice
-                title="Couldn’t open this chat"
-                description={errorText(watched) ?? "Please try again."}
+                title={t().chat.couldntOpen}
+                description={errorText(watched) ?? t().chat.pleaseTryAgain}
               />
             ) : !messages.length ? (
               <div className="flex h-full min-h-40 items-center justify-center">
-                <MagnitudeMark className="size-12 opacity-20" />
+                <span className="flex size-16 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-750 dark:bg-slate-850 dark:shadow-none">
+                  <MagnitudeMark className="size-8 opacity-30" />
+                </span>
               </div>
             ) : (
               <div
@@ -337,7 +340,7 @@ function ChatView({
                         {message.text}
                       </div>
                       <span className="chat-message-actions -mt-1">
-                        {message.text.length > 0 && <CopyText text={message.text} label="Copy message" notify={setNotice} />}
+                        {message.text.length > 0 && <CopyText text={message.text} label={t().chat.copyMessage} notify={setNotice} />}
                         <SentAt time={DateTime.toEpochMillis(message.time)} />
                       </span>
                     </div>
@@ -388,7 +391,7 @@ function ChatView({
                 e.preventDefault()
                 void submit()
               }}
-              className="chat-composer rounded-xl border border-slate-300 bg-white p-3 transition-colors dark:border-slate-700 dark:bg-slate-850"
+              className="chat-composer rounded-xl border border-slate-300 bg-white p-3 shadow-xs transition-[border-color,box-shadow] duration-150 dark:border-slate-700 dark:bg-slate-850 dark:shadow-none"
             >
               <textarea
                 ref={input}
@@ -396,8 +399,8 @@ function ChatView({
                 autoFocus
                 rows={2}
                 maxLength={MESSAGE_CHARS}
-                aria-label="Message"
-                placeholder="Message…"
+                aria-label={t().chat.messagePlaceholder}
+                placeholder={t().chat.messagePlaceholder}
                 value={composerText}
                 onChange={(e) => {
                   setDraft({ ...draft, text: e.target.value, submitted: null })
@@ -433,7 +436,7 @@ function ChatView({
                   <ModelPicker
                     models={pickerModels}
                     model={model}
-                    name={model ? nameOf(model) : modelId ? "Model unavailable" : "Select model"}
+                    name={model ? nameOf(model) : modelId ? t().chat.modelUnavailable : t().chat.selectModel}
                     selected={settings.reasoningEffort}
                     onModel={(m) => patch({ model: Option.some(ServingModelId.make(m.id)), reasoningEffort: chatStartingSettings(m, saved).reasoningEffort })}
                     onEffort={(next) => patch({ reasoningEffort: Option.some(next) })}
@@ -444,7 +447,7 @@ function ChatView({
                   <Button
                     type="button"
                     size="icon"
-                    aria-label="Stop generation"
+                    aria-label={t().chat.stopGeneration}
                     disabled={stopState.waiting}
                     onClick={() =>
                       id && stop({ chatId: id, responseId: active.id })
@@ -456,7 +459,7 @@ function ChatView({
                   <Button
                     type="submit"
                     size="icon"
-                    aria-label="Send message"
+                    aria-label={t().chat.sendMessage}
                     disabled={!canSend}
                   >
                     {pending ? (

@@ -12,6 +12,6 @@ describe("desktop packaging", () => {
   })
   it("keeps the bundle identity and versions", () => {
     expect(options("darwin")).toMatchObject({ appBundleId: "dev.magnitude.desktop", buildVersion: "7", appVersion: "1.2.3" })
-    expect(options("win32")).toMatchObject({ buildVersion: "1.2.3.7", executableName: "Magnitude" })
+    expect(options("win32")).toMatchObject({ buildVersion: "1.2.3.7", executableName: "ModelDock" })
   })
 })

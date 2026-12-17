@@ -105,7 +105,7 @@ const attemptIncomplete = (outcome: Exclude<HuggingFaceSignInOutcome, { readonly
       code: "hugging_face_sign_in_superseded",
     })
     case "Unknown": return new HuggingFaceSignInIncomplete({
-      message: "Magnitude restarted during the sign-in. Try again.",
+      message: "ModelDock restarted during the sign-in. Try again.",
       code: "hugging_face_sign_in_failed",
     })
   }

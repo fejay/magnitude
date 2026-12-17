@@ -67,25 +67,25 @@ describe("resolveUpdateArguments", () => {
 describe("headless application update output", () => {
   it("gives owner-specific installation instructions without suggesting a live server restart", () => {
     const ready = state({ _tag: "Ready", version: "2.0.0" })
-    expect(renderApplicationUpdate(ready, "Headless")).toBe("Magnitude 2.0.0 is ready to install.\n`magnitude serve` installs it once it is idle.\n")
-    expect(renderApplicationUpdate(ready, "None")).toBe("Magnitude 2.0.0 is ready to install.\nInstall: magnitude update\n")
+    expect(renderApplicationUpdate(ready, "Headless")).toBe("ModelDock 2.0.0 is ready to install.\n`magnitude serve` installs it once it is idle.\n")
+    expect(renderApplicationUpdate(ready, "None")).toBe("ModelDock 2.0.0 is ready to install.\nInstall: magnitude update\n")
     expect(renderApplicationUpdate(ready, "Desktop")).toContain("Install and restart: magnitude update")
   })
 
   it("says a running serve installs an accepted update once idle, and otherwise reports why nothing installs", () => {
     expect(renderIdleInstallation(state({ _tag: "Downloading", version: "2.0.0", completed: 1, total: 2 })))
-      .toBe("Magnitude 2.0.0 is downloading. Once it is verified, `magnitude serve` installs it when idle and restarts into the new version.\nCheck progress: magnitude update status\n")
+      .toBe("ModelDock 2.0.0 is downloading. Once it is verified, `magnitude serve` installs it when idle and restarts into the new version.\nCheck progress: magnitude update status\n")
     expect(renderIdleInstallation(state({ _tag: "Ready", version: "2.0.0" })))
-      .toBe("Magnitude 2.0.0 will be installed once `magnitude serve` is idle; it restarts into the new version.\nCheck progress: magnitude update status\n")
-    expect(renderIdleInstallation(state({ _tag: "Idle" }))).toBe("Magnitude is up to date.\n")
+      .toBe("ModelDock 2.0.0 will be installed once `magnitude serve` is idle; it restarts into the new version.\nCheck progress: magnitude update status\n")
+    expect(renderIdleInstallation(state({ _tag: "Idle" }))).toBe("ModelDock is up to date.\n")
   })
 
   it("distinguishes available, downloading and prepared updates with exact next commands", () => {
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "2.0.0", bytes: 17800000000, failed: Option.none() }))).toContain("17.8 GB")
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "2.0.0", bytes: 100, failed: Option.none() })))
-      .toBe("Magnitude 2.0.0 is available (100 B).\nUpdate: magnitude update\n")
+      .toBe("ModelDock 2.0.0 is available (100 B).\nUpdate: magnitude update\n")
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "2.0.0", bytes: 100, failed: Option.some("startup") })))
-      .toBe("Magnitude 2.0.0 is available (100 B), but it failed to start on this machine, so it is not downloaded automatically.\n"
+      .toBe("ModelDock 2.0.0 is available (100 B), but it failed to start on this machine, so it is not downloaded automatically.\n"
         + "A newer release replaces it when one is published. To try it again anyway: magnitude update\n")
     expect(renderApplicationUpdate(state({ _tag: "Downloading", version: "2.0.0", completed: 10, total: 100 }))).toContain("magnitude update status")
     expect(renderApplicationUpdate(state({ _tag: "Ready", version: "2.0.0" }))).toContain("magnitude update")
@@ -93,20 +93,20 @@ describe("headless application update output", () => {
 
   it("recommends `magnitude update` for available updates on CLI-only installs too", () => {
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "2.0.0", bytes: 100, failed: Option.none() }), "Headless", true))
-      .toBe("Magnitude 2.0.0 is available (100 B).\nUpdate: magnitude update\n")
+      .toBe("ModelDock 2.0.0 is available (100 B).\nUpdate: magnitude update\n")
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "2.0.0", bytes: 100, failed: Option.some("startup") }), "None", true))
-      .toBe("Magnitude 2.0.0 is available (100 B), but it failed to start on this machine, so it is not downloaded automatically.\n"
+      .toBe("ModelDock 2.0.0 is available (100 B), but it failed to start on this machine, so it is not downloaded automatically.\n"
         + "A newer release replaces it when one is published. To try it again anyway: magnitude update\n")
   })
 
   it("tells a container to pull the newer image instead of downloading", () => {
     expect(renderApplicationUpdate(state({ _tag: "ImageAvailable", version: "2.0.0", image: "magnitudedev/magnitude" }), "Headless"))
-      .toBe("Magnitude 2.0.0 is available. Pull the new image (docker pull magnitudedev/magnitude) and recreate the container.\n")
+      .toBe("ModelDock 2.0.0 is available. Pull the new image (docker pull magnitudedev/magnitude) and recreate the container.\n")
     expect(renderApplicationUpdate(state({ _tag: "ImageAvailable", version: "2.0.0", image: "magnitudedev/magnitude" }, { _tag: "Checking" }))).toBe("Checking for updates.\n")
   })
 
   it("never calls an unchecked or failed observation up to date", () => {
-    expect(renderApplicationUpdate(state({ _tag: "Idle" }))).toBe("Magnitude is up to date.\n")
+    expect(renderApplicationUpdate(state({ _tag: "Idle" }))).toBe("ModelDock is up to date.\n")
     expect(renderApplicationUpdate(state({ _tag: "Idle" }, { _tag: "Idle" }))).toBe("No update check has completed.\nCheck now: magnitude update check\n")
     expect(renderApplicationUpdate(state({ _tag: "Idle" }, { _tag: "Failed", message: "Network unavailable" }))).toBe("Network unavailable\n")
     expect(renderApplicationUpdate(state({ _tag: "Unavailable", kind: "NotInThisBuild", message: "Install manually" }))).toBe("Install manually\n")
@@ -116,7 +116,7 @@ describe("headless application update output", () => {
     expect(renderApplicationUpdate(state({ _tag: "Failed", message: "Previous transfer failed" }, { _tag: "Checking" })))
       .toBe("Checking for updates.\n")
     expect(renderApplicationUpdate(state({ _tag: "Downloading", version: "2.0.0", completed: 10, total: 100 }, { _tag: "Checking" })))
-      .toContain("Downloading Magnitude 2.0.0")
+      .toContain("Downloading ModelDock 2.0.0")
     expect(renderApplicationUpdate(state({ _tag: "Available", version: "1.0.0", bytes: 100, failed: Option.none() }, { _tag: "Checking" })))
       .toBe("Checking for updates.\n")
   })
@@ -126,7 +126,7 @@ describe("headless application update output", () => {
     let polls = 0
     const status = Effect.sync(() => ({ state: results[Math.min(polls++, results.length - 1)]! }))
     const finished = await Effect.runPromise(awaitUpdateCheck({ state: state({ _tag: "Idle" }, { _tag: "Checking" }) }, status, "1 millis"))
-    expect(renderApplicationUpdate(finished.state)).toBe("Magnitude is up to date.\n")
+    expect(renderApplicationUpdate(finished.state)).toBe("ModelDock is up to date.\n")
     expect(polls).toBe(2)
   })
 
@@ -159,7 +159,7 @@ describe("headless application update output", () => {
       }),
     })))
     expect(succeeded.exitCode).toBe(0)
-    expect(succeeded.stdout).toBe("Magnitude is up to date.\n")
+    expect(succeeded.stdout).toBe("ModelDock is up to date.\n")
     expect(succeeded.stderr).toBe("")
   })
 
@@ -169,14 +169,14 @@ describe("headless application update output", () => {
       "Headless",
       true,
       "0.3.16",
-    )).toBe("Pinned to Magnitude 0.3.16.\nMagnitude 0.3.20 is available (100 B).\nUnpin to resume updates: magnitude update unpin\n")
+    )).toBe("Pinned to ModelDock 0.3.16.\nMagnitude 0.3.20 is available (100 B).\nUnpin to resume updates: magnitude update unpin\n")
 
     expect(renderApplicationUpdate(
       state({ _tag: "Idle" }, { _tag: "Succeeded", at: 1 }, Option.some("0.3.16")),
       "Desktop",
       false,
       "0.3.20",
-    )).toBe("Pinned to Magnitude 0.3.16 (currently running 0.3.20).\nSwitch: magnitude update 0.3.16\nUnpin: magnitude update unpin\n")
+    )).toBe("Pinned to ModelDock 0.3.16 (currently running 0.3.20).\nSwitch: magnitude update 0.3.16\nUnpin: magnitude update unpin\n")
 
     const pinned = await captureCommand(() => Effect.runPromise(updateCommand("pin", {
       isStandalone: Effect.succeed(true),
@@ -187,7 +187,7 @@ describe("headless application update output", () => {
         return Effect.succeed({ state: state({ _tag: "Idle" }, { _tag: "Idle" }, Option.some("0.3.16")), owner: "Headless" })
       },
     })))
-    expect(pinned.stdout).toContain("Pinned to Magnitude 0.3.16")
+    expect(pinned.stdout).toContain("Pinned to ModelDock 0.3.16")
 
     const installedVersion = await captureCommand(() => Effect.runPromise(updateCommand("0.3.16", {
       isStandalone: Effect.succeed(true),
@@ -199,14 +199,14 @@ describe("headless application update output", () => {
       },
     })))
     expect(installedVersion.exitCode).toBe(0)
-    expect(installedVersion.stdout).toBe("Magnitude 0.3.16 was installed and pinned.\n")
+    expect(installedVersion.stdout).toBe("ModelDock 0.3.16 was installed and pinned.\n")
 
     const unpinned = await captureCommand(() => Effect.runPromise(updateCommand("unpin", {
       isStandalone: Effect.succeed(true),
       runningVersion: "0.3.16",
       runAction: () => Effect.succeed({ state: state({ _tag: "Idle" }), owner: "Headless" }),
     })))
-    expect(unpinned.stdout).toContain("Unpinned Magnitude")
+    expect(unpinned.stdout).toContain("Unpinned ModelDock")
   })
 })
 
@@ -239,7 +239,7 @@ describe("single-step `magnitude update` orchestration", () => {
     })))
     expect(actions).toEqual(["status", "check", "status", "download", "status", "status", "install"])
     expect(output.exitCode).toBe(0)
-    expect(output.stdout).toBe("Magnitude is stopping its model and service to install the update and restart.\n")
+    expect(output.stdout).toBe("ModelDock is stopping its model and service to install the update and restart.\n")
     expect(output.stderr).toBe("")
   })
 
@@ -259,7 +259,7 @@ describe("single-step `magnitude update` orchestration", () => {
     })))
     expect(actions).toEqual(["status", "check"])
     expect(output.exitCode).toBe(0)
-    expect(output.stdout).toBe("Magnitude is up to date.\n")
+    expect(output.stdout).toBe("ModelDock is up to date.\n")
   })
 
   it("reports up to date with exit 0 when stopped (owner None) and no update is available", async () => {
@@ -276,7 +276,7 @@ describe("single-step `magnitude update` orchestration", () => {
     })))
     expect(actions).toEqual(["status", "install"])
     expect(output.exitCode).toBe(0)
-    expect(output.stdout).toBe("Magnitude is up to date.\n")
+    expect(output.stdout).toBe("ModelDock is up to date.\n")
   })
 
   it("reports installed with exit 0 when stopped (owner None) and update completes", async () => {
@@ -288,7 +288,7 @@ describe("single-step `magnitude update` orchestration", () => {
         : { owner: "None", state: state({ _tag: "Idle" }, { _tag: "Idle" }) }),
     })))
     expect(output.exitCode).toBe(0)
-    expect(output.stdout).toBe("The Magnitude update was installed.\n")
+    expect(output.stdout).toBe("The ModelDock update was installed.\n")
   })
 
   it("waits for explicit version download on Desktop and restarts automatically once ready", async () => {
@@ -309,7 +309,7 @@ describe("single-step `magnitude update` orchestration", () => {
     })))
     expect(actions).toEqual(["install:0.3.20", "status:", "install:0.3.20"])
     expect(output.exitCode).toBe(0)
-    expect(output.stdout).toBe("Magnitude is stopping its model and service to install the update and restart.\n")
+    expect(output.stdout).toBe("ModelDock is stopping its model and service to install the update and restart.\n")
   })
 
   it("exits non-zero if Desktop check or download fails during `magnitude update`", async () => {
@@ -349,7 +349,7 @@ describe("single-step `magnitude update` orchestration", () => {
     })))
     expect(output.exitCode).toBe(0)
     expect(output.stdout).not.toContain("was installed")
-    expect(output.stdout).toContain("Magnitude 0.3.24 is ready to install.")
+    expect(output.stdout).toContain("ModelDock 0.3.24 is ready to install.")
   })
 
   it("preserves Headless idle installation messaging when `magnitude serve` owns updates", async () => {

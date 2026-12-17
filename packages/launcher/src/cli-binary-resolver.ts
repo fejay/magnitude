@@ -38,7 +38,7 @@ export const cliBinaryResolverLayer = (location: DesktopLocation) => Layer.effec
         : location.platform === "linux" ? ["/usr/bin/magnitude-desktop"]
         : Option.match(location.localAppData, {
           onNone: () => [],
-          onSome: directory => [path.join(directory, "Programs", "Magnitude", "Magnitude.exe")],
+          onSome: directory => [path.join(directory, "Programs", "ModelDock", "ModelDock.exe")],
         }),
     })
     for (const application of applications) {

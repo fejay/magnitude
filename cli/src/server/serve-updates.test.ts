@@ -43,7 +43,7 @@ const harness = (options: {
     installationLockFree: Effect.sync(() => lockFree.length > 1 ? lockFree.shift()! : lockFree[0]!),
     store: Effect.succeed(store),
     installPrepared: options.installer === "admission-fails"
-      ? Effect.sync(() => { events.push("install") }).pipe(Effect.zipRight(Effect.fail({ message: "Another Magnitude update is starting." })))
+      ? Effect.sync(() => { events.push("install") }).pipe(Effect.zipRight(Effect.fail({ message: "Another ModelDock update is starting." })))
       : options.installer === "fails"
       ? Effect.sync(() => {
         events.push("install", "failed/install")
@@ -84,11 +84,11 @@ describe("install when idle", () => {
       expect(yield* machine.installWhenIdle(release.version)).toBe(false)
       expect(yield* machine.installWhenIdle(release.version)).toBe(false)
     }))
-    expect(h.notices).toEqual([`Magnitude ${release.version} is downloaded. To install it, stop \`magnitude serve\` and run \`magnitude update install\`.`])
+    expect(h.notices).toEqual([`ModelDock ${release.version} is downloaded. To install it, stop \`magnitude serve\` and run \`magnitude update install\`.`])
     expect(h.events).toEqual([])
     expect(Option.isNone(h.outcome())).toBe(true)
   })
-  it("defers without stopping while another Magnitude holds the installation lock, reports it, then installs at a later idle point", async () => {
+  it("defers without stopping while another ModelDock holds the installation lock, reports it, then installs at a later idle point", async () => {
     const h = harness({ lockFree: [false, true] })
     const report = Effect.sync(() => { h.events.push("report") })
     await h.run(machine => Effect.gen(function* () {
@@ -96,7 +96,7 @@ describe("install when idle", () => {
       yield* TestClock.adjust(Duration.minutes(14))
       // Still serving: no decision to stop, the deferral recorded and reported once.
       expect(h.events).toEqual(["idle", "outcome deferred", "hold - 900000", "report"])
-      expect(h.notices).toEqual([`Magnitude ${release.version} is waiting for another Magnitude to quit; trying again later.`])
+      expect(h.notices).toEqual([`ModelDock ${release.version} is waiting for another ModelDock to quit; trying again later.`])
       yield* TestClock.adjust(Duration.minutes(1))
       expect(yield* Fiber.join(decision)).toBe(true)
       yield* machine.install
@@ -201,8 +201,8 @@ describe("downloaded notice", () => {
       yield* notice("2.1.0")
     }))
     expect(lines).toEqual([
-      "Magnitude 2.0.0 is downloaded. To install it, stop `magnitude serve` and run `magnitude update install`.",
-      "Magnitude 2.1.0 is downloaded. To install it, stop `magnitude serve` and run `magnitude update install`.",
+      "ModelDock 2.0.0 is downloaded. To install it, stop `magnitude serve` and run `magnitude update install`.",
+      "ModelDock 2.1.0 is downloaded. To install it, stop `magnitude serve` and run `magnitude update install`.",
     ])
   })
 })
@@ -226,10 +226,10 @@ describe("available notice", () => {
       yield* announceAvailableUpdates(updates, yield* makeAvailableNotice(notify, false))
     }))
     expect(lines).toEqual([
-      "Magnitude 2.0.0 is available. Install it with `magnitude update install`.",
-      "Magnitude 2.2.0 is available. Install it with `magnitude update install`.",
-      "Magnitude 2.0.0 is available. Download it with `magnitude update download`.",
-      "Magnitude 2.2.0 is available. Download it with `magnitude update download`.",
+      "ModelDock 2.0.0 is available. Install it with `magnitude update install`.",
+      "ModelDock 2.2.0 is available. Install it with `magnitude update install`.",
+      "ModelDock 2.0.0 is available. Download it with `magnitude update download`.",
+      "ModelDock 2.2.0 is available. Download it with `magnitude update download`.",
     ])
   })
 })
@@ -245,16 +245,16 @@ describe("failed update notice", () => {
       availableVersions: Option.some({ _tag: "Idle" }),
       downgradeMode: Option.some("InPlace"),
     })
-    const refused = "The download of Magnitude 2.0.0 did not match its signed size and checksum, so it was not installed."
+    const refused = "The download of ModelDock 2.0.0 did not match its signed size and checksum, so it was not installed."
     const states = [
       with_({ _tag: "Downloading", version: "2.0.0", completed: 0, total: 1 }),
       with_({ _tag: "Failed", message: refused }),
       with_({ _tag: "Failed", message: refused }),
       with_({ _tag: "Idle" }),
-      with_({ _tag: "Failed", message: "Could not download Magnitude 2.1.0." }),
+      with_({ _tag: "Failed", message: "Could not download ModelDock 2.1.0." }),
     ]
     const updates = { changes: Stream.fromIterable(states) } as unknown as ApplicationUpdate
     await Effect.runPromise(announceFailedUpdates(updates, line => Effect.sync(() => { lines.push(line) })))
-    expect(lines).toEqual([refused, "Could not download Magnitude 2.1.0."])
+    expect(lines).toEqual([refused, "Could not download ModelDock 2.1.0."])
   })
 })

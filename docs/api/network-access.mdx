@@ -1,9 +1,9 @@
 ---
 title: "Network access"
-description: "Connect to Magnitude over your network or an SSH tunnel."
+description: "Connect to ModelDock over your network or an SSH tunnel."
 ---
 
-By default the API is available only on the computer running Magnitude. Network access makes the inference API available to other devices on your network. The Magnitude app itself stays local to the computer running Magnitude (or reachable through an [SSH tunnel](#ssh-tunnel)); in [Docker](/installation/docker), the container also serves the browser app with the container's network key.
+By default the API is available only on the computer running ModelDock. Network access makes the inference API available to other devices on your network. The ModelDock app itself stays local to the computer running ModelDock (or reachable through an [SSH tunnel](#ssh-tunnel)); in [Docker](/installation/docker), the container also serves the browser app with the container's network key.
 
 To set up a dedicated machine that serves other computers, install the [CLI only](/installation/cli-only) on it.
 
@@ -14,14 +14,14 @@ To set up a dedicated machine that serves other computers, install the [CLI only
 1. Open **Settings → Network** and turn on **Network access**.
 2. Choose an **Address**. **All interfaces** serves every network this computer is on. Choosing one address serves only that network.
 3. Copy the **API key**. Other devices send it with every request.
-4. Restart Magnitude when the **Restart to apply your changes** notice appears.
-5. Copy the **Reachable at** URL, which appears once Magnitude serves the network.
+4. Restart ModelDock when the **Restart to apply your changes** notice appears.
+5. Copy the **Reachable at** URL, which appears once ModelDock serves the network.
 
 The first time the service listens on a network, macOS or Windows may ask whether to allow incoming connections. Allow them.
 
 ### Configuration file
 
-Or add a `network` object to `~/.magnitude/config.json` (`%USERPROFILE%\.magnitude\config.json` on Windows) with a long, randomly generated key, then restart Magnitude:
+Or add a `network` object to `~/.magnitude/config.json` (`%USERPROFILE%\.magnitude\config.json` on Windows) with a long, randomly generated key, then restart ModelDock:
 
 ```json
 {
@@ -45,25 +45,25 @@ Select that address in Settings or use it as `network.bind`. Use `http://ADDRESS
 
 ## Open the app from another device
 
-On a computer running Magnitude directly, network access exposes only the inference endpoints (`/inference/v1` and `/inference/anthropic`), not the browser app or application control. To open the Magnitude app from another computer, use an [SSH tunnel](#ssh-tunnel).
+On a computer running ModelDock directly, network access exposes only the inference endpoints (`/inference/v1` and `/inference/anthropic`), not the browser app or application control. To open the ModelDock app from another computer, use an [SSH tunnel](#ssh-tunnel).
 
-When Magnitude runs in [Docker](/installation/docker), open `http://ADDRESS:10100` in a browser and sign in with the container's **network key**. In a container, that key authorizes both inference and the container's browser app: download and load models, chat, watch usage, and copy agent setup prompts.
+When ModelDock runs in [Docker](/installation/docker), open `http://ADDRESS:10100` in a browser and sign in with the container's **network key**. In a container, that key authorizes both inference and the container's browser app: download and load models, chat, watch usage, and copy agent setup prompts.
 
 - A signed-in browser stays signed in until it goes 30 days unused. **Settings → About → Sign out** ends it sooner.
 - Browsers stay signed in when the container restarts, and sign out if `MAGNITUDE_NETWORK_KEY` changes.
 - After five wrong keys, each further attempt waits longer, up to one minute.
 
-The connection is plain HTTP. Use it on a network you trust or a private network such as Tailscale, or put an HTTPS reverse proxy in front of Magnitude and add its name to [`network.allowedHosts`](#custom-hostnames).
+The connection is plain HTTP. Use it on a network you trust or a private network such as Tailscale, or put an HTTPS reverse proxy in front of ModelDock and add its name to [`network.allowedHosts`](#custom-hostnames).
 
 ## SSH tunnel
 
-Keep Magnitude running on the server. On your own computer, run:
+Keep ModelDock running on the server. On your own computer, run:
 
 ```sh
 ssh -N -L 10101:127.0.0.1:10100 user@server
 ```
 
-Use `http://127.0.0.1:10101/inference/v1` in your client. SSH forwards that local port to Magnitude on the server. Network access can stay off, and no Magnitude API key is required through the tunnel. If your client requires a key, any value works. Through the tunnel, `http://127.0.0.1:10101` also opens the app without signing in, because Magnitude sees the connection as coming from the server itself.
+Use `http://127.0.0.1:10101/inference/v1` in your client. SSH forwards that local port to ModelDock on the server. Network access can stay off, and no ModelDock API key is required through the tunnel. If your client requires a key, any value works. Through the tunnel, `http://127.0.0.1:10101` also opens the app without signing in, because ModelDock sees the connection as coming from the server itself.
 
 Keep the tunnel running while using inference. You must be able to reach the server over SSH, for example through your local network or Tailscale.
 
@@ -71,7 +71,7 @@ Keep the tunnel running while using inference. You must be able to reach the ser
 
 From a container on this computer, use `http://host.docker.internal:10100/inference/v1` with the API key. Network access must be on, because the container connects from its own address.
 
-To run Magnitude itself in a container, see [Docker](/installation/docker).
+To run ModelDock itself in a container, see [Docker](/installation/docker).
 
 ## Windows with WSL
 
@@ -92,7 +92,7 @@ To configure a supported agent on another device, use **Copy setup prompt** in *
 - [Oh My Pi](/integrations/oh-my-pi#configuration)
 - [Cline](/integrations/cline#configuration)
 
-Codex and Claude Code route hosted models through Magnitude's local gateway, the Magnitude running on their own computer. Connected to a server from another device, only the server's local models are available to them.
+Codex and Claude Code route hosted models through ModelDock's local gateway, the ModelDock running on their own computer. Connected to a server from another device, only the server's local models are available to them.
 
 ## Check the connection
 
@@ -106,15 +106,15 @@ On Windows PowerShell, use `curl.exe` instead of `curl`. A model list means the 
 
 ## Custom hostnames
 
-Magnitude accepts requests addressed to its IP addresses, `localhost`, `host.docker.internal`, and Tailscale MagicDNS names ending in `.ts.net`. To reach it by another name, such as a reverse proxy or a LAN hostname, list the name under `network.allowedHosts` in the [configuration file](/reference/configuration-file).
+ModelDock accepts requests addressed to its IP addresses, `localhost`, `host.docker.internal`, and Tailscale MagicDNS names ending in `.ts.net`. To reach it by another name, such as a reverse proxy or a LAN hostname, list the name under `network.allowedHosts` in the [configuration file](/reference/configuration-file).
 
 ## Troubleshooting
 
 | Response | Meaning |
 | --- | --- |
-| Connection refused | Network access is off, Magnitude is not running, or the chosen address does not include the network you are on. |
+| Connection refused | Network access is off, ModelDock is not running, or the chosen address does not include the network you are on. |
 | Connection timed out | Check that the server is reachable and its firewall allows TCP port `10100`. |
 | `401` | The request did not include the API key, or the key changed. Check the key in Settings or the server configuration. |
-| Sign in says no key is set | Network access has no API key. On the server, choose **Regenerate** in Settings, or set `network.apiKey`, then restart Magnitude. |
+| Sign in says no key is set | Network access has no API key. On the server, choose **Regenerate** in Settings, or set `network.apiKey`, then restart ModelDock. |
 | Asked to sign in again | The key was regenerated, or this browser went 30 days unused. |
-| `421 Invalid Host header` | The request used a hostname Magnitude does not accept. Use an IP address or add the name to `network.allowedHosts`. |
+| `421 Invalid Host header` | The request used a hostname ModelDock does not accept. Use an IP address or add the name to `network.allowedHosts`. |

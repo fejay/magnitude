@@ -16,7 +16,7 @@ assert.match(from ?? '', /^0\.0\.\d+$/)
 assert.match(to ?? '', /^0\.0\.\d+$/)
 const root = process.env.MAGNITUDE_WINDOWS_ACCEPTANCE_ROOT
 assert.ok(root)
-const installation = join(process.env.LOCALAPPDATA, 'Programs', 'Magnitude')
+const installation = join(process.env.LOCALAPPDATA, 'Programs', 'ModelDock')
 await assert.rejects(access(installation), 'Consumer requires a fresh disposable Windows runner')
 const evidence = join(root, 'consumer')
 await mkdir(evidence)
@@ -39,7 +39,7 @@ const data = join(root, 'consumer-profile')
 const state = join(data, 'state')
 await mkdir(join(data, 'updates'), { recursive: true, mode: 0o700 })
 const env = { ...process.env, MAGNITUDE_DEV_DATA_DIR: data, MAGNITUDE_DESKTOP_STATE_DIR: state, MAGNITUDE_DEV_PORT: '11143' }
-const executablePath = join(installation, 'Magnitude.exe')
+const executablePath = join(installation, 'ModelDock.exe')
 const cli = args => execFileSync(join(installation, 'resources/magnitude.exe'), args, { env, encoding: 'utf8', timeout: 30000 })
 const preferencesPath = join(data, 'config.json')
 await writeFile(preferencesPath, JSON.stringify({ autoDownloadUpdates: false }))
@@ -102,7 +102,7 @@ try {
   console.log('PASS CLI download/install, updated installed version, automatic owner/tray relaunch and identity preservation')
   cli(['update', 'check'])
   const currentDeadline = Date.now() + 30000
-  while (!(updateStatus = cli(['update', 'status'])).includes('Magnitude is up to date.')) {
+  while (!(updateStatus = cli(['update', 'status'])).includes('ModelDock is up to date.')) {
     assert.ok(Date.now() < currentDeadline, `Updated app did not complete its update check: ${updateStatus}`)
     await delay(100)
   }

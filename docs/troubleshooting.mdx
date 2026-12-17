@@ -7,7 +7,7 @@ Start with **Settings → General → Status** in the app or `magnitude status` 
 
 ## Updating from 0.3.21 or 0.3.22
 
-Desktop versions 0.3.21 and 0.3.22 fail to download updates in-app with "Could not download Magnitude …" across macOS, Windows, and Linux. Download and run the latest installer from [magnitude.dev/download](https://magnitude.dev/download) — it upgrades in-place and keeps your models, chats, and settings.
+Desktop versions 0.3.21 and 0.3.22 fail to download updates in-app with "Could not download ModelDock …" across macOS, Windows, and Linux. Download and run the latest installer from [magnitude.dev/download](https://magnitude.dev/download) — it upgrades in-place and keeps your models, chats, and settings.
 
 ## The service won't start
 
@@ -19,15 +19,15 @@ For terminal diagnostics:
 magnitude status
 ```
 
-## Another Magnitude instance is running
+## Another ModelDock instance is running
 
-While Desktop is open, it serves, and `magnitude serve` prints that another Magnitude app is serving and waits until Desktop quits. Closing Desktop's window can leave it running; quit it fully. If another `serve` command is running under your account, stop that command before starting another.
+While Desktop is open, it serves, and `magnitude serve` prints that another ModelDock app is serving and waits until Desktop quits. Closing Desktop's window can leave it running; quit it fully. If another `serve` command is running under your account, stop that command before starting another.
 
-## Magnitude command not found
+## ModelDock command not found
 
 Open a **new terminal** and run `magnitude --help`.
 
-- **macOS:** the terminal installer registers the CLI automatically; after installing from the DMG, open Desktop once to register it. If installation reported a PATH warning, add `~/.magnitude/bin` to your shell's PATH. Without a graphical session, you can also run `/Applications/Magnitude.app/Contents/Resources/magnitude` directly. See [macOS installation](/installation/macos).
+- **macOS:** the terminal installer registers the CLI automatically; after installing from the DMG, open Desktop once to register it. If installation reported a PATH warning, add `~/.magnitude/bin` to your shell's PATH. Without a graphical session, you can also run `/Applications/ModelDock.app/Contents/Resources/magnitude` directly. See [macOS installation](/installation/macos).
 - **Windows:** the installer updates your user PATH; existing terminals may retain the old PATH. The PowerShell install script also updates PATH in the session that ran it. Rerun the installer if command registration failed.
 - **Linux:** the desktop package owns `/usr/bin/magnitude`. A CLI-only install puts the command at `~/.magnitude/bin/magnitude` and adds `~/.magnitude/bin` to PATH in your shell startup files; open a new shell, or run it by its full path.
 
@@ -62,8 +62,8 @@ Stopping a model does not delete its files. Use **Load** to try again when enoug
 
 1. Confirm the model has finished downloading.
 2. Check **Connections**. Use **Repair connection** if offered, or **Refresh connection** to refresh a connected agent. From a terminal, run `magnitude connections sync`.
-3. Restart or reload the agent and select the Magnitude model.
-4. Keep Magnitude running and check `magnitude status` if requests still fail.
+3. Restart or reload the agent and select the ModelDock model.
+4. Keep ModelDock running and check `magnitude status` if requests still fail.
 
 See your [integration guide](/integrations/overview) for specific model-selection and gateway behavior.
 
@@ -87,7 +87,7 @@ Versions 0.1.4 and 0.1.5 can fail with “The downloaded update could not be sav
 
 ## There's no tray icon
 
-Some Linux desktops do not provide a supported tray host. Open Magnitude from the applications menu. You can stop it with **Quit Magnitude**.
+Some Linux desktops do not provide a supported tray host. Open ModelDock from the applications menu. You can stop it with **Quit ModelDock**.
 
 ## Responses are slower than expected
 

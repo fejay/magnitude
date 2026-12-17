@@ -19,7 +19,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks() })
 const request: WindowsUpdateHandoffRequest = {
   stateDirectory: "C:\\Users\\tester\\Magnitude",
   helperDirectory: "C:\\Users\\tester\\Magnitude\\update-helpers\\helper-12345678-1234-1234-1234-123456789abc",
-  applicationPath: "C:\\Users\\tester\\AppData\\Local\\Programs\\Magnitude\\Magnitude.exe",
+  applicationPath: "C:\\Users\\tester\\AppData\\Local\\Programs\\ModelDock\\ModelDock.exe",
   dataDirectory: "C:\\Users\\tester\\.magnitude", continuation: { _tag: "Desktop", showWindow: false },
   release: Schema.decodeUnknownSync(UpdateRelease)({ version: "2.0.0", bytes: 1, sha256: "a".repeat(64), signature: "A".repeat(86) + "==" }),
 }
@@ -32,7 +32,7 @@ describe("Windows update handoff", () => {
   it.each([
     { helperDirectory: "C:\\unrelated\\helper-12345678-1234-1234-1234-123456789abc" },
     { helperDirectory: request.helperDirectory + "\\..\\other" },
-    { applicationPath: "\\\\server\\share\\Magnitude.exe" },
+    { applicationPath: "\\\\server\\share\\ModelDock.exe" },
     { applicationPath: "C:\\Windows\\cmd.exe" },
   ])("rejects an unrelated or redirected handoff path", change => {
     expect(Schema.decodeUnknownEither(WindowsUpdateHandoffRequest)({ ...request, ...change })._tag).toBe("Left")

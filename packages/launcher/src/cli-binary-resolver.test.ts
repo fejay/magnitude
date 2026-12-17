@@ -27,8 +27,8 @@ describe("desktop CLI locations", () => {
     } })
   })
   it("finds the Windows per-user installation", async () => {
-    const app = "C:\\Users\\test\\AppData\\Local\\Programs\\Magnitude"
-    expect(await resolve("win32", [`${app}\\Magnitude.exe`, `${app}\\resources\\magnitude.exe`])).toMatchObject({ right: { executable: `${app}\\resources\\magnitude.exe` } })
+    const app = "C:\\Users\\test\\AppData\\Local\\Programs\\ModelDock"
+    expect(await resolve("win32", [`${app}\\ModelDock.exe`, `${app}\\resources\\magnitude.exe`])).toMatchObject({ right: { executable: `${app}\\resources\\magnitude.exe` } })
   })
   it("honors a custom installation with spaces", async () => {
     expect(await resolve("linux", ["/custom app/magnitude", "/custom app/resources/magnitude"], "/custom app/magnitude")).toMatchObject({ right: { application: "/custom app/magnitude" } })

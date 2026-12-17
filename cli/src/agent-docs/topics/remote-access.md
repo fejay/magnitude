@@ -1,6 +1,6 @@
 # Remote access
 
-Magnitude serves its inference API on port 10100 of the computer running it. By default only that computer can reach it.
+ModelDock serves its inference API on port 10100 of the computer running it. By default only that computer can reach it.
 
 ## Base URLs
 
@@ -11,7 +11,7 @@ On the same computer, `ADDRESS` is `127.0.0.1` and no API key is needed. Send an
 
 ## From another device
 
-Enable Network access in Magnitude Settings, or set `network.enabled`, `network.bind`, and `network.apiKey` in the server's configuration file, `~/.magnitude/config.json` (`%USERPROFILE%\.magnitude\config.json` on Windows):
+Enable Network access in ModelDock Settings, or set `network.enabled`, `network.bind`, and `network.apiKey` in the server's configuration file, `~/.magnitude/config.json` (`%USERPROFILE%\.magnitude\config.json` on Windows):
 
 ```json
 {
@@ -23,7 +23,7 @@ Enable Network access in Magnitude Settings, or set `network.enabled`, `network.
 }
 ```
 
-For `bind`, use an IP address assigned to the server, or omit it to serve every interface. Use a long, randomly generated key. Restart Magnitude after changes. The address can be on a local network or a private network such as Tailscale. Send the key as `Authorization: Bearer KEY` or `x-api-key: KEY`. On native installs, network access exposes only the inference endpoints (`/inference/v1` and `/inference/anthropic`); the browser app and `/rpc` stay loopback-only (open the app remotely through an SSH tunnel). In Docker containers, the network key also signs in to the container's browser app at `:10100`.
+For `bind`, use an IP address assigned to the server, or omit it to serve every interface. Use a long, randomly generated key. Restart ModelDock after changes. The address can be on a local network or a private network such as Tailscale. Send the key as `Authorization: Bearer KEY` or `x-api-key: KEY`. On native installs, network access exposes only the inference endpoints (`/inference/v1` and `/inference/anthropic`); the browser app and `/rpc` stay loopback-only (open the app remotely through an SSH tunnel). In Docker containers, the network key also signs in to the container's browser app at `:10100`.
 
 Check the connection:
 
@@ -56,12 +56,12 @@ For direct access, enable Network access and use the server address and API key 
 ssh -N -L 10101:127.0.0.1:10100 user@server
 ```
 
-Keep the tunnel running and use `http://127.0.0.1:10101/inference/v1` locally. No Magnitude API key
+Keep the tunnel running and use `http://127.0.0.1:10101/inference/v1` locally. No ModelDock API key
 is needed through this loopback tunnel. Model management commands still run on the remote computer.
 
 ## Linux servers set up by older versions
 
-A Linux server set up as a system service by an earlier version of Magnitude keeps working after it
+A Linux server set up as a system service by an earlier version of ModelDock keeps working after it
 updates: it still runs as `magnitude.service` under the `magnitude` account, with the same address, port and key.
 Its data and configuration are in `/var/lib/magnitude/.magnitude/`, so its configuration file is
 `/var/lib/magnitude/.magnitude/config.json`. Logs: `journalctl -u magnitude`. Other accounts can't use or

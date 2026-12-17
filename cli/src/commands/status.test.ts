@@ -5,7 +5,7 @@ import { Option } from "effect"
 import { registerStatusCommand } from "./status"
 import { listeningUid, renderStatus } from "./status-runtime"
 
-describe("Magnitude service definitions", () => {
+describe("ModelDock service definitions", () => {
   it("registers passive status", () => {
     const program = new Command().name("magnitude")
     registerStatusCommand(program)
@@ -20,7 +20,7 @@ describe("Magnitude service definitions", () => {
       activeModel: { _tag: "Observed", model: Option.none() },
       owner: Option.some({ _tag: "Desktop", tray: { _tag: "Registered" } }), reach: Option.none(), retrying: Option.none(), imageNotice: Option.none(), elsewhere: Option.none(),
     })).toBe([
-      "Magnitude service",
+      "ModelDock service",
       "  Runtime         Ready",
       "  Owner           Desktop",
       "  Tray            Registered",
@@ -51,7 +51,7 @@ describe("Magnitude service definitions", () => {
     expect(output).toContain(`Runtime         ${status}`)
     expect(output).toContain("Owner           Headless")
     expect(output).not.toMatch(/Tray|Starts at login/)
-    expect(output).not.toContain("Open the Magnitude desktop app")
+    expect(output).not.toContain("Open the ModelDock desktop app")
   })
 
   it("tells a container to pull the newer image it announced", () => {
@@ -60,21 +60,21 @@ describe("Magnitude service definitions", () => {
       startsAutomaticallyOnLogin: Option.none(), activeModel: { _tag: "Unavailable" },
       owner: Option.some({ _tag: "Headless", service: false }), reach: Option.none(), retrying: Option.none(), imageNotice: Option.some(containerUpdateNotice("1.1.0", "magnitudedev/magnitude")), elsewhere: Option.none(),
     })
-    expect(output).toContain("Magnitude 1.1.0 is available. Pull the new image (docker pull magnitudedev/magnitude) and recreate the container.")
+    expect(output).toContain("ModelDock 1.1.0 is available. Pull the new image (docker pull magnitudedev/magnitude) and recreate the container.")
   })
 
   it("says why startup is waiting and when it tries again", () => {
     const output = renderStatus({ status: "Starting", address: "127.0.0.1:10100", version: Option.none(),
       startsAutomaticallyOnLogin: Option.none(), activeModel: { _tag: "Unavailable" }, owner: Option.some({ _tag: "Headless", service: true }), reach: Option.none(),
-      retrying: Option.some({ message: "Magnitude couldn't download its inference engine (range 3 returned HTTP 503, expected 206 from github.com). Check your internet connection.", inSeconds: 40 }),
+      retrying: Option.some({ message: "ModelDock couldn't download its inference engine (range 3 returned HTTP 503, expected 206 from github.com). Check your internet connection.", inSeconds: 40 }),
       imageNotice: Option.none(), elsewhere: Option.none() })
-    expect(output).toContain("  Runtime         Starting\n  Retrying        Magnitude couldn't download its inference engine (range 3 returned HTTP 503, expected 206 from github.com). Check your internet connection. Trying again in 40 s.\n")
+    expect(output).toContain("  Runtime         Starting\n  Retrying        ModelDock couldn't download its inference engine (range 3 returned HTTP 503, expected 206 from github.com). Check your internet connection. Trying again in 40 s.\n")
   })
 
   it("reports absence with actionable startup guidance and no desktop fields", () => {
     const output = renderStatus({ status: "Stopped", address: "127.0.0.1:10100", version: Option.none(),
       startsAutomaticallyOnLogin: Option.none(), activeModel: { _tag: "Unavailable" }, owner: Option.none(), reach: Option.none(), retrying: Option.none(), imageNotice: Option.none(), elsewhere: Option.none() })
-    expect(output).toContain("Not running\nRun `magnitude serve`, or open the Magnitude desktop app if it's installed.\n")
+    expect(output).toContain("Not running\nRun `magnitude serve`, or open the ModelDock desktop app if it's installed.\n")
     expect(output).not.toMatch(/Tray|Starts at login|Active model/)
   })
 
@@ -83,7 +83,7 @@ describe("Magnitude service definitions", () => {
       activeModel: { _tag: "Unavailable" }, owner: Option.none(), reach: Option.none(), retrying: Option.none(),
       imageNotice: Option.none(), elsewhere: Option.some({ _tag: "OtherAccount", account: "ec2-user" }) })
     expect(output).toContain("Runtime         Ready\n  Owner           Another account (ec2-user)\n  Version         50.8.7")
-    expect(output).toContain("Magnitude is running on this computer for another account (ec2-user).")
+    expect(output).toContain("ModelDock is running on this computer for another account (ec2-user).")
     expect(output).not.toMatch(/Not running|kickstart|bootstrap/)
   })
 
@@ -92,7 +92,7 @@ describe("Magnitude service definitions", () => {
       activeModel: { _tag: "Unavailable" }, owner: Option.none(), reach: Option.none(), retrying: Option.none(),
       imageNotice: Option.none(), elsewhere: Option.some({ _tag: "Unknown" }) })
     expect(output).toContain("Owner           Not this profile")
-    expect(output).toContain("Another Magnitude is answering on this computer's port, outside this profile.")
+    expect(output).toContain("Another ModelDock is answering on this computer's port, outside this profile.")
     expect(output).not.toContain("another account")
   })
 

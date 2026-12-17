@@ -20,7 +20,7 @@ export const useNavigate = () => {
   return useAtomSet(useMemo(() => Atom.fn((page: ApplicationPage) => session.navigate(page)), [session]))
 }
 
-/** The OS of the machine running Magnitude, for commands the user runs there; `linux` until it is known. */
+/** The OS of the machine running ModelDock, for commands the user runs there; `linux` until it is known. */
 export const useServerPlatform = (): string => {
   const client = useAgentClient()
   const machine = useAtomValue(client.Configuration.GetServerMachine({})).result

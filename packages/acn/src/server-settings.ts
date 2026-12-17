@@ -11,6 +11,9 @@ import {
   type DirectoryListing,
   type GpuDevicesChange,
   type GpuDevicesSettings,
+  type ModelSource,
+  type ModelSourceChange,
+  type ModelSourceSettings,
   type ModelStorageSettings,
   type NetworkAccessChange,
   type NetworkAccessSettings,
@@ -20,6 +23,7 @@ import {
 } from "@magnitudedev/acn-protocol"
 import {
   ALL_INTERFACES_BIND,
+  DEFAULT_MODEL_SOURCE,
   GlobalStorage,
   LOOPBACK_ONLY,
   isLoopbackAddress,
@@ -51,6 +55,8 @@ export class AcnHost extends Context.Tag("AcnHost")<AcnHost, AcnHostApi>() {}
 export interface ServerSettingsApi {
   readonly modelStorage: Effect.Effect<ModelStorageSettings, ServerSettingsFailed>
   readonly setModelStorage: (path: Option.Option<string>) => Effect.Effect<void, ServerSettingsFailed>
+  readonly modelSource: Effect.Effect<ModelSourceSettings, ServerSettingsFailed>
+  readonly setModelSource: (change: ModelSourceChange) => Effect.Effect<void, ServerSettingsFailed>
   readonly gpuDevices: Effect.Effect<GpuDevicesSettings, ServerSettingsFailed>
   readonly setGpuDevices: (change: GpuDevicesChange) => Effect.Effect<GpuDevicesSettings, ServerSettingsFailed>
   readonly browseDirectories: (path: Option.Option<string>) => Effect.Effect<DirectoryListing, ServerSettingsFailed>
@@ -110,6 +116,16 @@ export const ServerSettingsLive = Layer.effect(ServerSettings, Effect.gen(functi
   )
   const active = yield* Ref.make(initialActive.path)
   const defaultPath = (yield* resolveModelStoreLocation(host.dataDir, Option.none()).pipe(Effect.provideService(FileSystem.FileSystem, fs))).path
+
+  const readModelSource = readStructuredFile(storage.paths.configFile, MagnitudeConfigSchema.pick("modelSource")).pipe(
+    Effect.provideService(FileSystem.FileSystem, fs),
+    Effect.flatMap(result => result._tag === "Invalid" ? Effect.fail(result.error) : Effect.succeed(result._tag === "Missing" ? Option.none<ModelSource>() : result.value.modelSource)),
+  )
+  // The engine reads the source once at spawn, together with the model store.
+  const activeSource = yield* readModelSource.pipe(
+    Effect.orElseSucceed(() => Option.none<ModelSource>()),
+    Effect.map(source => Option.getOrElse(source, () => DEFAULT_MODEL_SOURCE)),
+  )
 
   const readNetwork = readStructuredFile(storage.paths.configFile, MagnitudeConfigSchema.pick("network")).pipe(
     Effect.provideService(FileSystem.FileSystem, fs),
@@ -184,6 +200,16 @@ export const ServerSettingsLive = Layer.effect(ServerSettings, Effect.gen(functi
       if (Option.isSome(icnClient)) {
         yield* poke(Models.getLocalEnvironment._tag)
       }
+    }),
+    modelSource: readModelSource.pipe(
+      Effect.map((saved): ModelSourceSettings => ({ source: Option.getOrElse(saved, () => DEFAULT_MODEL_SOURCE), active: activeSource })),
+      Effect.mapError(() => new ServerSettingsFailed({ message: "The saved model source could not be read. Using Hugging Face." })),
+    ),
+    setModelSource: (change) => Effect.gen(function* () {
+      yield* writes.withPermits(1)(config.update(current => ({ ...current, modelSource: Option.some(change.source) })).pipe(
+        Effect.mapError(() => new ServerSettingsFailed({ message: "The model source could not be saved. Check access to the Magnitude configuration and try again." })),
+      ))
+      yield* poke(Configuration.getModelSource._tag)
     }),
     gpuDevices: Effect.gen(function* () {
       if (Option.isSome(icnClient)) {

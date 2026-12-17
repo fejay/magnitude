@@ -22,7 +22,7 @@ export const runLocalUpdateMaintenance = (options: {
   readonly stateDirectory: string
   readonly isolated: boolean
 }) => Effect.scoped(Effect.gen(function* () {
-  if (isDevelopmentBuild()) return yield* new ApplicationUpdateControlFailed({ message: "Application updates require an installed Magnitude application." })
+  if (isDevelopmentBuild()) return yield* new ApplicationUpdateControlFailed({ message: "Application updates require an installed ModelDock application." })
   const platform = yield* Schema.decodeUnknown(Schema.Literal("darwin", "linux", "win32"))(process.platform)
   const architecture = yield* Schema.decodeUnknown(Schema.Literal("arm64", "x64"))(process.arch)
   const runtime = yield* resolveInstalledApplicationRuntime(process.execPath, platform)
@@ -30,7 +30,7 @@ export const runLocalUpdateMaintenance = (options: {
   const targetVersion = options.targetVersion ?? Option.none<string>()
   if (container && (options.action === "install" || options.action === "download" || options.action === "discard" || options.action === "pin" || options.action === "unpin")) {
     const message = options.action === "install" && Option.isSome(targetVersion)
-      ? `Magnitude in a container is updated by its image, not in place. Pull the image (docker pull magnitudedev/magnitude:${targetVersion.value}) and recreate the container.`
+      ? `ModelDock in a container is updated by its image, not in place. Pull the image (docker pull magnitudedev/magnitude:${targetVersion.value}) and recreate the container.`
       : containerUpdateRefusal(containerImage(CLI_VERSION))
     return yield* new ApplicationUpdateControlFailed({ message })
   }
@@ -157,7 +157,7 @@ export const runLocalUpdateMaintenance = (options: {
         return { _tag: "Install" as const, preparation }
       }))
       if (prepared._tag === "Done") return prepared.state
-      // Release maintenance ownership before LaunchServices handoff so Magnitude.app can acquire it
+      // Release maintenance ownership before LaunchServices handoff so ModelDock.app can acquire it
       // and self-update under its own TCC identity without requiring App Management on the terminal.
       const bundle = dirname(dirname(runtime.resourcesDirectory))
       const handoff = yield* runMacLaunchServicesUpdateHandoff({ bundle, environment: process.env })

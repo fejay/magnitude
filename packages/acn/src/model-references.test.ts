@@ -27,6 +27,8 @@ describe("model references", () => {
     }))
     expect(parse("huggingface.co/owner/repo/tree/dev")).toMatchObject(Either.right({ revision: "dev", file: Option.none() }))
     expect(parse("https://hf.co/owner/repo")).toMatchObject(Either.right({ repository: "owner/repo", revision: "main" }))
+    expect(parse("https://hf-mirror.com/owner/repo")).toMatchObject(Either.right({ repository: "owner/repo", revision: "main" }))
+    expect(parse("hf-mirror.com/owner/repo/blob/main/model-Q4.gguf")).toMatchObject(Either.right({ revision: "main", file: Option.some("model-Q4.gguf") }))
   })
 
   it("reads local paths only when they are explicit", () => {

@@ -116,7 +116,7 @@ export const renderSearch = ({ query, response, memory }: SearchView): string =>
     onSome: (reasons) => [{ result, reasons }],
   }))
   const supportedSection = supported.length === 0
-    ? [unchecked.length === 0 ? `No Hugging Face models that run in Magnitude match ${quoted(query)}.` : `Hugging Face models matching ${quoted(query)}`]
+    ? [unchecked.length === 0 ? `No Hugging Face models that run in ModelDock match ${quoted(query)}.` : `Hugging Face models matching ${quoted(query)}`]
     : [
         `Hugging Face models matching ${quoted(query)}`,
         "",
@@ -144,7 +144,7 @@ export const renderSearch = ({ query, response, memory }: SearchView): string =>
   ]
   const unsupportedSection = unsupported.length === 0 ? [] : [
     "",
-    "Can't run in Magnitude",
+    "Can't run in ModelDock",
     "",
     renderTable(unsupported, [
       { heading: "MODEL", value: ({ result }) => result.displayName },
@@ -324,7 +324,7 @@ const acquireLine = (inspection: CandidateInspection, version: CandidateVersion)
 /** Why the version a reference named doesn't run here: its own verdict, never a statement about the whole repository. */
 const selectedVersionVerdict = (inspection: CandidateInspection, version: CandidateVersion): string =>
   Option.match(version.assessment, {
-    onNone: () => `Magnitude hasn't checked ${version.label} yet.`,
+    onNone: () => `ModelDock hasn't checked ${version.label} yet.`,
     onSome: (assessment) => {
       switch (assessment._tag) {
         case "Fits": return ""
@@ -394,12 +394,12 @@ export const renderInspection = ({ inspection, drafters, models, memory }: Inspe
   if (Option.isSome(inspection.unsupportedArchitecture)) return ensureTrailingNewline([
     ...header,
     "",
-    `Magnitude can't run this model: ${reasonsLine(inspection.unsupportedArchitecture.value)}.`,
+    `ModelDock can't run this model: ${reasonsLine(inspection.unsupportedArchitecture.value)}.`,
   ].join("\n"))
   if (inspection.versions.length === 0) return ensureTrailingNewline([
     ...header,
     "",
-    "This repository has no GGUF files Magnitude can use.",
+    "This repository has no GGUF files ModelDock can use.",
   ].join("\n"))
   const chosen = Option.getOrUndefined(chosenVersion(inspection))
   const selectedLabel = Option.getOrUndefined(inspection.selectedVersion)
@@ -527,7 +527,7 @@ const lookUpDrafter = (
     ?? candidates.find(({ category }) => category === "Other")
     ?? candidates.find((candidate) => drafterReferenceMatches(reference, candidate.reference))
   if (found === undefined) {
-    return Effect.fail(new ModelCommandError({ message: `Magnitude couldn't find a drafter at ${reference}.` }))
+    return Effect.fail(new ModelCommandError({ message: `ModelDock couldn't find a drafter at ${reference}.` }))
   }
   if (found.verdict._tag === "Rejected") {
     return Effect.fail(new ModelCommandError({

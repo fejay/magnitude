@@ -29,7 +29,7 @@ const isOwnershipContentionError = (error: unknown): boolean =>
 
 /**
  * Coordinates `magnitude serve`'s turn-taking and restart loop: waits while the desktop app, an update installation,
- * or another Magnitude serves; retries cleanly when an exiting owner is still releasing `application.lock` or its
+ * or another ModelDock serves; retries cleanly when an exiting owner is still releasing `application.lock` or its
  * TCP port; and still fails immediately when two `magnitude serve` commands contend directly.
  */
 export const runServeLoop = <E, R = never>(options: ServeLoopOptions<E, R>): Effect.Effect<void, E, R> => Effect.gen(function* () {
@@ -60,13 +60,13 @@ export const runServeLoop = <E, R = never>(options: ServeLoopOptions<E, R>): Eff
   const retriedOwnership = yield* Ref.make(false)
   const retriedPort = yield* Ref.make(false)
 
-  /** Waits while the desktop app or another Magnitude serves, or an update installs; resolves once this server may start. */
+  /** Waits while the desktop app or another ModelDock serves, or an update installs; resolves once this server may start. */
   const awaitTurn = Effect.gen(function* () {
     let announced = false
     for (let current = yield* blocker; Option.isSome(current); current = yield* blocker) {
       if (!announced) yield* notify(current.value === "UpdateInstallation"
-        ? "A Magnitude update is being installed; this server will resume when it finishes."
-        : "Another Magnitude app is serving on this machine; this server will resume when it stops.")
+        ? "A ModelDock update is being installed; this server will resume when it finishes."
+        : "Another ModelDock app is serving on this machine; this server will resume when it stops.")
       announced = true
       yield* Ref.set(waited, true)
       if (yield* Deferred.isDone(stopped)) return false
@@ -98,7 +98,7 @@ export const runServeLoop = <E, R = never>(options: ServeLoopOptions<E, R>): Eff
       return
     }
     const attempt = yield* Effect.either(runAttempt)
-    // Another Magnitude may have started between the wait and admission; wait for it rather than fail.
+    // Another ModelDock may have started between the wait and admission; wait for it rather than fail.
     if (attempt._tag === "Left") {
       if (Option.isSome(yield* blocker)) continue
       // An exiting desktop app stops its service and closes its control socket before releasing `application.lock`.
@@ -126,7 +126,7 @@ export const runServeLoop = <E, R = never>(options: ServeLoopOptions<E, R>): Eff
           }
         }
       }
-      // A Magnitude that just stopped still holds the port for a while: it stops answering before it closes its
+      // A ModelDock that just stopped still holds the port for a while: it stops answering before it closes its
       // listener, and its closed connections linger after (up to 30 s on macOS, where they keep another account
       // from binding). Wait for the port while it is being released, then try again once.
       const releasing = Effect.zipWith(Ref.get(waited), portBound, (didWait, bound) => didWait && bound).pipe(

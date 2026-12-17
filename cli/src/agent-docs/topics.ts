@@ -20,7 +20,7 @@ export const documentationTopics: readonly DocumentationTopic[] = [
   },
   {
     id: "cli",
-    description: "Use the non-interactive Magnitude CLI",
+    description: "Use the non-interactive ModelDock CLI",
     markdown: cliMarkdown,
   },
   {
@@ -45,7 +45,7 @@ export const documentationTopics: readonly DocumentationTopic[] = [
   },
   {
     id: "remote-access",
-    description: "Reach the Magnitude inference API from another device, a container, or WSL",
+    description: "Reach the ModelDock inference API from another device, a container, or WSL",
     markdown: remoteAccessMarkdown,
   },
 ]

@@ -8,7 +8,7 @@ import { initializeLoginStartup, makeLoginStartup, WINDOWS_APPLICATION_ID } from
 
 const app = vi.hoisted(() => ({ isPackaged: true, isInApplicationsFolder: vi.fn(), getLoginItemSettings: vi.fn(), setLoginItemSettings: vi.fn() }))
 vi.mock("electron", () => ({ app }))
-const executable = "C:\\Program Files\\Magnitude\\Magnitude.exe"
+const executable = "C:\\Program Files\\ModelDock\\ModelDock.exe"
 const launchItem = { name: WINDOWS_APPLICATION_ID, path: executable, args: [], scope: "user", enabled: true }
 
 beforeEach(() => {

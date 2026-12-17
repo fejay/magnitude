@@ -216,7 +216,7 @@ const makeCatalogOnlyModel = (
 export const makeCatalogModel = (overrides: Partial<LocalModel> = {}): LocalModel =>
   makeCatalogOnlyModel(overrides)
 
-const installation = (primaryPath: string, ownership: "Magnitude" | "External" = "Magnitude") => ({
+const installation = (primaryPath: string, ownership: "ModelDock" | "External" = "ModelDock") => ({
   _tag: "Resolved" as const,
   installedBytes: metadata.storageBytes,
   primaryPath,
@@ -247,7 +247,7 @@ export const makeAcquiringModel = (
 export const makeDrafterCandidate = (overrides: Partial<DrafterCandidate> = {}): DrafterCandidate => ({
   category: "CuratedDrafter",
   reference: CATALOG_DRAFTER_REFERENCE,
-  name: "Magnitude DFlash for Qwen Test",
+  name: "ModelDock DFlash for Qwen Test",
   label: "Trained for Qwen Test",
   sizeBytes: 900_000_000,
   lineage: "Lineage",
@@ -339,7 +339,7 @@ export const makeAddedModel = (overrides: Partial<LocalModel> = {}): LocalModel 
   presentation: { ...customPresentation("Hugging Face"), variantLabel: ModelVariantLabelSchema.make("Q4_K_P") },
   drafter: Option.some({
     reference: CATALOG_DRAFTER_REFERENCE,
-    name: "Magnitude DFlash for Qwen Test",
+    name: "ModelDock DFlash for Qwen Test",
     label: "Trained for Qwen Test",
     sizeBytes: 900_000_000,
     verdict: { _tag: "Bound", method: { _tag: "DFlash" }, memoryBytes: GIB },

@@ -44,7 +44,7 @@ export const parseModelIdReference = (input: string): Effect.Effect<ModelIdRefer
   return fail(`Invalid model ID: ${input}`)
 }
 
-const HUGGING_FACE_HOSTS = new Set(["huggingface.co", "www.huggingface.co", "hf.co"])
+const HUGGING_FACE_HOSTS = new Set(["huggingface.co", "www.huggingface.co", "hf.co", "hf-mirror.com", "www.hf-mirror.com"])
 
 /** A Hugging Face repository named by `owner/repo[:QUANT]` or a huggingface.co link. */
 export interface HuggingFaceReference {
@@ -105,7 +105,7 @@ const parseRepositoryReference = (input: string): Option.Option<HuggingFaceRefer
 export const parseHuggingFaceReference = (input: string): Option.Option<HuggingFaceReference> =>
   /^https?:\/\//i.test(input)
     ? parseHuggingFaceUrl(input)
-    : /^(?:www\.)?(?:huggingface\.co|hf\.co)\//i.test(input)
+    : /^(?:www\.)?(?:huggingface\.co|hf\.co|hf-mirror\.com)\//i.test(input)
       ? parseHuggingFaceUrl(`https://${input}`)
       : parseRepositoryReference(input)
 

@@ -4,7 +4,7 @@ import { Cause } from "effect"
 import { describe, expect, it } from "vitest"
 import { ComposerAlert, composerError } from "./composer-alert"
 
-const DOWN = "Magnitude service is not available"
+const DOWN = "ModelDock service is not available"
 const down = () => Result.failure(Cause.fail({ message: DOWN }))
 
 describe("the composer's error line", () => {

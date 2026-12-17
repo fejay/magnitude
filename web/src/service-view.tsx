@@ -5,6 +5,7 @@ import type { MagnitudeConnection } from "@magnitudedev/sdk"
 import type { TrayRegistration } from "@magnitudedev/sdk/desktop-host"
 import { useSession } from "./session"
 import { useSignInRecheck } from "./remote-access"
+import { t } from "./i18n/language-store"
 
 export interface StartupRetry {
   readonly message: string
@@ -13,7 +14,7 @@ export interface StartupRetry {
 
 export const formatStartupRetryDescription = (retry: StartupRetry, nowMillis: number = Date.now()): string => {
   const seconds = Math.max(0, Math.ceil((retry.retryAtMillis - nowMillis) / 1000))
-  const timing = seconds === 0 ? "Retrying now…" : `Retrying in ${seconds} s.`
+  const timing = seconds === 0 ? t().modelsPage.retryingNow : t().modelsPage.retryingIn.replace("{seconds}", String(seconds))
   return `${retry.message} ${timing}`
 }
 

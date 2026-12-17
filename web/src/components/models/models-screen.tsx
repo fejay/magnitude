@@ -4,6 +4,7 @@ import { Result } from "@effect-atom/atom-react"
 import { ArrowRightIcon, CircleNotchIcon, FolderOpenIcon, InfoIcon, PlayIcon, StopIcon } from "@phosphor-icons/react"
 import type { LocalModel } from "@magnitudedev/sdk"
 import { deriveHardwareRoles, modelDownloadFailureMessage, modelFailureLabel, useLocalInferenceHardware, useLocalModelCommandStatuses, useLocalModelMutations, useLocalModels } from "@magnitudedev/client-common"
+import { useTranslation, t } from "@/i18n/language-store"
 import { Button } from "../ui/button"
 import { ActionTooltip, TooltipProvider } from "../ui/tooltip"
 import { ErrorNotice } from "../error-notice"
@@ -44,8 +45,9 @@ export function modelRowAction(
   },
 ): ReactNode {
   const state = model.acquisitionState
-  const stop = <Button size="sm" variant="outline" onClick={onStop}><StopIcon />Stop</Button>
-  const load = <Button size="sm" variant="outline" onClick={onLoad}><PlayIcon />Load</Button>
+  const label = t().modelsPage
+  const stop = <Button size="sm" variant="outline" onClick={onStop}><StopIcon />{label.stopModel}</Button>
+  const load = <Button size="sm" variant="outline" onClick={onLoad}><PlayIcon />{label.loadModel}</Button>
   if (state._tag === "Installing" || state._tag === "Updating") {
     const { text, fraction } = transferLabel(state.progress)
     return <span className="flex items-center gap-2">
@@ -53,43 +55,43 @@ export function modelRowAction(
         <span className="text-xs tabular-nums text-slate-500">{text}</span>
         <span className="h-1 w-full overflow-hidden rounded-full bg-slate-150 dark:bg-slate-750">{fraction !== null && <span className="block h-full bg-blue-600 dark:bg-blue-400" style={{ width: `${fraction * 100}%` }} />}</span>
       </span>
-      <Button size="sm" variant="ghost" onClick={onCancel}>Cancel</Button>
+      <Button size="sm" variant="ghost" onClick={onCancel}>{t().common.cancel}</Button>
     </span>
   }
-  if (state._tag === "Optimizing") return <Status busy>Optimizing…</Status>
+  if (state._tag === "Optimizing") return <Status busy>{label.optimizing}</Status>
   const residency = residencyOf(model)
   switch (residency?._tag) {
-    case "Requested": return <span className="flex items-center gap-2"><Status busy>Loading…</Status>{stop}</span>
-    case "Loading": return <span className="flex items-center gap-2"><Status busy>Loading {Math.round(residency.fraction * 100)}%</Status>{stop}</span>
+    case "Requested": return <span className="flex items-center gap-2"><Status busy>{label.loadingModel}</Status>{stop}</span>
+    case "Loading": return <span className="flex items-center gap-2"><Status busy>{label.loadingPercent.replace("{percent}", String(Math.round(residency.fraction * 100)))}</Status>{stop}</span>
     case "Ready": {
       const gpuCount = residency.devices?.length ?? residency.mesh?.gpuCount ?? 1
       return <span className="flex items-center gap-2">
-        <Status tone="running">Running</Status>
-        {gpuCount > 1 && <Badge>{gpuCount} GPUs</Badge>}
+        <Status tone="running">{label.running}</Status>
+        {gpuCount > 1 && <Badge>{label.gpus.replace("{count}", String(gpuCount))}</Badge>}
         {stop}
       </span>
     }
-    case "Stopping": return <Status busy>Stopping…</Status>
+    case "Stopping": return <Status busy>{label.stopping}</Status>
   }
   if (state._tag === "InstallFailed" || state._tag === "UpdateFailed") {
     return <span className="flex items-center gap-2">
-      <Status tone="failed" title={modelDownloadFailureMessage(state.failure)}>Download failed</Status>
-      <Button size="sm" variant="outline" onClick={onRetryInstall}>Retry</Button>
+      <Status tone="failed" title={modelDownloadFailureMessage(state.failure)}>{label.downloadFailed}</Status>
+      <Button size="sm" variant="outline" onClick={onRetryInstall}>{t().common.retry}</Button>
     </span>
   }
   if (view.unsupported !== null) {
     return <Status>
-      Not supported
+      {label.notSupported}
       <ActionTooltip
         label={view.unsupported}
         trigger={<button type="button" aria-label={view.unsupported} className="inline-flex rounded-sm text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-500 dark:hover:text-slate-300"><InfoIcon aria-hidden="true" className="size-3.5" /></button>}
       />
     </Status>
   }
-  if (state._tag === "Unavailable") return <Status tone="failed" title={state.failure.message}>Files unavailable</Status>
+  if (state._tag === "Unavailable") return <Status tone="failed" title={state.failure.message}>{label.filesUnavailable}</Status>
   if (view.assessmentFailure !== null) {
     return <Status tone="failed">
-      Assessment failed
+      {label.assessmentFailed}
       <ActionTooltip
         label={view.assessmentFailure}
         trigger={<button type="button" aria-label={view.assessmentFailure} className="inline-flex rounded-sm text-red-500 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-red-400 dark:hover:text-red-300"><InfoIcon aria-hidden="true" className="size-3.5" /></button>}
@@ -97,10 +99,10 @@ export function modelRowAction(
     </Status>
   }
   if (!view.quant.fits) return <Status busy={view.quant.measuring}>{fitLabel(view.quant)}</Status>
-  if (loadPending) return <Status busy>Loading…</Status>
+  if (loadPending) return <Status busy>{label.loadingModel}</Status>
   if (residency?._tag === "Failed" || view.failure !== null) {
-    const label = view.failure?.label ?? (residency?._tag === "Failed" ? modelFailureLabel(residency.failure) : "Couldn’t load")
-    return <span className="flex items-center gap-2"><Status tone={view.failure?.severity === "info" ? "muted" : "failed"} title={view.failure?.summary}>{label}</Status>{view.quant.measuring ? <Status busy>{fitLabel(view.quant)}</Status> : load}</span>
+    const failureLabel = view.failure?.label ?? (residency?._tag === "Failed" ? modelFailureLabel(residency.failure) : label.couldNotLoad)
+    return <span className="flex items-center gap-2"><Status tone={view.failure?.severity === "info" ? "muted" : "failed"} title={view.failure?.summary}>{failureLabel}</Status>{view.quant.measuring ? <Status busy>{fitLabel(view.quant)}</Status> : load}</span>
   }
   // Standing hardware measurements block engine loads with 409 prices_pending; keep Load out of reach until settled.
   if (view.quant.measuring) return <Status busy>{fitLabel(view.quant)}</Status>
@@ -136,6 +138,7 @@ export function ModelsScreen({ onExplore, onOpenFolders, empty }: {
   onOpenFolders?: () => void
   empty?: ReactNode
 }) {
+  const t = useTranslation()
   const models = useLocalModels()
   const hardware = useLocalInferenceHardware()
   const mutations = useLocalModelMutations()
@@ -143,7 +146,7 @@ export function ModelsScreen({ onExplore, onOpenFolders, empty }: {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
   const [picking, setPicking] = useState<OwnedModel | null>(null)
   const [pickingContext, setPickingContext] = useState<OwnedModel | null>(null)
-  if (Result.isFailure(models)) return <ErrorNotice title="Couldn’t load your models" description="Model information is unavailable. Check the service in Settings." />
+  if (Result.isFailure(models)) return <ErrorNotice title={t.modelsPage.loadErrorTitle} description={t.modelsPage.loadErrorDesc} />
   if (!Result.isSuccess(models) || !Result.isSuccess(hardware)) return <ModelsSkeleton />
   const memory = deriveHardwareRoles(hardware.value).servingMemory
   const onComputer = models.value.models.filter(model => !removed.has(model.modelId) && (Option.isSome(model.origin) || model.acquisitionState._tag !== "NotInstalled"))
@@ -182,18 +185,18 @@ export function ModelsScreen({ onExplore, onOpenFolders, empty }: {
         <HuggingFaceLogo className="size-6" />
       </span>
       <div className="space-y-1">
-        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">No models on this computer yet</p>
-        <p className="text-xs text-slate-500">Download a Magnitude Pick, search Hugging Face, or point to an existing GGUF folder</p>
+        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.modelsPage.noModelsYet}</p>
+        <p className="text-xs text-slate-500">{t.modelsPage.noModelsYetDesc}</p>
       </div>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
         <Button size="sm" onClick={() => onExplore({ query: "", first: null })}>
-          Explore models
+          {t.models.exploreModels}
           <ArrowRightIcon aria-hidden="true" />
         </Button>
         {onOpenFolders && (
           <Button size="sm" variant="outline" onClick={onOpenFolders}>
             <FolderOpenIcon aria-hidden="true" />
-            Model folders
+            {t.models.modelFolders}
           </Button>
         )}
       </div>

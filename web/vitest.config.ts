@@ -20,5 +20,6 @@ export default defineConfig({
     name: "web",
     root: import.meta.dirname,
     include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./test/setup.ts"],
   },
 })

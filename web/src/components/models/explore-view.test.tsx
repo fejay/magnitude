@@ -65,7 +65,7 @@ describe("Explore models", () => {
     expect(html).not.toContain("Recommended for your machine")
   })
 
-  it("renders ranked 1·2·3 Magnitude Picks cards with prominent quant, speed + drafter band, aligned mini placement bar + memory caption, and downloaded corner badge", () => {
+  it("renders ranked 1·2·3 ModelDock Picks cards with prominent quant, speed + drafter band, aligned mini placement bar + memory caption, and downloaded corner badge", () => {
     const pick1 = makePick("deepseek-v4", "DeepSeek V4.1 Flash", "Smartest that runs well here", {
       bits: 2,
       name: "IQ2_XXS",
@@ -87,7 +87,7 @@ describe("Explore models", () => {
       { lab: undefined, models: "Gemma 4", comingSoon: false },
     ]
     const html = render("", { _tag: "Idle", picks: [pick1, pick2, pick3], popular }, families, undefined, new Set([pick1.model.recommended!]))
-    expect(html).toContain("Magnitude Picks")
+    expect(html).toContain("ModelDock Picks")
     expect(html).not.toContain("speeds are estimates")
     expect(html).not.toContain("Smartest that runs well here")
     expect(html).toContain("DeepSeek V4.1 Flash")
@@ -121,16 +121,16 @@ describe("Explore models", () => {
     expect(runnableSummary([{ lab: undefined, models: "Gemma 4", comingSoon: false }])).not.toContain("fine-tune")
   })
 
-  it("pins matching Magnitude Picks above Searching Hugging Face", () => {
+  it("pins matching ModelDock Picks above Searching Hugging Face", () => {
     const pick = makePick("qwen3.8-27b", "Qwen3.8 27B")
     const html = render("qwen", { _tag: "Searching", picks: [pick] })
     expect(html).toContain("Qwen3.8 27B")
-    expect(html).toContain("Magnitude Pick")
+    expect(html).toContain("ModelDock Pick")
     expect(html).toContain("Searching Hugging Face…")
     expect(html.indexOf("Qwen3.8 27B")).toBeLessThan(html.indexOf("Searching Hugging Face…"))
   })
 
-  it("pins matching Magnitude Picks first above Hugging Face results and lists unsupported results cleanly", () => {
+  it("pins matching ModelDock Picks first above Hugging Face results and lists unsupported results cleanly", () => {
     const pick = makePick("gemma-4-12b", "Gemma 4 12B")
     const hfModel: OfferedModel = {
       ...pick.model,
@@ -152,16 +152,16 @@ describe("Explore models", () => {
       ],
       more: null,
     })
-    expect(html).toContain("Magnitude Pick")
+    expect(html).toContain("ModelDock Pick")
     expect(html).toContain("Gemma 4 12B Abliterated")
     expect(html).toContain("Finetune of Gemma 4 12B")
     expect(html).not.toContain("Fine-tune")
     expect(html).toContain("Est. 48 tok/s")
-    expect(html).toContain("2 results don’t run in Magnitude yet")
-    expect(html.indexOf("Magnitude Pick")).toBeLessThan(html.indexOf("Gemma 4 12B Abliterated"))
+    expect(html).toContain("2 results don’t run in ModelDock yet")
+    expect(html.indexOf("ModelDock Pick")).toBeLessThan(html.indexOf("Gemma 4 12B Abliterated"))
   })
 
-  it("says no other models on Hugging Face matched when a Magnitude Pick matched but HF returned nothing", () => {
+  it("says no other models on Hugging Face matched when a ModelDock Pick matched but HF returned nothing", () => {
     const pick = makePick("gemma-4-12b", "Gemma 4 12B")
     const html = render("gemma 4 12b", { _tag: "Results", picks: [pick], rows: [], more: null })
     expect(html).toContain("Gemma 4 12B")

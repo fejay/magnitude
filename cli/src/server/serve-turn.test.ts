@@ -4,7 +4,7 @@ import { ApplicationOwnershipFailed, HeadlessApplicationFailed, type HeadlessSto
 import { runServeLoop } from "./serve-turn"
 
 const ownershipError = new ApplicationOwnershipFailed({
-  message: "Magnitude is already running. Stop the existing application or server before retrying.",
+  message: "ModelDock is already running. Stop the existing application or server before retrying.",
 })
 const headlessRunningError = new ApplicationOwnershipFailed({
   message: "Another `magnitude serve` command is already running. Stop it before starting another.",
@@ -63,7 +63,7 @@ describe("serve turn-taking and takeover retry loop", () => {
 
     expect(outcome.attempts).toBe(3)
     expect(outcome.lockPolls).toBe(3)
-    expect(outcome.notices).toContain("Another Magnitude app is serving on this machine; this server will resume when it stops.")
+    expect(outcome.notices).toContain("Another ModelDock app is serving on this machine; this server will resume when it stops.")
   })
 
   it("retries once when application.lock releases between admission failure and the retry check", async () => {

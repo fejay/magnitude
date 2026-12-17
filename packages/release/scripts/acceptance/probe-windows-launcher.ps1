@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Root)
 $ErrorActionPreference = 'Stop'
-$installation = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude'
+$installation = Join-Path $env:LOCALAPPDATA 'Programs\ModelDock'
 if (Test-Path $installation) { throw 'Launcher probe requires an unused test installation' }
 $env:MAGNITUDE_DEV_DATA_DIR = Join-Path $Root 'launcher-profile'
 New-Item -ItemType Directory -Force $env:MAGNITUDE_DEV_DATA_DIR | Out-Null
@@ -8,12 +8,12 @@ $env:MAGNITUDE_DESKTOP_STATE_DIR = Join-Path $env:MAGNITUDE_DEV_DATA_DIR 'state'
 $script:uncertain = $false
 $foreground = $null
 $stage = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude-installation-stage'
-$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MagnitudeDesktop'
+$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ModelDockDesktop'
 function Uninstall-Fixture([int]$Expected) {
   # Run the exact self-copy directly so its retained process reports the removal result.
   # The normal NSIS bootstrap exits before its temporary uninstaller completes.
   $copy = Join-Path $Root ('fixture-uninstall-' + [Guid]::NewGuid() + '.exe')
-  Copy-Item -LiteralPath (Join-Path $installation 'Uninstall Magnitude.exe') -Destination $copy -Force
+  Copy-Item -LiteralPath (Join-Path $installation 'Uninstall ModelDock.exe') -Destination $copy -Force
   $process = Start-Process -FilePath $copy -ArgumentList @('/S', "_?=$installation") -PassThru
   try {
     if (!$process.WaitForExit(60000)) {
@@ -27,7 +27,7 @@ function Assert-Removed {
   if ((Test-Path $installation) -or (Test-Path $stage) -or (Test-Path $registration)) { throw 'Uninstall left installation or recovery state behind' }
 }
 function Install-Version([string]$Version) {
-  $installer = Join-Path $Root "$Version\magnitude-desktop-windows-x64-$Version.exe"
+  $installer = Join-Path $Root "$Version\ModelDock-desktop-windows-x64-$Version.exe"
   $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru
   try {
     if (!$process.WaitForExit(60000)) {
@@ -84,7 +84,7 @@ try {
     if ((Get-ItemProperty $registration).DisplayVersion -ne $version -or
         [IO.File]::ReadAllText((Join-Path $installation 'resources\fixture-version.txt')) -ne $version -or
         [Environment]::GetEnvironmentVariable('Path', 'User') -cne $pathBefore -or
-        !(Test-Path (Join-Path $installation 'Uninstall Magnitude.exe'))) { throw 'Deferred removal changed the current installation' }
+        !(Test-Path (Join-Path $installation 'Uninstall ModelDock.exe'))) { throw 'Deferred removal changed the current installation' }
     Write-Output 'PASS unexpected and mapped previous files defer uninstall without changing current installation'
     Write-Output "Installed $version; requesting continuation"
     $foreground.StandardInput.WriteLine('continue')
@@ -116,7 +116,7 @@ try {
     }
     $foreground.Dispose()
   }
-  $uninstaller = Join-Path $installation 'Uninstall Magnitude.exe'
+  $uninstaller = Join-Path $installation 'Uninstall ModelDock.exe'
   if (!$script:uncertain -and (Test-Path $uninstaller)) {
     Uninstall-Fixture 0
     Assert-Removed

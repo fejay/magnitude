@@ -34,7 +34,7 @@ export const runServe = () => Effect.runPromise(Effect.scoped(Effect.gen(functio
   const owner = yield* resolveServeOwner(NativeHost.pipe(Effect.flatMap(native => native.isServiceSession),
     Effect.provide(bundledWindowsNative.host), Effect.orElseSucceed(() => false)))
   // A server set up before the CLI-only install is converted by its service's next start; until then nothing serves.
-  if (yield* isLegacyServerMarked(process.platform)) return yield* new ServeRefused({ message: "This machine's Magnitude server is being converted into a CLI-only install. "
+  if (yield* isLegacyServerMarked(process.platform)) return yield* new ServeRefused({ message: "This machine's ModelDock server is being converted into a CLI-only install. "
     + "Its service converts it when it next starts: `sudo systemctl restart magnitude`." })
   const profile = resolveApplicationProfile({ runtime, home: homedir(), platform: process.platform, acceptance: false, environment: process.env })
   const container = yield* isContainer(runtime)
@@ -142,9 +142,9 @@ export const runServe = () => Effect.runPromise(Effect.scoped(Effect.gen(functio
       ...updateHooks,
       stopping: reason => Effect.sync(() => { process.stderr.write(reason === "DesktopTakeover"
         ? "The desktop app was opened and is taking over. This server will resume when it quits.\n"
-        : reason === "Restart" ? "Restarting the Magnitude server.\n"
+        : reason === "Restart" ? "Restarting the ModelDock server.\n"
         : reason === "InstallUpdate" ? "Stopping the service to install the downloaded update; clients reconnect when it is back.\n"
-        : "Stopping the Magnitude server.\n") }).pipe(
+        : "Stopping the ModelDock server.\n") }).pipe(
         // The version that starts after the update loads the same models again.
         Effect.zipRight(reason === "InstallUpdate" ? recordModelsBeforeUpdate(profile.endpoint, stateDirectory).pipe(Effect.provideService(FileSystem.FileSystem, fs)) : Effect.void)),
       stop: Deferred.await(stopped),

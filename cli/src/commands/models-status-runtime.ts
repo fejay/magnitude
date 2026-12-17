@@ -118,7 +118,7 @@ export const renderRemoval = (
   isRecommended = false,
 ): string => {
   switch (Option.getOrUndefined(kind)) {
-    case "hide": return `Hid ${modelId} from Magnitude. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`
+    case "hide": return `Hid ${modelId} from ModelDock. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`
     default: return isRecommended
       ? `Removed ${modelId} from this computer.\nYou can download it again with \`magnitude models pull ${modelId}\`.\n`
       : `Removed ${modelId}.\nMagnitude deleted only its own copy; files other apps manage are untouched.\n`
@@ -260,7 +260,7 @@ export const renderModelsList = ({ models, unsupported, hidden, all, preparation
     ...(all ? [] : [
       ...catalogComponentHints(visible),
       ...(unsupported.length > 0
-        ? [`${plural(unsupported.length, "other model")} on this computer can't run in Magnitude.`]
+        ? [`${plural(unsupported.length, "other model")} on this computer can't run in ModelDock.`]
         : []),
       ...(hidden.length > 0 ? [`${plural(hidden.length, "hidden model")}.`] : []),
       ...(unsupported.length > 0 || hidden.length > 0 ? ["List them: magnitude models list --all"] : []),
@@ -270,7 +270,7 @@ export const renderModelsList = ({ models, unsupported, hidden, all, preparation
   ]
   const unsupportedSection = all && unsupported.length > 0 ? [
     "",
-    "Can't run in Magnitude",
+    "Can't run in ModelDock",
     "",
     renderTable([...unsupported].sort((a, b) => a.displayName.localeCompare(b.displayName)), [
       { heading: "MODEL", value: ({ displayName }) => displayName },
@@ -345,7 +345,7 @@ const installationFields = (model: LocalModel): readonly (readonly [string, stri
     ["Reason", downloadFailureText(state.failure, modelRepository(model.modelId))],
   ]
   if (state._tag === "RemoveFailed") return [["Installation", "Removal failed"], ["Reason", state.failure.message]]
-  if (state._tag === "External") return [["Files", "On this computer, managed outside Magnitude"]]
+  if (state._tag === "External") return [["Files", "On this computer, managed outside ModelDock"]]
   if (state._tag === "Unavailable") return [["Files", "Unavailable"], ["Reason", state.failure.message]]
   return [
     ["Installation", state._tag === "NotInstalled" ? "Not installed" : state._tag === "Removing" ? "Removing" : "Installed"],
@@ -551,7 +551,7 @@ const listModelDrafters = (client: CliModelsClient, model: LocalModel): Effect.E
         })),
       )
 
-/** A model on this computer that Magnitude can't run, addressed by its ID: where it is and why it can't run. */
+/** A model on this computer that ModelDock can't run, addressed by its ID: where it is and why it can't run. */
 export const renderUnsupportedModelDetail = (model: UnsupportedLocalModel): string => ensureTrailingNewline([
   model.displayName,
   renderFields([
@@ -583,7 +583,7 @@ export const renderModelDetailResult = (result: ModelDetailResult): string => re
   ? renderModelDetail(result.view)
   : renderUnsupportedModelDetail(result.model)
 
-/** A model on this computer or in the catalog by ID, with its drafter choices; or a file Magnitude found but can't run. */
+/** A model on this computer or in the catalog by ID, with its drafter choices; or a file ModelDock found but can't run. */
 export const readModelDetail = (client: CliModelsClient, modelId: ModelId): Effect.Effect<ModelDetailResult, unknown> => Effect.gen(function* () {
   const catalog = yield* readCatalog(client)
   const models = yield* requireLocalModels(catalog)

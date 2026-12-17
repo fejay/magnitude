@@ -26,9 +26,9 @@ const run = Effect.gen(function* () {
   yield* fs.copyFile(join(root, "packages/daemon-management/dist/native/win32-x64/desktop-host.node"), nativeAddon)
   const native = yield* NativeHost.pipe(Effect.provide(nativeHostLayer(nativeAddon)))
   const local = yield* native.localAppDataDirectory
-  const application = join(local, "Programs/Magnitude"), resources = join(application, "resources")
+  const application = join(local, "Programs/ModelDock"), resources = join(application, "resources")
   if (yield* fs.exists(application)) return yield* new AcceptanceFailed({ message: "Requires an unused disposable application installation" })
-  const launcher = join(local, "Programs/Magnitude CLI/magnitude.exe")
+  const launcher = join(local, "Programs/ModelDock CLI/modeldock.exe")
   const inference = yield* acceptanceInferenceInstallation(join(output, "inference"))
   const keys = yield* Effect.sync(() => generateKeyPairSync("ed25519"))
   const config = join(output, "configuration.json")

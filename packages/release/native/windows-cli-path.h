@@ -195,8 +195,8 @@ static DWORD retire_cli_images(HANDLE directory) {
       size_t count = entry->FileNameLength / sizeof(WCHAR);
       if (count < 128) {
         wmemcpy(name, entry->FileName, count); name[count] = 0;
-        if ((count == 60 && !wcsncmp(name, L"magnitude-retired-", 18) && !wcscmp(name + 56, L".exe")) ||
-            (count == 61 && !wcsncmp(name, L"magnitude-incoming-", 19) && !wcscmp(name + 57, L".exe"))) {
+        if ((count == 60 && !wcsncmp(name, L"modeldock-retired-", 18) && !wcscmp(name + 56, L".exe")) ||
+            (count == 61 && !wcsncmp(name, L"modeldock-incoming-", 19) && !wcscmp(name + 57, L".exe"))) {
           HANDLE file = INVALID_HANDLE_VALUE;
           DWORD error = open_without_reparse(directory, name, DELETE | FILE_READ_ATTRIBUTES,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE, &file);
@@ -228,8 +228,8 @@ __declspec(dllexport) DWORD WINAPI InstallCliLauncher(LPCWSTR source, LPCWSTR pa
   if (!error) error = retire_cli_images(directory);
   if (error) goto done;
   if (FAILED(CoCreateGuid(&id)) || !StringFromGUID2(&id, guid, 40) ||
-      swprintf(temporary, 32768, L"%ls\\magnitude-incoming-%ls.exe", path, guid) < 0 ||
-      swprintf(retired, 128, L"magnitude-retired-%ls.exe", guid) < 0) { error = ERROR_INVALID_DATA; goto done; }
+      swprintf(temporary, 32768, L"%ls\\modeldock-incoming-%ls.exe", path, guid) < 0 ||
+      swprintf(retired, 128, L"modeldock-retired-%ls.exe", guid) < 0) { error = ERROR_INVALID_DATA; goto done; }
   input = CreateFileW(source, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, NULL);
   if (input == INVALID_HANDLE_VALUE) { error = GetLastError(); goto done; }
   BY_HANDLE_FILE_INFORMATION info;
@@ -247,7 +247,7 @@ __declspec(dllexport) DWORD WINAPI InstallCliLauncher(LPCWSTR source, LPCWSTR pa
   }
   if (!error && !FlushFileBuffers(incoming)) error = GetLastError();
   if (error) goto done;
-  error = open_without_reparse(directory, L"magnitude.exe", DELETE | FILE_READ_ATTRIBUTES,
+  error = open_without_reparse(directory, L"modeldock.exe", DELETE | FILE_READ_ATTRIBUTES,
     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE, &current);
   if (error == ERROR_FILE_NOT_FOUND) { current = INVALID_HANDLE_VALUE; error = ERROR_SUCCESS; }
   if (!error && current != INVALID_HANDLE_VALUE) {
@@ -255,9 +255,9 @@ __declspec(dllexport) DWORD WINAPI InstallCliLauncher(LPCWSTR source, LPCWSTR pa
     else if (info.nNumberOfLinks != 1 || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) error = ERROR_INVALID_DATA;
     if (!error) { error = rename_directory(current, directory, retired); moved = !error; }
   }
-  if (!error) error = rename_directory(incoming, directory, L"magnitude.exe");
+  if (!error) error = rename_directory(incoming, directory, L"modeldock.exe");
   if (error && moved) {
-    DWORD rollback = rename_directory(current, directory, L"magnitude.exe");
+    DWORD rollback = rename_directory(current, directory, L"modeldock.exe");
     if (rollback) error = rollback;
   }
   if (!error && current != INVALID_HANDLE_VALUE) {
@@ -294,14 +294,14 @@ __declspec(dllexport) DWORD WINAPI RemoveCliLauncher(LPCWSTR path) {
     for (;;) {
       size_t count = entry->FileNameLength / sizeof(WCHAR);
       BOOL dot = (count == 1 && entry->FileName[0] == L'.') || (count == 2 && !wcsncmp(entry->FileName, L"..", 2));
-      if (!dot && (count != 13 || wcsncmp(entry->FileName, L"magnitude.exe", 13))) { error = ERROR_DIR_NOT_EMPTY; break; }
+      if (!dot && (count != 13 || wcsncmp(entry->FileName, L"modeldock.exe", 13))) { error = ERROR_DIR_NOT_EMPTY; break; }
       if (!entry->NextEntryOffset) break;
       entry = (FILE_ID_BOTH_DIR_INFO *)((BYTE *)entry + entry->NextEntryOffset);
     }
     query = FileIdBothDirectoryInfo;
   }
   if (!error) {
-    error = open_without_reparse(directory, L"magnitude.exe", DELETE | FILE_READ_ATTRIBUTES,
+    error = open_without_reparse(directory, L"modeldock.exe", DELETE | FILE_READ_ATTRIBUTES,
       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE, &file);
     if (error == ERROR_FILE_NOT_FOUND) { file = INVALID_HANDLE_VALUE; error = ERROR_SUCCESS; }
     if (!error && file != INVALID_HANDLE_VALUE) {

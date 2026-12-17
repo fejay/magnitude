@@ -132,7 +132,7 @@ describe("model mutations accept hf: and local: IDs", () => {
 
   it.each([
     ["hf:owner/repo/selector", makeAddedModel(), `Removed ${ADDED_MODEL_ID}.\nMagnitude deleted only its own copy; files other apps manage are untouched.\n`],
-    ["local:<label>:<hash>", makeFolderModel(), `Hid ${FOLDER_MODEL_ID} from Magnitude. Its files are untouched.\nUnhide it: magnitude models unhide ${FOLDER_MODEL_ID}\n`],
+    ["local:<label>:<hash>", makeFolderModel(), `Hid ${FOLDER_MODEL_ID} from ModelDock. Its files are untouched.\nUnhide it: magnitude models unhide ${FOLDER_MODEL_ID}\n`],
   ] as const)("models rm with a %s ID", async (_, model, expected) => {
     const { text, json, models } = await runBoth({
       getCatalog: succeed(catalogState([model])),
@@ -209,7 +209,7 @@ describe("model mutations accept hf: and local: IDs", () => {
       removeLocalModel: succeed(),
     }, (options) => removeModel(found.modelId, options))
     expect(hidden.text).toBe([
-      `Hid ${found.modelId} from Magnitude. Its files are untouched.`,
+      `Hid ${found.modelId} from ModelDock. Its files are untouched.`,
       `Unhide it: magnitude models unhide ${found.modelId}`,
       "",
     ].join("\n"))
@@ -230,14 +230,14 @@ describe("model mutations accept hf: and local: IDs", () => {
   it.each(MODEL_IDS)("models hide with a %s ID", async (_, modelId) => {
     const { text, json, models } = await runBoth({ hideModel: succeed() }, (options) => hideModel(modelId, options))
     expect(models.hideModel).toHaveBeenCalledWith({ modelId })
-    expect(text).toBe(`Hid ${modelId} from Magnitude. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`)
+    expect(text).toBe(`Hid ${modelId} from ModelDock. Its files are untouched.\nUnhide it: magnitude models unhide ${modelId}\n`)
     expect(json).toEqual({ modelId })
   })
 
   it.each(MODEL_IDS)("models unhide with a %s ID", async (_, modelId) => {
     const { text, json, models } = await runBoth({ unhideModel: succeed() }, (options) => unhideModel(modelId, options))
     expect(models.unhideModel).toHaveBeenCalledWith({ modelId })
-    expect(text).toBe(`${modelId} is visible in Magnitude again.\n`)
+    expect(text).toBe(`${modelId} is visible in ModelDock again.\n`)
     expect(json).toEqual({ modelId })
   })
 
@@ -270,24 +270,24 @@ describe("model folders", () => {
   it("adds and removes a folder", async () => {
     const added = await runBoth({ addModelFolder: succeed() }, (options) => addModelFolder("/Volumes/External/models", options))
     expect(added.models.addModelFolder).toHaveBeenCalledWith({ path: "/Volumes/External/models" })
-    expect(added.text).toBe("Added /Volumes/External/models. Magnitude watches it for GGUF files.\nSee them: magnitude models list\n")
+    expect(added.text).toBe("Added /Volumes/External/models. ModelDock watches it for GGUF files.\nSee them: magnitude models list\n")
     expect(added.json).toEqual({ path: "/Volumes/External/models" })
 
     const removed = await runBoth({ removeModelFolder: succeed() }, (options) => removeModelFolder("/Volumes/External/models", options))
     expect(removed.models.removeModelFolder).toHaveBeenCalledWith({ path: "/Volumes/External/models" })
-    expect(removed.text).toBe("Removed /Volumes/External/models from Magnitude's folders. Its files are untouched.\n")
+    expect(removed.text).toBe("Removed /Volumes/External/models from ModelDock's folders. Its files are untouched.\n")
     expect(removed.json).toEqual({ path: "/Volumes/External/models" })
   })
 
   it("turns an automatic location off and on", async () => {
     const disabled = await runBoth({ setModelLocationEnabled: succeed() }, (options) => setModelLocationEnabled("lm-studio", false, options))
     expect(disabled.models.setModelLocationEnabled).toHaveBeenCalledWith({ kind: "LmStudio", enabled: false })
-    expect(disabled.text).toBe("Magnitude no longer scans LM Studio. Its files are untouched.\n")
+    expect(disabled.text).toBe("ModelDock no longer scans LM Studio. Its files are untouched.\n")
     expect(disabled.json).toEqual({ location: "LmStudio", enabled: false })
 
     const enabled = await runBoth({ setModelLocationEnabled: succeed() }, (options) => setModelLocationEnabled("ollama", true, options))
     expect(enabled.models.setModelLocationEnabled).toHaveBeenCalledWith({ kind: "Ollama", enabled: true })
-    expect(enabled.text).toBe("Magnitude scans Ollama again.\n")
+    expect(enabled.text).toBe("ModelDock scans Ollama again.\n")
     expect(enabled.json).toEqual({ location: "Ollama", enabled: true })
   })
 
@@ -310,7 +310,7 @@ describe("model folders", () => {
     expect(models.listModelLocations).toHaveBeenCalledWith({})
     expect(text).toMatch(/^Ollama\s+Found\s+\/home\/ada\/\.ollama\/models$/m)
     expect(text).toMatch(/^Ollama\s+Can't read\s+\/usr\/share\/ollama\/\.ollama\/models$/m)
-    expect(text).toContain("Can't read /usr/share/ollama/.ollama/models. Magnitude doesn’t have permission to read this folder. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read (Magnitude also scans the default folders).")
+    expect(text).toContain("Can't read /usr/share/ollama/.ollama/models. ModelDock doesn’t have permission to read this folder. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read (ModelDock also scans the default folders).")
     expect(json).toEqual({ locations: [{ kind: "Ollama", paths: locations[0]!.paths, enabled: true, automatic: true, state: "Found" }] })
   })
 
@@ -415,7 +415,7 @@ describe("hidden models are addressable", () => {
       removeLocalModel: succeed(),
     }, (options) => removeModel(hidden.modelId, options))
     expect(models.removeLocalModel).toHaveBeenCalledWith({ modelId: hidden.modelId })
-    expect(text).toContain(`Hid ${hidden.modelId} from Magnitude. Its files are untouched.`)
+    expect(text).toContain(`Hid ${hidden.modelId} from ModelDock. Its files are untouched.`)
   })
 
   it("shows a hidden Explore model's details", async () => {
@@ -466,7 +466,7 @@ describe("models list and model details", () => {
     const catalog = makeInstalledCatalogModel()
     const detail = (model: LocalModel) => renderModelDetail({ model, models: [catalog], hardware: makeHardware(), drafters: { _tag: "NotApplicable" }, hidden: false })
     expect(detail(makeAddedModel())).toMatch(/^ {2}Variant of\s+Qwen Test \(hf:unsloth\/Qwen-Test-GGUF\/Qwen-Test-UD-Q4_K_XL\.gguf\)$/m)
-    expect(detail(makeAddedModel())).toMatch(/^ {2}Drafter\s+Magnitude DFlash for Qwen Test/m)
+    expect(detail(makeAddedModel())).toMatch(/^ {2}Drafter\s+ModelDock DFlash for Qwen Test/m)
     expect(detail(makeFoundModel())).toMatch(/^ {2}Drafter\s+None · Faster with a drafter · Add \(900 MB\)$/m)
     expect(detail(turnedOff)).toMatch(/^ {2}Drafter\s+Turned off$/m)
   })
@@ -488,12 +488,12 @@ describe("models list and model details", () => {
     expect(output).toMatch(/^ {2}Drafter\s+Turned off$/m)
     expect(output).not.toContain("Faster with a drafter")
     expect(output).toMatch(/^\* None\s+—/m)
-    expect(output).not.toMatch(/^\* Magnitude DFlash/m)
+    expect(output).not.toMatch(/^\* ModelDock DFlash/m)
   })
 
   it("marks the preselected drafter as current for an automatic choice with nothing attached yet", () => {
     const output = renderModelDetail({ model: makeFoundModel(), models: [], hardware: makeHardware(), drafters: { _tag:"Listed", candidates: makeDrafterCandidates() }, hidden: false })
-    expect(output).toMatch(/^\* Magnitude DFlash for Qwen Test/m)
+    expect(output).toMatch(/^\* ModelDock DFlash for Qwen Test/m)
     expect(output).toMatch(/^ {2}None\s+—/m)
   })
 

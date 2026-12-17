@@ -74,7 +74,7 @@ export const renderWingetManifests = (raw: WingetManifestInputEncoded): WingetMa
     "- DisplayName: Magnitude",
     `  Publisher: ${yamlString(input.publisher)}`,
     `  DisplayVersion: ${input.version}`,
-    "  ProductCode: MagnitudeDesktop",
+    "  ProductCode: ModelDockDesktop",
     "Installers:",
     "- Architecture: x64",
     `  InstallerUrl: ${installerUrl}`,

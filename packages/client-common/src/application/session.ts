@@ -1,19 +1,19 @@
 import { Atom, Registry, Result } from "@effect-atom/atom-react"
 import { Context, Effect, Layer, Option, Stream } from "effect"
 import { Mutation } from "@magnitudedev/effect-query"
-import { localModelResidency, ModelLoadStageSchema, type LocalModelsState, type ModelId, type ModelResidency } from "@magnitudedev/sdk"
-import type { AppearancePreference } from "@magnitudedev/sdk/desktop-host"
+import { localModelResidency, type LocalModelsState, type ModelId, type ModelResidency } from "@magnitudedev/sdk"
+import type { AppearancePreference, LanguagePreference } from "@magnitudedev/sdk/desktop-host"
 import { LocalModels } from "../local-models/service"
 import { ClientEffectQuery } from "../state/client-effect-query"
 import { formatLocalModelDisplayName } from "../utils/model-presentation"
-import { formatModelLoadPercentage, formatModelLoadStage, formatModelMemory, isMeasuredModelLoadStage } from "../utils/model-load"
+import { formatModelMemory, isMeasuredModelLoadStage } from "../utils/model-load"
 import { ApplicationHost, ApplicationHostFailed } from "./host"
 import { ApplicationRouter } from "./router"
 import { landingPage, readyToChat } from "./landing"
 import type { AddModelRequest, ApplicationPage, HostNotice, QuitFailureDecision } from "./contracts"
-import { ModelTrayPresentation, ModelTrayStatus } from "./contracts"
+import { ModelTrayModelState, ModelTrayPresentation, ModelTrayStatus } from "./contracts"
 
-export { AddModelRequest, ApplicationPage, type MainPage, HostAction, HostNotice, QuitFailureDecision, ModelTrayPresentation, ModelTrayStatus } from "./contracts"
+export { AddModelRequest, ApplicationPage, type MainPage, HostAction, HostNotice, QuitFailureDecision, ModelTrayDetail, ModelTrayModelState, ModelTrayPhase, ModelTrayPresentation, ModelTrayStatus } from "./contracts"
 
 export const activeLocalModel = (models: LocalModelsState) => {
   for (const model of models.models) {
@@ -24,45 +24,44 @@ export const activeLocalModel = (models: LocalModelsState) => {
   }
   return Option.none()
 }
-/** Every phase word the tray's model row shows, so it can hold room for the widest. */
-export const MODEL_TRAY_PHASES: ReadonlyArray<string> = [
-  ...ModelLoadStageSchema.literals.map(formatModelLoadStage),
-  "Loaded",
-  "Stopping",
-]
 const modelTrayStatus = (
   model: string,
   residency: Exclude<ModelResidency, { readonly _tag: "Unloaded" | "Stopped" | "Failed" }>,
 ): typeof ModelTrayStatus.Type => {
   switch (residency._tag) {
-    case "Requested": return { model, phase: formatModelLoadStage("preparing"), detail: { _tag: "Working" } }
+    case "Requested": return { _tag: "Active", model, phase: { _tag: "Load", stage: "preparing" }, detail: { _tag: "Working" } }
     case "Loading": return {
+      _tag: "Active",
       model,
-      phase: formatModelLoadStage(residency.stage),
+      phase: { _tag: "Load", stage: residency.stage },
       detail: isMeasuredModelLoadStage(residency.stage)
         ? { _tag: "Progress", fraction: residency.fraction }
         : { _tag: "Working" },
     }
-    case "Ready": return { model, phase: "Loaded", detail: { _tag: "Memory", text: formatModelMemory(residency.allocation) } }
-    case "Stopping": return { model, phase: "Stopping", detail: { _tag: "Working" } }
+    case "Ready": return { _tag: "Active", model, phase: { _tag: "Loaded" }, detail: { _tag: "Memory", text: formatModelMemory(residency.allocation) } }
+    case "Stopping": return { _tag: "Active", model, phase: { _tag: "Stopping" }, detail: { _tag: "Working" } }
   }
 }
-const modelTrayLabel = (status: typeof ModelTrayStatus.Type): string => {
-  switch (status.detail._tag) {
-    case "Working": return `${status.model} · ${status.phase}`
-    case "Progress": return `${status.model} · ${status.phase} ${formatModelLoadPercentage(status.detail.fraction)}`
-    case "Memory": return `${status.model} · ${status.phase} · ${status.detail.text}`
+/** What the tray sends changes only when this changes, so an unchanged line is never rebuilt. */
+const trayStateKey = (state: typeof ModelTrayModelState.Type): string => {
+  switch (state._tag) {
+    case "Active": {
+      const phase = state.phase._tag === "Load" ? `Load:${state.phase.stage}` : state.phase._tag
+      const detail = state.detail._tag === "Progress" ? `Progress:${state.detail.fraction}`
+        : state.detail._tag === "Memory" ? `Memory:${state.detail.text}` : "Working"
+      return `Active|${state.model}|${phase}|${detail}`
+    }
+    default: return state._tag
   }
 }
 export const modelTrayPresentation = (models: LocalModelsState): typeof ModelTrayPresentation.Type => {
   const active = activeLocalModel(models)
   if (Option.isSome(active)) {
-    const status = modelTrayStatus(formatLocalModelDisplayName(active.value.model), active.value.residency)
-    return { label: modelTrayLabel(status), status: Option.some(status), canStop: true }
+    return { state: modelTrayStatus(formatLocalModelDisplayName(active.value.model), active.value.residency), canStop: true }
   }
   return {
-    label: models.models.length === 0 && !models.preparation.assessment.complete ? "Reading model status…" : "No model loaded",
-    status: Option.none(),
+    // Before the first answer about this computer's models, the tray says it is still reading.
+    state: models.models.length === 0 && !models.preparation.assessment.complete ? { _tag: "Reading" } : { _tag: "Empty" },
     canStop: false,
   }
 }
@@ -170,8 +169,8 @@ const makeApplicationSession = Effect.gen(function* () {
       Effect.forkScoped,
     )
     yield* Registry.toStream(registry, models.state).pipe(
-      Stream.map(result => Result.isSuccess(result) ? modelTrayPresentation(result.value) : { label: "Model status unavailable", status: Option.none(), canStop: false }),
-      Stream.changesWith((a, b) => a.label === b.label && a.canStop === b.canStop),
+      Stream.map(result => Result.isSuccess(result) ? modelTrayPresentation(result.value) : { state: { _tag: "Unavailable" as const }, canStop: false }),
+      Stream.changesWith((a, b) => a.canStop === b.canStop && trayStateKey(a.state) === trayStateKey(b.state)),
       Stream.runForEach(value => shell.presentModel(value).pipe(Effect.catchAll(Effect.logError))), Effect.forkScoped,
     )
   }
@@ -202,6 +201,8 @@ const makeApplicationSession = Effect.gen(function* () {
     retryService,
     readAppearance: host.appearance.read,
     saveAppearance: (preference: AppearancePreference) => host.appearance.save(preference),
+    readLanguage: host.language.read,
+    saveLanguage: (preference: LanguagePreference) => host.language.save(preference),
     clientWindow: host.window,
     openPathDialog: Option.map(host.shell, shell => shell.chooseOpenPath),
     application,

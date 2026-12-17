@@ -15,7 +15,7 @@ describe("container data directory", () => {
       await rm(join(volume, ".magnitude"), { recursive: true })
       await chmod(volume, 0o555)
       const refused = await check(join(volume, ".magnitude"))
-      expect(Either.isLeft(refused) && refused.left.message).toBe(`Magnitude can't write its data directory ${join(volume, ".magnitude")}. On the host, run \`chown -R 1000:1000\` on the directory mounted at `
+      expect(Either.isLeft(refused) && refused.left.message).toBe(`ModelDock can't write its data directory ${join(volume, ".magnitude")}. On the host, run \`chown -R 1000:1000\` on the directory mounted at `
         + `${volume} or start the container with \`--user <uid>\` of its owner; with SELinux, also add \`:Z\` to the volume.`)
     } finally {
       await chmod(volume, 0o755)

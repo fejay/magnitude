@@ -66,7 +66,7 @@ export const renderAddedConnection = ({
   readonly model: Option.Option<typeof ProviderModelIdSchema.Type>
   readonly connection: HarnessConnectOutcome
 }): string => {
-  const heading = `Connected ${harness} to Magnitude.`
+  const heading = `Connected ${harness} to ModelDock.`
   const fields: (readonly [string, string])[] = [
     ...(Option.isSome(model) ? [["Selected model", model.value]] as const : []),
     ...Option.match(connection.companion, {
@@ -125,5 +125,5 @@ export const removeConnection = (harnessInput: string) => runCommand({
     yield* withConnections(connections => connections.disconnect(harness))
     return harness
   }),
-  render: (harness) => `Disconnected ${harness} from Magnitude.\n`,
+  render: (harness) => `Disconnected ${harness} from ModelDock.\n`,
 })

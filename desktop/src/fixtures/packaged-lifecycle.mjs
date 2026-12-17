@@ -208,7 +208,7 @@ try {
   const rejectedCommand = spawnSync(join(dirname(dirname(executablePath)), 'Resources', 'magnitude'), ['connections', 'connect', 'codex'], { env, encoding: 'utf8' });
   assert.notEqual(rejectedCommand.status, 0);
   const rejectedConnection = `${rejectedCommand.stdout}${rejectedCommand.stderr}`;
-  assert.match(rejectedConnection, /No installed Magnitude models are available|Codex is not installed/);
+  assert.match(rejectedConnection, /No installed ModelDock models are available|Codex is not installed/);
   assert.doesNotMatch(rejectedConnection, /UnknownException|FiberFailure|Effect\.tryPromise|\n\s+at /);
   console.log('Rejected connection preserves actionable host failure and does not create a managed connection');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());

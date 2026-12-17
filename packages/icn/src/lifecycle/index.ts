@@ -117,6 +117,8 @@ export class IcnLifecycleConfig extends Schema.Class<IcnLifecycleConfig>(
   binary: IcnBinaryResolutionConfig,
   storage: IcnStorageConfig,
   host: Schema.Literal("127.0.0.1", "::1"),
+  /** The Hugging Face Hub endpoint ICN reads models from, as `HF_ENDPOINT`. */
+  hubEndpoint: NonEmpty,
   startupTimeout: Schema.DurationFromSelf.pipe(
     Schema.greaterThanDuration(Duration.zero)
   ),
@@ -411,6 +413,7 @@ export const writeLocalModelsConfiguration = (storage: IcnStorageConfig) =>
 export const icnChildEnvironment = (
   binaryEnvironment: Readonly<Record<string, string>>,
   authorization: string,
+  hubEndpoint: string,
   inherited: Readonly<Record<string, string | undefined>> = globalThis.process.env,
 ): Record<string, string> => ({
   ...(inherited.RUST_LOG ? {} : { RUST_LOG: "info,tower_http=warn" }),
@@ -418,6 +421,7 @@ export const icnChildEnvironment = (
   ...binaryEnvironment,
   MAGNITUDE_ICN_AUTH_TOKEN: authorization,
   HF_HUB_DISABLE_IMPLICIT_TOKEN: "1",
+  HF_ENDPOINT: hubEndpoint,
 });
 
 const acquireIcn = (input: IcnLifecycleConfig) =>
@@ -445,7 +449,7 @@ const acquireIcn = (input: IcnLifecycleConfig) =>
         const process = yield* children.spawn(new IcnChildLaunch({
           executable: installationNativePath(binary.path),
           arguments: renderIcnArguments(config, instanceId, binary.installation),
-          environment: icnChildEnvironment(binary.environment, authorization),
+          environment: icnChildEnvironment(binary.environment, authorization, config.hubEndpoint),
           gracefulShutdownTimeout: config.gracefulShutdownTimeout,
           forceShutdownTimeout: config.forceShutdownTimeout,
         }));

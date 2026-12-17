@@ -22,7 +22,7 @@ describe("models show with a named version that doesn't run here", () => {
   it("explains an unsupported version with its reasons and points to the recommended version", () => {
     const hint = acquisitionHint(makeInspection({ selectedVersion: Option.some("Q2_K_P") }))
     expect(hint).toBe([
-      "Magnitude can't run Q2_K_P: Uses Q2_K weights, which Magnitude doesn't support yet.",
+      "ModelDock can't run Q2_K_P: Uses Q2_K weights, which ModelDock doesn't support yet.",
       `The recommended version is Q4_K_P. Download: magnitude models pull ${TEST_REPOSITORY}:Q4_K_P`,
     ].join("\n"))
   })

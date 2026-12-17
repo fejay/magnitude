@@ -42,7 +42,7 @@ const preparation = (runtime: Extract<ApplicationRuntime, { _tag: "Installed" }>
 
 /** Acquired by the headless owner after native admission, before it starts service work. */
 export const initializeServeUpdates = (runtime: ApplicationRuntime, profile: ApplicationProfile, addon: string, owner: UpdateOwner) => Effect.gen(function* () {
-  if (runtime._tag === "Development") return unavailableApplicationUpdate("NotInThisBuild", "Application updates require an installed Magnitude application.")
+  if (runtime._tag === "Development") return unavailableApplicationUpdate("NotInThisBuild", "Application updates require an installed ModelDock application.")
   const privateFiles = (process.platform === "win32" ? windowsPrivateFilePermissions(addon) : unixPrivateFilePermissions).pipe(Layer.provideMerge(BunContext.layer))
   return yield* Effect.gen(function* () {
     if (process.platform === "win32") yield* recoverWindowsUpdateDirectory(addon, profile.dataDirectory)
@@ -93,7 +93,7 @@ const makeVersionNotice = (notify: (line: string) => Effect.Effect<void>, line: 
 
 /** The one line a server that cannot install by itself prints for each downloaded version. */
 export const makeDownloadedNotice = (notify: (line: string) => Effect.Effect<void>) =>
-  makeVersionNotice(notify, version => `Magnitude ${version} is downloaded. To install it, stop \`magnitude serve\` and run \`magnitude update install\`.`)
+  makeVersionNotice(notify, version => `ModelDock ${version} is downloaded. To install it, stop \`magnitude serve\` and run \`magnitude update install\`.`)
 
 /**
  * The line printed once per version a newer release is available while automatic downloads are off:
@@ -101,8 +101,8 @@ export const makeDownloadedNotice = (notify: (line: string) => Effect.Effect<voi
  */
 export const makeAvailableNotice = (notify: (line: string) => Effect.Effect<void>, standalone: boolean) =>
   makeVersionNotice(notify, version => standalone
-    ? `Magnitude ${version} is available. Install it with \`magnitude update install\`.`
-    : `Magnitude ${version} is available. Download it with \`magnitude update download\`.`)
+    ? `ModelDock ${version} is available. Install it with \`magnitude update install\`.`
+    : `ModelDock ${version} is available. Download it with \`magnitude update download\`.`)
 
 /** Gives `notice` each version offered while automatic downloads are off (never while pinned). */
 export const announceAvailableUpdates = (updates: ApplicationUpdate, notice: (version: string) => Effect.Effect<void>) => updates.changes.pipe(
@@ -132,7 +132,7 @@ export interface IdleInstallationSystem {
    */
   readonly canInstallUnattended: Effect.Effect<boolean>
   readonly isIdle: Effect.Effect<boolean>
-  /** False while another Magnitude holds the installation lock the package checks. */
+  /** False while another ModelDock holds the installation lock the package checks. */
   readonly installationLockFree: Effect.Effect<boolean>
   readonly store: Effect.Effect<PreparedUpdateStore, { readonly message: string }>
   /** Admission, the platform installer and, on success, replacement of this process; returns only on failure. */
@@ -164,7 +164,7 @@ export const makeIdleInstallation = Effect.gen(function* () {
     const from = yield* store.read.pipe(Effect.map(Option.flatMap(pending => pending.from)), Effect.orElseSucceed(() => Option.none()))
     yield* store.recordOutcome({ outcome: "deferred", version, from, reason: Option.none() })
     yield* holdFor(deferredRetry, Option.none())
-    yield* system.notify(`Magnitude ${version} is waiting for another Magnitude to quit; trying again later.`)
+    yield* system.notify(`ModelDock ${version} is waiting for another ModelDock to quit; trying again later.`)
   })
 
   const holdUntil = system.store.pipe(Effect.flatMap(store => store.hold),
@@ -261,7 +261,7 @@ export const idleInstallationSystem = (options: {
     const continuation = yield* makeUnixProcessContinuation(options.addon)
     yield* acquireUpdateInstallationLease(options.stateDirectory)
     const version = yield* completeLinuxForegroundUpdate(options.profile.dataDirectory, "Server", CLI_VERSION).pipe(Effect.provideServiceEffect(PreparedUpdateStore, store), Effect.provide(nodeTerminalCommand))
-    yield* options.notify(`Installed Magnitude ${version}. Restarting.`)
+    yield* options.notify(`Installed ModelDock ${version}. Restarting.`)
     return yield* continuation.replace(process.execPath, process.argv.slice(2), process.env)
   }))
   const platform = yield* Schema.decodeUnknown(Schema.Literal("darwin", "linux", "win32"))(process.platform).pipe(Effect.orDie)
@@ -276,7 +276,7 @@ export const idleInstallationSystem = (options: {
     const installed = yield* completeStandaloneUpdate({ root: standaloneRoot, runningVersion: CLI_VERSION, platform, environment: process.env }).pipe(
       Effect.provideService(PreparedUpdateStore, prepared),
       Effect.provide(nativeStandaloneCodeVerifier(platform, options.addon, configuration.windowsPublisher)))
-    yield* options.notify(`Installed Magnitude ${installed.version}. Restarting.`)
+    yield* options.notify(`Installed ModelDock ${installed.version}. Restarting.`)
     if (Option.isSome(continuation)) return yield* continuation.value.replace(installed.executable, process.argv.slice(2), process.env)
     return yield* Effect.sync(() => process.exit(WINDOWS_LAUNCHER_CONTINUE))
   }))

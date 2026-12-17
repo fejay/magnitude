@@ -7,14 +7,14 @@ import { join } from "node:path"
 import { WindowsInstallerInput, WindowsPayloadPath, buildWindowsDesktopInstaller, renderWindowsInstaller, renderWindowsInstallationInventory } from "./desktop-windows"
 const template = "@PAYLOAD_FILES@\n@REMOVE_FILES@\n@REMOVE_DIRECTORIES@"
 const input: typeof WindowsInstallerInput.Encoded = {
-  version: "1.2.3-alpha.1", revision: 36, files: ["Magnitude.exe", "resources/app.asar"],
+  version: "1.2.3-alpha.1", revision: 36, files: ["ModelDock.exe", "resources/app.asar"],
 }
 describe("Windows installer file contract", () => {
   it.each(["../outside", "/absolute", "a//b", "a/./b", "C:/outside", "a\\b", "CON.txt", "x/LPT1", "file.", "file ", "a\nfile", "a:file"])('rejects unsafe name %j', path => {
     expect(Schema.decodeUnknownEither(WindowsPayloadPath)(path)._tag).toBe("Left")
   })
   it.each([
-    ["a", "A"], ["a", "a/b"], ["Resources/a", "resources/b"], ["Uninstall Magnitude.exe"], ["Uninstall Magnitude.exe/child"],
+    ["a", "A"], ["a", "a/b"], ["Resources/a", "resources/b"], ["Uninstall ModelDock.exe"], ["Uninstall ModelDock.exe/child"],
     ["resources/installation-files.txt"], ["resources"],
   ])("rejects case/ownership collisions %j", async (...files) => {
     await expect(Effect.runPromise(renderWindowsInstaller(template, { ...input, files: files as [string, ...string[]] }))).rejects.toThrow()
@@ -26,16 +26,16 @@ describe("Windows installer file contract", () => {
     expect(result).toContain('RemovePayload(w "resources", i 1)')
     expect(result).toContain('VIProductVersion "1.2.3.36"')
     expect(result).toContain('VIAddVersionKey "CompanyName" "Magnitude AI Inc."')
-    expect(result).toContain('VIAddVersionKey "OriginalFilename" "magnitude-desktop-windows-x64-1.2.3-alpha.1.exe"')
+    expect(result).toContain('VIAddVersionKey "OriginalFilename" "ModelDock-desktop-windows-x64-1.2.3-alpha.1.exe"')
     expect(result).toContain('!define MAGNITUDE_VERSION "1.2.3-alpha.1"')
     expect(result).toContain('!define MAGNITUDE_PUBLISHER "Magnitude AI Inc."')
     expect(result).not.toContain('Delete "$INSTDIR')
   })
   it("records the exact owned payload and generated records with directories in removal order", async () => {
-    const inventory = await Effect.runPromise(renderWindowsInstallationInventory({ ...input, files: ["Magnitude.exe", "resources/nested/model.txt"] }))
+    const inventory = await Effect.runPromise(renderWindowsInstallationInventory({ ...input, files: ["ModelDock.exe", "resources/nested/model.txt"] }))
     expect(inventory.split("\n")).toEqual([
-      "magnitude-installation-v1", input.version,
-      "F\tMagnitude.exe", "F\tUninstall Magnitude.exe", "F\tresources\\installation-files.txt", "F\tresources\\nested\\model.txt",
+      "modeldock-installation-v1", input.version,
+      "F\tModelDock.exe", "F\tUninstall ModelDock.exe", "F\tresources\\installation-files.txt", "F\tresources\\nested\\model.txt",
       "D\tresources\\nested", "D\tresources", "",
     ])
   })
@@ -55,29 +55,45 @@ describe("Windows installer file contract", () => {
 
 describe("Windows installer link registration", () => {
   const script = Effect.runSync(renderWindowsInstaller(readFileSync(join(import.meta.dirname, "../../resources/windows/desktop.nsi"), "utf8"), input))
-  const install = script.slice(script.indexOf('Section "Magnitude"'), script.indexOf("SectionEnd"))
+  const install = script.slice(script.indexOf('Section "ModelDock"'), script.indexOf("SectionEnd"))
   const uninstall = script.slice(script.indexOf('Section "Uninstall"'))
   it("registers no magnitude:// handler, and removes an earlier version's only while it names this installation", () => {
     expect(script).not.toContain('WriteRegStr HKCU "${PROTOCOLKEY}"')
     const registration = install.slice(install.indexOf("installed:"))
-    expect(registration).toContain(`\${If} $9 == '"$INSTDIR\\Magnitude.exe" "%1"'\n    DeleteRegKey HKCU "\${PROTOCOLKEY}"`)
+    expect(registration).toContain(`\${If} $9 == '"$INSTDIR\\ModelDock.exe" "%1"'\n    DeleteRegKey HKCU "\${PROTOCOLKEY}"`)
     expect(uninstall).not.toContain("PROTOCOLKEY")
+  })
+  it("labels both shortcuts with the display name and retires the earlier one", () => {
+    const registration = install.slice(install.indexOf("installed:"))
+    expect(registration).toContain('CreateShortcut "$SMPROGRAMS\\ModelDock.lnk" "$INSTDIR\\ModelDock.exe"')
+    expect(registration).toContain('CreateShortcut "$DESKTOP\\ModelDock.lnk" "$INSTDIR\\ModelDock.exe"')
+    expect(registration).toContain('Delete "$SMPROGRAMS\\Magnitude.lnk"')
+    expect(registration).toContain('Delete "$DESKTOP\\Magnitude.lnk"')
+    expect(install).not.toMatch(/CreateShortcut "[^"]*\\Magnitude\.lnk"/)
+    expect(uninstall).toContain('Delete "$DESKTOP\\ModelDock.lnk"')
   })
 })
 
 describe("Windows installer stage", () => {
   const script = Effect.runSync(renderWindowsInstaller(readFileSync(join(import.meta.dirname, "../../resources/windows/desktop.nsi"), "utf8"), input))
-  const install = script.slice(script.indexOf('Section "Magnitude"'), script.indexOf("SectionEnd"))
+  const install = script.slice(script.indexOf('Section "ModelDock"'), script.indexOf("SectionEnd"))
   it("removes the stage after a fresh install moves the payload out", () => {
-    const fresh = install.slice(install.indexOf('Rename "$Stage" "$INSTDIR"'))
+    const fresh = install.slice(install.indexOf("payloadRenamed:"))
     expect(fresh.slice(0, fresh.indexOf("ClearErrors"))).toContain("Call CleanupStage")
+  })
+  it("retries transient sharing violations before reporting the failed code", () => {
+    const fresh = install.slice(install.indexOf("renamePayload:"), install.indexOf("payloadRenamed:"))
+    expect(fresh).toContain("kernel32::MoveFileExW")
+    expect(fresh).toContain("${OrIf} $3 == 32")
+    expect(fresh).toContain("Sleep")
+    expect(install).toContain('Abort "Setup could not complete (code $3).')
   })
   it("removes the stage after a committed update, and keeps it while previous files remain for a retry", () => {
     const finish = install.slice(install.indexOf("FinishReplacement"), install.indexOf("Goto installed"))
     expect(finish).toMatch(/\$\{If\} \$0 != 0[^]*StrCpy \$Stage ""\s*\$\{Else\}\s*Call CleanupStage\s*\$\{EndIf\}/)
   })
   it("keeps the stage through an update over an installed version until the previous files are retired", () => {
-    const update = install.slice(install.indexOf('${If} $PreviousVersion != ""'), install.indexOf('Rename "$Stage" "$INSTDIR"'))
+    const update = install.slice(install.indexOf('${If} $PreviousVersion != ""'), install.indexOf("renamePayload:"))
     const begin = update.indexOf("::BeginReplacement(")
     const finish = update.indexOf("::FinishReplacement(")
     expect(begin).toBeGreaterThan(-1)
@@ -99,7 +115,7 @@ describe("Windows installer source boundary", () => {
       const fixture = yield* fs.makeTempDirectoryScoped({ prefix: "magnitude-installer-input-" })
       const app = join(fixture, "app")
       yield* fs.makeDirectory(join(app, "resources"), { recursive: true })
-      for (const name of ["Magnitude.exe", "resources/app.asar", "resources/magnitude.exe", "resources/magnitude-launcher.exe", "resources/magnitude-service.exe", "resources/desktop-host.node", "resources/Magnitude-LICENSE.txt"]) {
+      for (const name of ["ModelDock.exe", "resources/app.asar", "resources/magnitude.exe", "resources/magnitude-launcher.exe", "resources/magnitude-service.exe", "resources/desktop-host.node", "resources/Magnitude-LICENSE.txt"]) {
         yield* fs.writeFileString(join(app, name), "fixture")
       }
       const guard = join(fixture, "guard.dll")

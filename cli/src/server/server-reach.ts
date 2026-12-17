@@ -55,7 +55,7 @@ export const renderServerReach = (reach: ServerReach): readonly string[] => {
       `Or reach it through an SSH tunnel: ${sshTunnel(reach.endpoint)}`,
     )
   }
-  if (network?.pending) lines.push("A network access change applies when Magnitude restarts.")
+  if (network?.pending) lines.push("A network access change applies when ModelDock restarts.")
   return lines
 }
 
@@ -67,7 +67,7 @@ export const renderServerReach = (reach: ServerReach): readonly string[] => {
 const renderContainerReach = (reach: ServerReach, network: NonNullable<Option.Option.Value<ServerReach["network"]>>): readonly string[] => {
   if (!network.enabled) return [
     `Only this ${reach.kubernetes ? "pod" : "container"} can reach it: network access is off in ${reach.configPath}. Remove that setting or turn it on, and restart the ${reach.kubernetes ? "pod" : "container"}.`,
-    ...(network.pending ? ["A network access change applies when Magnitude restarts."] : []),
+    ...(network.pending ? ["A network access change applies when ModelDock restarts."] : []),
   ]
   return [
     ...(reach.kubernetes ? [
@@ -79,7 +79,7 @@ const renderContainerReach = (reach: ServerReach, network: NonNullable<Option.Op
     ]),
     `Apps and agents:    the address above with /inference/v1, sending the network access key as a Bearer token`,
     `The key is network.apiKey in ${reach.configPath}: ${reach.kubernetes ? "kubectl exec <pod> --" : "docker exec <container>"} cat ${reach.configPath}`,
-    ...(network.pending ? ["A network access change applies when Magnitude restarts."] : []),
+    ...(network.pending ? ["A network access change applies when ModelDock restarts."] : []),
   ]
 }
 
@@ -99,7 +99,7 @@ export const readServerReach = (options: { readonly endpoint: string; readonly d
 const stopService = (platform: NodeJS.Platform) => platform === "linux"
   ? "It runs as a systemd service; stop it with `systemctl stop` on its unit (for a user unit, `systemctl --user stop magnitude`)."
   : platform === "darwin" ? "It runs as a launchd job; stop it with `launchctl bootout` on its job."
-  : "Started by its scheduled task, stop it with `Stop-ScheduledTask -TaskName \"Magnitude\"`; started over SSH, press Ctrl+C."
+  : "Started by its scheduled task, stop it with `Stop-ScheduledTask -TaskName \"ModelDock\"`; started over SSH, press Ctrl+C."
 
 /** Deleting a pod only makes its workload start another, so a pod is stopped by scaling the workload down. */
 const stopContainer = (reach: ServerReach) => reach.kubernetes
@@ -107,7 +107,7 @@ const stopContainer = (reach: ServerReach) => reach.kubernetes
   : "Stop it with `docker stop <container>`."
 
 export const renderServeReady = (reach: ServerReach, platform: NodeJS.Platform = process.platform) => [
-  "Magnitude is ready.",
+  "ModelDock is ready.",
   ...renderServerReach(reach),
   Option.exists(reach.network, network => network.container) ? stopContainer(reach)
     : reach.service ? stopService(platform) : "Press Ctrl+C to stop.",

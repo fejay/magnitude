@@ -72,7 +72,7 @@ export interface MachineView {
   readonly unifiedMemoryBytes: number | null
   readonly gpus: readonly MachineGpu[]
   readonly servingGpu: number
-  /** Whether Magnitude automatically chooses GPUs or uses a custom subset. */
+  /** Whether ModelDock automatically chooses GPUs or uses a custom subset. */
   readonly gpuMode?: "automatic" | "custom"
   /** Pairwise interconnect between active GPUs, when 2+ GPUs are present. */
   readonly interconnect?: GpuInterconnect | null

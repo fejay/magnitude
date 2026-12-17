@@ -2,6 +2,7 @@ import { Option } from "effect"
 import { localModelResidency, type DrafterTarget, type LocalModel, type LocalModelAssessment, type LocalModelDeveloper, type LocalModelFamily, type ModelResidency, type ModelTransferProgress, type RecommendedModel, type SpeculativeMethod, type UnsupportedLocalModel } from "@magnitudedev/sdk"
 import { describeModelLoadFailure, fitPlacementPhrase, modelDownloadFailureMessage, modelFailureLabel, formatStorageSize, ladderBitWidths, localModelQuantName, localModelSizeBytes, quantBitWidth, unsupportedReasonMessages, type LocalModelCommandStatus, type ServingMemory } from "@magnitudedev/client-common"
 import { labForDeveloper } from "../model-logo"
+import { t } from "@/i18n/language-store"
 import { modelCommandNotice } from "../model-error"
 import type { DiscoveredModel } from "./onboarding"
 import type { OfferedModel } from "./expanding-model"
@@ -30,8 +31,21 @@ const quantNameOf = localModelQuantName
 const assessmentOf = (model: LocalModel): LocalModelAssessment | null =>
   model.servingState._tag === "Assessed" ? model.servingState.assessment : null
 
-export const phraseOf = (assessment: Extract<LocalModelAssessment, { _tag: "Fits" }>, memory: ServingMemory): PlacementPhrase =>
-  fitPlacementPhrase(assessment, memory)
+export const phraseOf = (assessment: Extract<LocalModelAssessment, { _tag: "Fits" }>, memory: ServingMemory): PlacementPhrase => {
+  const phrase = fitPlacementPhrase(assessment, memory)
+  const placement = t().modelsPage.placement
+  const across = /^Fits across (\d+) GPUs$/.exec(phrase)
+  if (across) return placement.fitsAcrossGpus.replace("{count}", across[1]!) as PlacementPhrase
+  switch (phrase) {
+    case "Fits in GPU": return placement.fitsInGpu as PlacementPhrase
+    case "GPU and RAM": return placement.gpuAndRam as PlacementPhrase
+    case "Fits in memory": return placement.fitsInMemory as PlacementPhrase
+    case "Fits in RAM": return placement.fitsInRam as PlacementPhrase
+    case "Streams from RAM": return placement.streamsFromRam as PlacementPhrase
+    case "Streams from SSD": return placement.streamsFromSsd as PlacementPhrase
+    default: return phrase
+  }
+}
 
 export const placementTiers = (
   placement: { readonly deviceBytes: number; readonly hostBytes: number; readonly diskBytes: number; readonly lookupDiskBytes: number },
@@ -134,16 +148,27 @@ export const quantView = (
  * the model's size leaves out; `"Includes 2.06 GB DFlash 2 drafter"`. None when it is the model alone.
  */
 export const downloadContents = (model: Pick<OfferedModel, "drafter">, quant: Pick<QuantView, "sizeBytes" | "downloadBytes" | "drafterBytes">): string | null => {
+  const copy = t().modelsPage
   const projector = quant.downloadBytes - quant.sizeBytes
   const parts = [
-    ...(quant.drafterBytes > 0 && model.drafter ? [`${formatStorageSize(quant.drafterBytes)} ${model.drafter.method} drafter`] : []),
-    ...(projector > 0 ? [`${formatStorageSize(projector)} vision projector`] : []),
+    ...(quant.drafterBytes > 0 && model.drafter ? [copy.drafterContents.replace("{size}", formatStorageSize(quant.drafterBytes)).replace("{method}", model.drafter.method)] : []),
+    ...(projector > 0 ? [copy.visionProjector.replace("{size}", formatStorageSize(projector))] : []),
   ]
-  return parts.length === 0 ? null : `Includes ${parts.join(" and ")}`
+  return parts.length === 0 ? null : copy.includesContents.replace("{contents}", parts.join(copy.andJoiner))
 }
 
 /** A transfer in progress for a model: its first download or an update. */
-const transferStage = { queued: "Queued", resolving: "Preparing", checking_space: "Checking space", downloading: "Downloading", verifying: "Verifying", publishing: "Finishing" } as const
+const transferStage = (stage: ModelTransferProgress["stage"]): string => {
+  const copy = t().modelsPage
+  switch (stage) {
+    case "queued": return copy.stageQueued
+    case "resolving": return copy.stagePreparing
+    case "checking_space": return copy.stageCheckingSpace
+    case "downloading": return copy.stageDownloading
+    case "verifying": return copy.stageVerifying
+    case "publishing": return copy.stageFinishing
+  }
+}
 
 /**
  * A transfer as its row says it: a percentage only while bytes are downloading against a known total; before that
@@ -152,8 +177,8 @@ const transferStage = { queued: "Queued", resolving: "Preparing", checking_space
  */
 export const transferLabel = (progress: ModelTransferProgress): { readonly text: string; readonly fraction: number | null } =>
   progress.stage === "downloading" && progress.totalBytes > 0
-    ? { text: `Downloading ${Math.round(progress.completedBytes / progress.totalBytes * 100)}%`, fraction: progress.completedBytes / progress.totalBytes }
-    : { text: `${transferStage[progress.stage]}…`, fraction: null }
+    ? { text: t().modelsPage.downloadingPercent.replace("{percent}", String(Math.round(progress.completedBytes / progress.totalBytes * 100))), fraction: progress.completedBytes / progress.totalBytes }
+    : { text: `${transferStage(progress.stage)}…`, fraction: null }
 
 export const transferOf = (model: LocalModel) => {
   const state = model.acquisitionState
@@ -206,7 +231,7 @@ const failureOf = (model: LocalModel, commandStatus?: LocalModelCommandStatus): 
     const notice = modelCommandNotice(loadFailure)
     const severity = notice.severity ?? "error"
     return {
-      label: severity === "info" ? notice.title : "Couldn’t load",
+      label: severity === "info" ? notice.title : t().modelsPage.couldNotLoad,
       summary: notice.description ? `${notice.title}. ${notice.description}` : notice.title,
       detail: Option.match(loadFailure.rejection, { onNone: () => null, onSome: rejection => rejection.message || null }),
       severity,
@@ -221,7 +246,7 @@ const failureOf = (model: LocalModel, commandStatus?: LocalModelCommandStatus): 
 const unsupportedOf = (assessment: LocalModelAssessment | null): string | null => {
   if (assessment?._tag !== "Unsupported") return null
   const reasons = unsupportedReasonMessages(assessment.reasons).join(". ")
-  return reasons || assessment.detail.trim() || "Magnitude can’t run this model"
+  return reasons || assessment.detail.trim() || t().modelsPage.cannotRunModel
 }
 
 /** A model on this computer as the Your models list shows it. */
@@ -248,7 +273,7 @@ export const ownedModel = (
     drafterChoosable: true,
     searchText: `${model.presentation.displayName} ${quant.repository ?? ""} ${quant.name}`,
     unsupported: unsupportedOf(assessment),
-    assessmentFailure: model.servingState._tag === "Failed" ? (model.servingState.failure.message || "Couldn’t check how this model runs") : null,
+    assessmentFailure: model.servingState._tag === "Failed" ? (model.servingState.failure.message || t().modelsPage.couldNotCheck) : null,
     failure: failureOf(model, commandStatus),
     downloadFailure: model.acquisitionState._tag === "InstallFailed" || model.acquisitionState._tag === "UpdateFailed" ? modelDownloadFailureMessage(model.acquisitionState.failure) : null,
     activeDevices: activeDevicesLabel(model),
@@ -268,12 +293,12 @@ export const discoveredModel = (model: LocalModel): DiscoveredModel | null => {
     source: origin.source._tag === "Folder" ? directoryOf(origin.source.path).split(/[\\/]/).pop() ?? "Folder" : foundSourceName[origin.source._tag],
     fromHuggingFaceCache: origin.source._tag === "HuggingFaceCache",
     warning: model.modelId.startsWith("local:")
-      ? Option.isSome(model.presentation.variantOf) ? "Source unknown: Magnitude knows which model this is but not which Hugging Face repo it came from." : "Unknown model: Magnitude can’t tell which model this file is."
+      ? Option.isSome(model.presentation.variantOf) ? t().modelsPage.sourceUnknown : t().modelsPage.unknownModel
       : null,
   }
 }
 
-/** A file Magnitude found but can't run, and why. */
+/** A file ModelDock found but can't run, and why. */
 export const unrunnableFile = (model: UnsupportedLocalModel): UnrunnableFile => {
   const architecture = model.reasons.find(reason => reason._tag === "Architecture")
   return {
@@ -320,7 +345,7 @@ export const ladderOf = (quants: readonly QuantView[]): readonly QuantView[] => 
   return sorted.map((quant, index) => ({ ...quant, bits: Option.getOrElse(widths[index] ?? Option.none(), () => quant.bits) }))
 }
 
-/** A family Magnitude runs, for the "What runs in Magnitude" list. */
+/** A family ModelDock runs, for the "What runs in ModelDock" list. */
 export const runnableFamily = (family: LocalModelFamily): RunnableFamily => ({
   lab: labForDeveloper(family.developer.lab),
   models: family.name,

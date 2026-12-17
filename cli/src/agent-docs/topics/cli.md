@@ -1,4 +1,4 @@
-# Magnitude CLI
+# ModelDock CLI
 
 Running `magnitude` without a subcommand prints help and exits.
 Use Desktop or `magnitude serve` to run inference.
@@ -65,7 +65,7 @@ magnitude docs [topic-id]
 ```
 
 Run `magnitude serve` to host inference in the foreground, or open the desktop app. While `serve`
-runs, the Magnitude app is also in a browser at `http://127.0.0.1:10100`; with the CLI only,
+runs, the ModelDock app is also in a browser at `http://127.0.0.1:10100`; with the CLI only,
 `magnitude app open` opens it there. To keep `serve`
 running in the background, see `magnitude docs headless`; for other devices, see
 `magnitude docs remote-access`. While the desktop app is open it serves, and `serve` waits until it
@@ -77,7 +77,7 @@ foreground server with Ctrl+C. Desktop launch-at-login and Quit are available in
 current update and pin state; `discard` removes a prepared update; `pin` freezes the current
 version; `unpin` resumes normal channel updates. None of these commands opens Desktop.
 `update install [version]` installs the latest release or switches to and pins a specific signed
-version (upgrade or downgrade). On macOS and Linux, and with the CLI only on Windows, Magnitude updates itself while
+version (upgrade or downgrade). On macOS and Linux, and with the CLI only on Windows, ModelDock updates itself while
 `serve` runs: it downloads updates, waits until no inference request is running, then installs and
 restarts in place. With `autoDownloadUpdates` set to `false`, `serve` only prints that an update is
 available; run `update install` to install it. With `pinnedVersion` set in `~/.magnitude/config.json`
@@ -105,25 +105,25 @@ shows every quant of a model with its bit width, size, speed, served context and
 the chosen quant the bytes it holds on the device, in host RAM and reads from disk, and its decode
 speed at each assessed context depth. `models list` shows what is on this computer (recommended models,
 models added from Hugging Face or as a file, and models found in other apps' folders) with the
-assessment progress, and `models families` the model families Magnitude runs. Assessment,
+assessment progress, and `models families` the model families ModelDock runs. Assessment,
 downloads, and model loading are background work: observation commands return the current state and
 never wait for any of them to settle.
 
-Magnitude scans the Hugging Face cache, LM Studio, the llama.cpp cache, Ollama, and folders you add
+ModelDock scans the Hugging Face cache, LM Studio, the llama.cpp cache, Ollama, and folders you add
 for GGUF models, reading headers only and never changing those files. Assessment evaluates every
 model for the current hardware, including compatibility, memory fit, serving configuration,
 acceleration, and expected speed. See `magnitude docs custom-models` for adding models from Hugging
 Face or disk, drafters, and model locations.
 
-`hf login` signs Magnitude in to Hugging Face for gated models, private repositories, and
+`hf login` signs ModelDock in to Hugging Face for gated models, private repositories, and
 higher download limits. It prints a page and a code to enter on any device, waits until the sign-in
-finishes, and never opens a browser, so it works over SSH. The sign-in belongs to the Magnitude
-service and is shared with the desktop app; Magnitude never asks for a token.
+finishes, and never opens a browser, so it works over SSH. The sign-in belongs to the ModelDock
+service and is shared with the desktop app; ModelDock never asks for a token.
 It waits for its own attempt, exits nonzero when that attempt is declined, expires, fails, or is
 replaced by a newer sign-in, and Ctrl+C cancels it. With
 `--json` it prints the code document (`attemptId`, `verificationUri`, `verificationUriComplete` when Hugging Face returns it, `userCode`, `expiresIn`, `interval`) and
 then the account, one JSON line each. `hf status` shows the account and `hf
 logout` signs out.
 
-`connections connect --install-skill` installs or refreshes the bundled Magnitude skill in the selected
+`connections connect --install-skill` installs or refreshes the bundled ModelDock skill in the selected
 harness's supported user-wide location before applying the connection.

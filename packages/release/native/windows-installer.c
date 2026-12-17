@@ -142,7 +142,7 @@ static DWORD read_inventory(HANDLE directory, installation_inventory *inventory)
     if (!next) { error = ERROR_INVALID_DATA; break; }
     *next++ = 0;
     if (header == 0) {
-      if (wcscmp(line, L"magnitude-installation-v1")) error = ERROR_INVALID_DATA;
+      if (wcscmp(line, L"modeldock-installation-v1")) error = ERROR_INVALID_DATA;
     } else if (header == 1) {
       if (!line[0] || wcslen(line) > 255) error = ERROR_INVALID_DATA;
       for (WCHAR *cursor = line; *cursor; ++cursor)
@@ -157,8 +157,8 @@ static DWORD read_inventory(HANDLE directory, installation_inventory *inventory)
       inventory_entry *entry = &inventory->entries[inventory->count++];
       entry->path = line + 2; entry->directory = line[0] == L'D';
       if (!entry->directory) {
-        if (same_name(entry->path, L"Magnitude.exe")) hasExecutable = TRUE;
-        if (same_name(entry->path, L"Uninstall Magnitude.exe")) hasUninstaller = TRUE;
+        if (same_name(entry->path, L"ModelDock.exe")) hasExecutable = TRUE;
+        if (same_name(entry->path, L"Uninstall ModelDock.exe")) hasUninstaller = TRUE;
         if (same_name(entry->path, INVENTORY_FILE)) hasInventory = TRUE;
       }
     }
@@ -418,7 +418,7 @@ __declspec(dllexport) DWORD WINAPI AcquireRemovalExecutable(LPCWSTR executable) 
   if (removalExecutable != INVALID_HANDLE_VALUE) return ERROR_ALREADY_EXISTS;
   LPCWSTR leaf = wcsrchr(executable, L'\\');
   if (!leaf || leaf == executable || executable[1] != L':' || executable[2] != L'\\' ||
-      wcscmp(leaf + 1, L"Uninstall Magnitude.exe")) return ERROR_BAD_PATHNAME;
+      wcscmp(leaf + 1, L"Uninstall ModelDock.exe")) return ERROR_BAD_PATHNAME;
   DWORD error = open_absolute_without_reparse(executable, (size_t)(leaf - executable), DELETE | FILE_READ_ATTRIBUTES,
     FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_DIRECTORY_FILE, &removalDirectory);
   if (!error) {
@@ -774,7 +774,7 @@ __declspec(dllexport) DWORD WINAPI ReadInstallationVersion(LPCWSTR path, LPCWSTR
   if (!value || !expected) error = ERROR_NOT_ENOUGH_MEMORY;
   if (!error) error = read_registration_string(key, L"InstallLocation", value, 32768);
   if (!error && !same_name(value, path)) error = ERROR_INVALID_DATA;
-  if (!error && swprintf(expected, 32768, L"\"%ls\\Uninstall Magnitude.exe\"", path) < 0) error = ERROR_BAD_PATHNAME;
+  if (!error && swprintf(expected, 32768, L"\"%ls\\Uninstall ModelDock.exe\"", path) < 0) error = ERROR_BAD_PATHNAME;
   if (!error) error = read_registration_string(key, L"UninstallString", value, 32768);
   if (!error && !same_name(value, expected)) error = ERROR_INVALID_DATA;
   if (!error) error = read_registration_string(key, L"DisplayVersion", value, 32768);

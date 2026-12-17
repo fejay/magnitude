@@ -33,7 +33,7 @@ export function ModelPickerSkeleton() {
  * composer geometry with non-interactive placeholders so nothing is prematurely clickable.
  */
 export function ChatSkeleton({ startingService = false }: { startingService?: boolean }) {
-  const label = startingService ? "Starting Magnitude…" : "Loading chat…"
+  const label = startingService ? "Starting ModelDock…" : "Loading chat…"
   return (
     <section aria-label="Chat" className="flex min-h-0 flex-1 flex-col">
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3">

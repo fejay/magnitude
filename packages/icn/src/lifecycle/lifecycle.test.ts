@@ -50,6 +50,7 @@ const config = (host: "127.0.0.1" | "::1" = "127.0.0.1") =>
       localModels: { roots: [], added: [], hidden: [], drafters: [], contexts: Option.none() },
     }),
     host,
+    hubEndpoint: "https://huggingface.co",
     startupTimeout: Duration.seconds(30),
     gracefulShutdownTimeout: Duration.seconds(5),
     forceShutdownTimeout: Duration.seconds(2),
@@ -101,8 +102,9 @@ describe("ICN managed launch", () => {
   });
 
   it("never gives ICN a Hugging Face token through its environment", () => {
-    const environment = icnChildEnvironment({}, "secret", {})
+    const environment = icnChildEnvironment({}, "secret", "https://hf-mirror.com", {})
     expect(environment.HF_HUB_DISABLE_IMPLICIT_TOKEN).toBe("1")
+    expect(environment.HF_ENDPOINT).toBe("https://hf-mirror.com")
     expect(environment).not.toHaveProperty("HF_TOKEN")
   });
 

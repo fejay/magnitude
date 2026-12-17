@@ -2,6 +2,7 @@ import { ApplicationSession, ApplicationSessionLive } from "../application/sessi
 import { ApplicationHost, ApplicationHostFailed } from "../application/host"
 import { ApplicationRouter, ApplicationRouterLocation, ApplicationRouterMemory } from "../application/router"
 import { Context, Effect, Layer, Option } from "effect"
+import { DEFAULT_LANGUAGE_PREFERENCE } from "@magnitudedev/sdk/desktop-host"
 import { LocalModels, LocalModelsLive } from "../local-models/service"
 import { ModelSlots, ModelSlotsLive } from "../model-slots/service"
 import { ChangesLive } from "./changes"
@@ -51,6 +52,10 @@ export const hostlessApplication: ApplicationHost = {
   appearance: {
     read: Effect.succeed("system"),
     save: () => Effect.fail(new ApplicationHostFailed({ message: "Appearance can't be saved here." })),
+  },
+  language: {
+    read: Effect.succeed(DEFAULT_LANGUAGE_PREFERENCE),
+    save: () => Effect.fail(new ApplicationHostFailed({ message: "Language can't be saved here." })),
   },
   shell: Option.none(),
 }

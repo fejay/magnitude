@@ -15,6 +15,20 @@ export type ModelStorageSettings = typeof ModelStorageSettings.Type
 export const ModelStorageChange = Schema.Struct({ path: optional(Schema.String) })
 export type ModelStorageChange = typeof ModelStorageChange.Type
 
+/** Where ModelDock fetches models from: the official Hub or its hf-mirror mirror. */
+export const ModelSource = Schema.Literal("huggingFace", "hfMirror")
+export type ModelSource = typeof ModelSource.Type
+
+/** The saved model source beside the one the running service was started with. */
+export const ModelSourceSettings = Schema.Struct({
+  source: ModelSource,
+  active: ModelSource,
+})
+export type ModelSourceSettings = typeof ModelSourceSettings.Type
+
+export const ModelSourceChange = Schema.Struct({ source: ModelSource })
+export type ModelSourceChange = typeof ModelSourceChange.Type
+
 export const DirectoryEntry = Schema.Struct({ name: Schema.String, path: Schema.String })
 export const DirectoryListing = Schema.Struct({
   path: Schema.String,

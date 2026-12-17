@@ -11,7 +11,7 @@ static BOOL resolve(WCHAR *executable) {
   PWSTR local = NULL, profile = NULL;
   BOOL found = FALSE;
   if (SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData, KF_FLAG_DEFAULT, NULL, &local))) {
-    int length = swprintf(executable, 32768, L"%ls\\Programs\\Magnitude\\resources\\magnitude.exe", local);
+    int length = swprintf(executable, 32768, L"%ls\\Programs\\ModelDock\\resources\\magnitude.exe", local);
     DWORD attributes = length > 0 && length < 32768 ? GetFileAttributesW(executable) : INVALID_FILE_ATTRIBUTES;
     found = attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
   }

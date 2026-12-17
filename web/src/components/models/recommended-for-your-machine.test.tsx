@@ -93,11 +93,12 @@ describe("Recommended for your machine", () => {
       { _tag: "Measuring", progress: Option.some({ completed: 16, total: 100, phase: "MemoryAndStorage" }) },
       false,
     )!
+    const labels = preparationLabels()
     const html = renderToStaticMarkup(<PreparationProgress steps={[
-      { label: preparationLabels[0], detail: null, fraction: null, state: "done" },
-      { label: preparationLabels[1], detail: null, fraction: null, state: "done" },
-      { label: preparationLabels[2], detail: "0 models found", fraction: null, state: "done" },
-      { label: preparationLabels[3], subtitle: benchmark.subtitle, detail: `${benchmark.percent}%`, fraction: benchmark.fraction, state: "active" },
+      { label: labels[0], detail: null, fraction: null, state: "done" },
+      { label: labels[1], detail: null, fraction: null, state: "done" },
+      { label: labels[2], detail: "0 models found", fraction: null, state: "done" },
+      { label: labels[3], subtitle: benchmark.subtitle, detail: `${benchmark.percent}%`, fraction: benchmark.fraction, state: "active" },
     ]} />)
     expect(html).toContain("Benchmarking your hardware")
     expect(html).toContain("Testing memory and SSD speed")

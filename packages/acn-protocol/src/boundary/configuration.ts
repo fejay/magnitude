@@ -5,6 +5,8 @@ import {
   DirectoryListing,
   GpuDevicesChange,
   GpuDevicesSettings,
+  ModelSourceChange,
+  ModelSourceSettings,
   ModelStorageChange,
   ModelStorageSettings,
   NetworkAccessChange,
@@ -23,6 +25,20 @@ const GetModelStorage = Rpc.make("GetModelStorage", {
 /** Saves the folder the engine uses after the next service start; `None` restores the default. */
 const SetModelStorage = Rpc.make("SetModelStorage", {
   payload: ModelStorageChange,
+  success: Schema.Struct({}),
+  error: ServerSettingsFailed,
+}).pipe(atMostOnce)
+
+/** The saved model source; `active` is the one the running service was started with. */
+const GetModelSource = Rpc.make("GetModelSource", {
+  payload: Schema.Struct({}),
+  success: ModelSourceSettings,
+  error: ServerSettingsFailed,
+}).pipe(replaySafe)
+
+/** Saves the model source the engine uses from the next service start. */
+const SetModelSource = Rpc.make("SetModelSource", {
+  payload: ModelSourceChange,
   success: Schema.Struct({}),
   error: ServerSettingsFailed,
 }).pipe(atMostOnce)
@@ -88,6 +104,8 @@ const SetGpuDevices = Rpc.make("SetGpuDevices", {
 export const Configuration = {
   getModelStorage: GetModelStorage,
   setModelStorage: SetModelStorage,
+  getModelSource: GetModelSource,
+  setModelSource: SetModelSource,
   getGpuDevices: GetGpuDevices,
   setGpuDevices: SetGpuDevices,
   browseDirectories: BrowseDirectories,

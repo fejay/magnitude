@@ -196,7 +196,7 @@ describe("ChatPage startup loading state", () => {
   it("shows a non-interactive starting skeleton before the service is ready", () => {
     for (const service of [Result.initial(), Result.success({ _tag: "Starting" as const })]) {
       const html = renderChat({ observation: { service, tray: Option.none(), canRetry: true } })
-      expect(html).toContain("Starting Magnitude…")
+      expect(html).toContain("Starting ModelDock…")
       expect(html).toContain('aria-busy="true"')
       expect(html).toContain('data-slot="skeleton"')
       expect(html).not.toMatch(/<(button|input|textarea|form)\b/)
@@ -205,7 +205,7 @@ describe("ChatPage startup loading state", () => {
 
   it("shows an error instead of a skeleton when service observation fails", () => {
     const html = renderChat({ observation: { service: Result.fail("boom"), tray: Option.none(), canRetry: true } })
-    expect(html).toContain("Magnitude needs your attention")
+    expect(html).toContain("ModelDock needs your attention")
     expect(html).not.toContain('data-slot="skeleton"')
   })
 

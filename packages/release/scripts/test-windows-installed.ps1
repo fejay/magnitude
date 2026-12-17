@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Directory = [IO.Path]::GetFullPath($Directory)
-$installation = Join-Path $env:LOCALAPPDATA 'Programs\Magnitude'
+$installation = Join-Path $env:LOCALAPPDATA 'Programs\ModelDock'
 if (Test-Path -LiteralPath $installation) { throw 'Installed acceptance requires a disposable Windows consumer without Magnitude installed.' }
 if ($RequireSignature -and [string]::IsNullOrWhiteSpace($env:MAGNITUDE_WINDOWS_PUBLISHER)) { throw 'Missing expected Windows publisher.' }
 
@@ -42,12 +42,12 @@ AssertSignature $installer
 $process = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Installer exited $($process.ExitCode)." }
 $ownedInstalled = @(
-  'Magnitude.exe',
+  'ModelDock.exe',
   'resources\magnitude.exe',
   'resources\magnitude-service.exe',
   'resources\magnitude-launcher.exe',
   'resources\desktop-host.node',
-  'Uninstall Magnitude.exe'
+  'Uninstall ModelDock.exe'
 )
 foreach ($relative in $ownedInstalled) {
   $file = Join-Path $installation $relative
@@ -62,7 +62,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $installation -Recurse -File | Wh
   if ($ownedSet.Contains($binary.FullName)) { continue }
   AssertSignature $binary.FullName -AllowTrustedVendor
 }
-$registered = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MagnitudeDesktop'
+$registered = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ModelDockDesktop'
 if ($registered.DisplayVersion -cne $Version) { throw 'Installed registration version mismatch.' }
 $cliVersion = & (Join-Path $installation 'resources\magnitude.exe') --version
 if ($LASTEXITCODE -ne 0 -or $cliVersion.Trim() -cne $Version) { throw 'Installed CLI version mismatch.' }
@@ -98,12 +98,12 @@ try {
 } finally {
   Remove-Item -LiteralPath $scratch -Recurse -Force
 }
-$uninstall = Start-Process -FilePath (Join-Path $installation 'Uninstall Magnitude.exe') -ArgumentList '/S' -Wait -PassThru
+$uninstall = Start-Process -FilePath (Join-Path $installation 'Uninstall ModelDock.exe') -ArgumentList '/S' -Wait -PassThru
 if ($uninstall.ExitCode -ne 0) { throw "Uninstaller exited $($uninstall.ExitCode)." }
 # NSIS's self-copy completes removal in a separate process.
 $deadline = [DateTime]::UtcNow.AddSeconds(30)
 while ((Test-Path -LiteralPath $installation) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 200 }
 if (Test-Path -LiteralPath $installation) { throw 'Installed payload remained after uninstall.' }
-if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MagnitudeDesktop') { throw 'Uninstall registration remained.' }
+if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ModelDockDesktop') { throw 'Uninstall registration remained.' }
 Write-Output 'PASS accepted installer integrity, installed versions and bytes, and native uninstall'
 if ($RequireSignature) { Write-Output 'PASS expected publisher and timestamp on installer, installed code, and uninstaller' }

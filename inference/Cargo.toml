@@ -124,6 +124,11 @@ default-members = [
 # Other lints warn.
 [workspace.lints.rust]
 unused_must_use = "deny"
+dead_code = "allow"
+unused_imports = "allow"
+unused_variables = "allow"
+private_interfaces = "allow"
+unreachable_pub = "allow"
 
 [workspace.lints.clippy]
 disallowed_methods = "deny"

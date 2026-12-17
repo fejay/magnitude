@@ -71,7 +71,7 @@ export const service: any = {
  navigate:(value:string)=>Effect.sync(()=>{page=value;registry.set(service.page,value);if(value==='chat'||value==='models'||value==='connections') registry.set(service.mainPage,value)}),
  completeOnboarding:action(),addModelRequest:Atom.keepAlive(Atom.make(Option.none())),clearAddModelRequest:Effect.void,
  notices:Atom.keepAlive(Atom.make([])),dismissNotice:()=>Effect.void,quitFailed:Atom.keepAlive(Atom.make(false)),resolveQuitFailure:action(),retryService:action(),
- readAppearance:Effect.succeed('system'),saveAppearance:()=>Effect.void,clientWindow:params.get('entry') === 'browser' ? Option.none() : Option.some({platform:'darwin'}),openPathDialog:Option.none(),serverPlatform:Option.some('darwin'),
+ readAppearance:Effect.succeed('system'),saveAppearance:()=>Effect.void,readLanguage:Effect.succeed('zh-Hans'),saveLanguage:()=>Effect.void,clientWindow:params.get('entry') === 'browser' ? Option.none() : Option.some({platform:'darwin'}),openPathDialog:Option.none(),serverPlatform:Option.some('darwin'),
  application:Atom.keepAlive(Atom.make(Result.success({version:1,pid:1,endpoint:'http://127.0.0.1:1',service:{_tag:'Ready',health:{service:'magnitude-acn',version:'0.0.14',revision:1,id:'fixture',pid:1,state:{_tag:'Ready'},rpcVersion:1}},owner:{_tag:'Desktop',tray:{_tag:'Registered'}}}))),
  
 }
@@ -79,12 +79,12 @@ const session = Atom.make(Result.success(service))
 const usage = Atom.keepAlive(Atom.make({result:Result.initial()}))
 // Each query reads a writable source, so a refresh recomputes the current fixture value as a refetch would.
 const querySource = () => Atom.keepAlive(Atom.make<any>({result:Result.initial()}))
-const sources = { modelStorage: querySource(), networkAccess: querySource(), machine: querySource(), connections: querySource(), owner: querySource(), health: querySource(), folders: querySource(), servableModels: querySource(), chats: querySource(), chatDefaults: querySource(), huggingFace: querySource() }
+const sources = { modelStorage: querySource(), modelSource: querySource(), networkAccess: querySource(), machine: querySource(), connections: querySource(), owner: querySource(), health: querySource(), folders: querySource(), servableModels: querySource(), chats: querySource(), chatDefaults: querySource(), huggingFace: querySource() }
 const derived = (source: Atom.Writable<any>) => Atom.keepAlive(Atom.make(get => get(source)))
 const queries = Object.fromEntries(Object.entries(sources).map(([key, source]) => [key, derived(source)])) as Record<keyof typeof sources, Atom.Atom<any>>
 const client = {runtime:{atom:()=>session,fn:(f:any)=>Atom.fn((input:any)=>f(input))},Models:{GetServingUsage:()=>usage,ListServableModels:()=>queries.servableModels,ListModelLocations:()=>querySource(),GetRecommendations:()=>querySource()},
  Chat:{ListChats:()=>queries.chats,WatchChat:()=>querySource(),ListChatModelDefaults:()=>queries.chatDefaults,StartChat:action(),SendChatMessage:action(),RetryChatResponse:action(),StopChatResponse:action(),RenameChat:action(),RemoveChat:action(),SaveChatModelDefaults:action(),ClearChatModelDefaults:action()},
- Configuration:{GetModelStorage:()=>queries.modelStorage,GetNetworkAccess:()=>queries.networkAccess,GetServerMachine:()=>queries.machine,BrowseDirectories:()=>queries.folders,SetModelStorage:action(),SetNetworkAccess:action(),RegenerateNetworkApiKey:action()},
+ Configuration:{GetModelStorage:()=>queries.modelStorage,GetModelSource:()=>queries.modelSource,GetNetworkAccess:()=>queries.networkAccess,GetServerMachine:()=>queries.machine,BrowseDirectories:()=>queries.folders,SetModelStorage:action(),SetModelSource:action(),SetNetworkAccess:action(),RegenerateNetworkApiKey:action()},
  Connections:{WatchHarnessConnections:()=>queries.connections,ConnectHarness:action(),DisconnectHarness:action(),SyncHarnessConnections:action()},
  Application:{WatchApplicationOwner:()=>queries.owner,CheckApplicationUpdate:action(),DownloadApplicationUpdate:action(),DiscardApplicationUpdate:action(),InstallApplicationUpdate:action(),InstallApplicationVersion:action(),SetApplicationAutoDownload:action(),SetApplicationUpdatePin:action(),RefreshApplicationUpdateState:action(),SetLaunchAtLogin:action(),RestartApplication:Atom.fn(()=>Effect.fail('PRIVATE host diagnostics')),QuitApplication:action()},
  HuggingFace:{GetHuggingFaceAccount:()=>queries.huggingFace,StartHuggingFaceSignIn:action(),StartHuggingFaceDeviceSignIn:action(),CancelHuggingFaceSignIn:action(),SignOutOfHuggingFace:action()},
@@ -113,6 +113,7 @@ export function setPhase(value:string) {
  const defaultUpdates = {preference:{_tag:'Known',autoDownload:true,pinnedVersion:Option.none()},transfer:value==='update-error'?{_tag:'InstallationFailed',version:'0.1.6',message:'private installer diagnostic',explicit:false}:{_tag:'Idle'},check:{_tag:'Idle'},previousVersion:Option.none(),availableVersions:Option.some({_tag:'Idle'}),downgradeMode:Option.some('InPlace')}
  registry.set(sources.owner,{result:result({owner:'Desktop',capabilities:['Updates','LaunchAtLogin','RestartService','Quit'],loginStartup:Option.some({_tag:'Disabled'}),updates:Option.some(customUpdates ?? defaultUpdates)})})
  registry.set(sources.modelStorage,{result:settingsResult({active:'/models',path:errorPhase === 'restart-error' ? '/new-models' : '/models',source:'Default',defaultPath:'/models',warning:Option.none()})})
+ registry.set(sources.modelSource,{result:settingsResult({source:'huggingFace',active:'huggingFace'})})
  const remoteViewer=new URLSearchParams(location.search).get("remote")==="1"
  registry.set(sources.networkAccess,{result:settingsResult(remoteViewer
   ?{enabled:true,bind:Option.none(),requireApiKey:true,apiKey:Option.some("mag-fixture-key-0000000000000000"),interfaces:[{name:"en0",address:"192.168.1.20",kind:"lan"}],port:10100,reachableAddresses:["192.168.1.20"],pending:false,warning:Option.none()}

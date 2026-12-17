@@ -74,7 +74,7 @@ export const registerInferenceCommands = (program: Command): void => {
     .option("--json", JSON_HELP)
     .action((modelId, options) => loadRuntime().then(({ execute, stopInstance }) => execute(stopInstance(modelId, options))))
   models.command("rm")
-    .description("Remove a model Magnitude downloaded; a model found in another app's folder is hidden, its files untouched")
+    .description("Remove a model ModelDock downloaded; a model found in another app's folder is hidden, its files untouched")
     .argument("<model-id>", "Model ID from `magnitude models list`")
     .option("--json", JSON_HELP)
     .action((modelId, options) => loadRuntime().then(({ execute, removeModel }) => execute(removeModel(modelId, options))))
@@ -103,7 +103,7 @@ export const registerInferenceCommands = (program: Command): void => {
     .option("--json", JSON_HELP)
     .action((modelId, options) => loadRuntime().then(({ execute, unhideModel }) => execute(unhideModel(modelId, options))))
 
-  const folders = models.command("folders").description("Manage where Magnitude looks for GGUF files")
+  const folders = models.command("folders").description("Manage where ModelDock looks for GGUF files")
   folders.command("list")
     .description("List automatic model locations and your folders")
     .option("--json", JSON_HELP)
@@ -130,7 +130,7 @@ export const registerInferenceCommands = (program: Command): void => {
     .action((location, options) => loadRuntime().then(({ execute, setModelLocationEnabled }) => execute(setModelLocationEnabled(location, false, options))))
 
   models.command("families")
-    .description("List the model families Magnitude runs")
+    .description("List the model families ModelDock runs")
     .option("--json", JSON_HELP)
     .action((options) => loadRuntime().then(({ execute, showFamilies }) => execute(showFamilies(options))))
 }

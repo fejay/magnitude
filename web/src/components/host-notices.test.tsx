@@ -7,7 +7,7 @@ import { HostNoticeStack } from "./host-notices"
 const zLayers = (text: string) => [...text.matchAll(/\bz-(?:(\d+)|\[(\d+)\])/g)].map(match => Number(match[1] ?? match[2]))
 
 describe("host notices", () => {
-  const notice = { title: "Couldn’t install the command-line tool", description: "Magnitude couldn’t register its terminal command." }
+  const notice = { title: "Couldn’t install the command-line tool", description: "ModelDock couldn’t register its terminal command." }
   it("layer above every dialog layer, so a notice isn't hidden under the Add dialog", () => {
     const html = renderToStaticMarkup(<HostNoticeStack notices={[notice]} onDismiss={() => {}} />)
     expect(html).toContain("Couldn’t install the command-line tool")

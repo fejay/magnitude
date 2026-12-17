@@ -198,8 +198,8 @@ function Assert-Publisher([string]$Path) {
 # The CLI-only install: the payload in %USERPROFILE%\.magnitude\cli\<version>, `current` naming the version,
 # and the launcher on PATH in the slot the desktop installer also uses. It never needs administrator rights.
 $cliRoot = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.magnitude\cli'
-$commandDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Magnitude CLI'
-$desktopExecutable = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Magnitude\Magnitude.exe'
+$commandDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\ModelDock CLI'
+$desktopExecutable = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\ModelDock\ModelDock.exe'
 $cliFiles = @('magnitude.exe', 'magnitude-service.exe', 'desktop-host.node', 'magnitude-launcher.exe', 'update-configuration.json', 'update-trust.json')
 $cliSignedFiles = @('magnitude.exe', 'magnitude-service.exe', 'desktop-host.node', 'magnitude-launcher.exe')
 $script:Staging = $null
@@ -259,17 +259,17 @@ function Initialize-CommandDirectory {
 # A running launcher (a serve started at login, say) cannot be overwritten, but it can be renamed away.
 function Install-Launcher([string]$Source) {
   Initialize-CommandDirectory
-  $target = Join-Path $commandDirectory 'magnitude.exe'
+  $target = Join-Path $commandDirectory 'modeldock.exe'
   # Leftovers use the desktop installer's names, so whichever installer runs next removes them.
-  Get-ChildItem -LiteralPath $commandDirectory -Force | Where-Object { $_.Name -like 'magnitude-incoming-*.exe' -or $_.Name -like 'magnitude-retired-*.exe' } |
+  Get-ChildItem -LiteralPath $commandDirectory -Force | Where-Object { $_.Name -like 'modeldock-incoming-*.exe' -or $_.Name -like 'modeldock-retired-*.exe' } |
     Remove-Item -Force -ErrorAction SilentlyContinue
   if ((Test-Path -LiteralPath $target -PathType Leaf) -and
       (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash) { return }
   $suffix = [Guid]::NewGuid().ToString('B').ToUpperInvariant()
-  $incoming = Join-Path $commandDirectory "magnitude-incoming-$suffix.exe"
+  $incoming = Join-Path $commandDirectory "modeldock-incoming-$suffix.exe"
   Copy-Item -LiteralPath $Source -Destination $incoming
   if (Test-Path -LiteralPath $target) {
-    $retired = Join-Path $commandDirectory "magnitude-retired-$suffix.exe"
+    $retired = Join-Path $commandDirectory "modeldock-retired-$suffix.exe"
     Move-Item -LiteralPath $target -Destination $retired
     Remove-Item -LiteralPath $retired -Force -ErrorAction SilentlyContinue
   }
@@ -453,7 +453,7 @@ function Install-MagnitudeCli {
 }
 function Install-MagnitudeDesktop {
   # Setup refuses to replace a running app, and its own message is hidden by /S. Say so before downloading.
-  $installed = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Magnitude\'
+  $installed = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\ModelDock\'
   if (Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($installed, [StringComparison]::OrdinalIgnoreCase) }) {
     throw 'Magnitude is running. Quit it using Quit from its tray menu, then run the installer again.'
   }
@@ -488,7 +488,7 @@ function Install-MagnitudeDesktop {
   Assert-Publisher $installer
   Complete-InstallerProgress 'Verified installer signature'
   Invoke-InstallerProcess $installer @('/S') 'Installing app and CLI' 'Installed app and CLI'
-  $commandDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Magnitude CLI'
+  $commandDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\ModelDock CLI'
   if (-not (($env:PATH -split ';') | Where-Object { $_.TrimEnd('\') -ieq $commandDirectory.TrimEnd('\') })) {
     $env:PATH = $commandDirectory + ';' + $env:PATH
   }
@@ -498,10 +498,10 @@ function Install-MagnitudeDesktop {
     try { Remove-Item -LiteralPath $cliInstall -Recurse -Force }
     catch { [Console]::Error.WriteLine("Could not remove the CLI-only install at $cliInstall; remove it once nothing uses it.") }
   }
-  Set-InstallPin (Join-Path $commandDirectory 'magnitude.exe') $resolvedVersion
+  Set-InstallPin (Join-Path $commandDirectory 'modeldock.exe') $resolvedVersion
   if ($script:RequestedVersion) { Write-Output "Magnitude $resolvedVersion was installed and pinned." }
   else { Write-Output 'Magnitude was installed.' }
-  Open-InstalledDesktop (Join-Path $commandDirectory 'magnitude.exe')
+  Open-InstalledDesktop (Join-Path $commandDirectory 'modeldock.exe')
 }
 function Open-InstalledDesktop([string]$Command) {
   # Services, SSH and remote automation do not have a desktop to show the window on.

@@ -1,9 +1,9 @@
 ---
 title: "Docker"
-description: "Run Magnitude as a container with the official image."
+description: "Run ModelDock as a container with the official image."
 ---
 
-The official image, `magnitudedev/magnitude`, runs Magnitude as a server: the OpenAI and Anthropic compatible API at `:10100/inference/v1` and `:10100/inference/anthropic`, the browser app at `:10100`, and the `magnitude` CLI through `docker exec`. It is the same as the [CLI-only install](/installation/cli-only), packaged for people who run everything in containers.
+The official image, `magnitudedev/magnitude`, runs ModelDock as a server: the OpenAI and Anthropic compatible API at `:10100/inference/v1` and `:10100/inference/anthropic`, the browser app at `:10100`, and the `magnitude` CLI through `docker exec`. It is the same as the [CLI-only install](/installation/cli-only), packaged for people who run everything in containers.
 
 The image runs on x64 and ARM64; Docker picks the right one. One image serves CPU, NVIDIA CUDA, and Vulkan GPUs.
 
@@ -26,7 +26,7 @@ docker run -d --name magnitude --restart unless-stopped --gpus all \
 CUDA needs an Ampere or newer GPU. The image asks the toolkit for its Vulkan driver too, so older cards such as Turing run on Vulkan instead.
 </Tab>
 <Tab title="Linux with AMD or Intel">
-The image includes Mesa's Vulkan drivers, so there is nothing to install. Pass the host's GPU devices and the group that owns them, since Magnitude runs as uid 1000 in the container:
+The image includes Mesa's Vulkan drivers, so there is nothing to install. Pass the host's GPU devices and the group that owns them, since ModelDock runs as uid 1000 in the container:
 
 ```sh
 docker run -d --name magnitude --restart unless-stopped \
@@ -36,7 +36,7 @@ docker run -d --name magnitude --restart unless-stopped \
   magnitudedev/magnitude
 ```
 
-`renderD128` is the first GPU; `ls -l /dev/dri` lists them. Without the group, the container can't open the GPU and Magnitude runs on CPU.
+`renderD128` is the first GPU; `ls -l /dev/dri` lists them. Without the group, the container can't open the GPU and ModelDock runs on CPU.
 </Tab>
 <Tab title="Linux without a GPU">
 ```sh
@@ -54,7 +54,7 @@ docker run -d --name magnitude --restart unless-stopped \
   magnitudedev/magnitude
 ```
 
-Docker Desktop runs containers in a virtual machine, so Magnitude sees that machine's memory, not your Mac's. If models you expect to fit are reported as too large, raise the memory limit in Docker Desktop's **Settings → Resources**. Colima and Podman's machine work the same way.
+Docker Desktop runs containers in a virtual machine, so ModelDock sees that machine's memory, not your Mac's. If models you expect to fit are reported as too large, raise the memory limit in Docker Desktop's **Settings → Resources**. Colima and Podman's machine work the same way.
 </Tab>
 <Tab title="Windows">
 Use Docker Desktop with the WSL 2 backend. With an NVIDIA GPU and a current NVIDIA driver installed on Windows, run:
@@ -67,16 +67,16 @@ docker run -d --name magnitude --restart unless-stopped --gpus all \
 
 Containers can't use AMD or Intel GPUs on Windows; for those, install the [Windows app](/installation/windows) instead, or leave out `--gpus all` to run on CPU.
 
-Docker Desktop runs containers in a virtual machine, so Magnitude sees that machine's memory, not your computer's. If models you expect to fit are reported as too large, raise the memory limit in Docker Desktop's **Settings → Resources**.
+Docker Desktop runs containers in a virtual machine, so ModelDock sees that machine's memory, not your computer's. If models you expect to fit are reported as too large, raise the memory limit in Docker Desktop's **Settings → Resources**.
 </Tab>
 </Tabs>
 
-The container reports `healthy` in `docker ps` once Magnitude is ready. Check which GPU it found with `docker exec magnitude magnitude hardware`.
+The container reports `healthy` in `docker ps` once ModelDock is ready. Check which GPU it found with `docker exec magnitude magnitude hardware`.
 
 Keep `-v magnitude:/data` in every command. The volume holds models, settings, the network key and the installation's identity; without it, all of them are lost when the container is removed.
 </Step>
 <Step title="Copy the network key">
-On its first start Magnitude makes a network key, the API key for everything outside the container, and prints it:
+On its first start ModelDock makes a network key, the API key for everything outside the container, and prints it:
 
 ```sh
 docker logs magnitude
@@ -128,9 +128,9 @@ For AMD and Intel GPUs, replace the `deploy` block with `devices: ["/dev/dri:/de
 
 ## The network key
 
-In a container, network access is on by default: Magnitude listens on all of the container's interfaces and requires a key from every caller outside the container. Requests through a published port count as coming from another device. In Docker, this key authorizes both inference requests and signing in to the container's browser app at `:10100` (so bind `-p 127.0.0.1:10100:10100` if only the host should reach the container).
+In a container, network access is on by default: ModelDock listens on all of the container's interfaces and requires a key from every caller outside the container. Requests through a published port count as coming from another device. In Docker, this key authorizes both inference requests and signing in to the container's browser app at `:10100` (so bind `-p 127.0.0.1:10100:10100` if only the host should reach the container).
 
-- **Let Magnitude make one:** as in [Run it](#run-it), the first start generates a key, saves it in the volume, and prints it once in `docker logs magnitude`. Recreating the container on the same volume keeps it. Read it again with:
+- **Let ModelDock make one:** as in [Run it](#run-it), the first start generates a key, saves it in the volume, and prints it once in `docker logs magnitude`. Recreating the container on the same volume keeps it. Read it again with:
 
 ```sh
 docker exec magnitude cat /data/.magnitude/config.json
@@ -138,7 +138,7 @@ docker exec magnitude cat /data/.magnitude/config.json
 
 It is `network.apiKey` there.
 
-- **Or set your own:** pass `-e MAGNITUDE_NETWORK_KEY=KEY`, as the Compose and Kubernetes examples do. It must be 16 to 512 printable characters without spaces; use a long random value, such as the output of `openssl rand -hex 32`. Magnitude uses it at every start the variable is set, in place of the saved key, so pass it every time you recreate the container.
+- **Or set your own:** pass `-e MAGNITUDE_NETWORK_KEY=KEY`, as the Compose and Kubernetes examples do. It must be 16 to 512 printable characters without spaces; use a long random value, such as the output of `openssl rand -hex 32`. ModelDock uses it at every start the variable is set, in place of the saved key, so pass it every time you recreate the container.
 
 Send the key as `Authorization: Bearer KEY` or `x-api-key: KEY`. Check it from the host:
 
@@ -158,11 +158,11 @@ Requests that send the key are accepted under any host name, so other containers
 
 ## Memory limits
 
-With a memory limit, such as `-m 8g` or a Kubernetes `resources.limits.memory`, Magnitude counts the limit as the container's memory and fits models to it. It keeps 2 GB or a tenth of the limit in reserve, whichever is larger, so even the smallest recommended models need a limit of about 5 GB. `docker exec magnitude magnitude hardware` shows the memory Magnitude sees.
+With a memory limit, such as `-m 8g` or a Kubernetes `resources.limits.memory`, ModelDock counts the limit as the container's memory and fits models to it. It keeps 2 GB or a tenth of the limit in reserve, whichever is larger, so even the smallest recommended models need a limit of about 5 GB. `docker exec magnitude magnitude hardware` shows the memory ModelDock sees.
 
 ## Data and permissions
 
-Magnitude runs as uid 1000 with its home at `/data`. Everything it keeps is in `/data/.magnitude`: models in `models/`, settings in `config.json`, logs in `logs/`.
+ModelDock runs as uid 1000 with its home at `/data`. Everything it keeps is in `/data/.magnitude`: models in `models/`, settings in `config.json`, logs in `logs/`.
 
 A named volume, as in the examples, is created with the right owner. To use a host directory instead, make it writable by uid 1000 first:
 
@@ -179,7 +179,7 @@ Ubuntu's snap of Docker can only mount folders under your home directory; use a 
 
 ## Use models you already have
 
-Mount existing model folders read-only. Magnitude finds Ollama models and the Hugging Face cache automatically when the container's environment points at them. Add these flags to your `docker run` command:
+Mount existing model folders read-only. ModelDock finds Ollama models and the Hugging Face cache automatically when the container's environment points at them. Add these flags to your `docker run` command:
 
 ```sh
 -v /usr/share/ollama/.ollama/models:/models/ollama:ro -e OLLAMA_MODELS=/models/ollama \
@@ -193,7 +193,7 @@ docker exec magnitude magnitude models folders add /models/gguf
 docker exec magnitude magnitude models folders list
 ```
 
-The files must be readable by uid 1000. Magnitude only reads these folders.
+The files must be readable by uid 1000. ModelDock only reads these folders.
 
 To keep everything a Linux installation on the same machine has, its downloaded models included, mount its data directory at `/data/.magnitude`, with `-v ~/.magnitude:/data/.magnitude` in place of `-v magnitude:/data`, and add `--user "$(id -u):$(id -g)"` if your user isn't uid 1000. Quit the installed app and stop its service first, and don't run both at once: nothing stops them from using the directory together. The container's network access applies only while the container runs; the directory's own network settings stay as they were, and the container saves its key there as `network.apiKey`.
 
@@ -205,11 +205,11 @@ For gated models, private repositories or higher download limits, sign in with a
 docker exec -it magnitude magnitude hf login
 ```
 
-The sign-in is saved in `/data` and survives upgrades. Magnitude doesn't read `HF_TOKEN`.
+The sign-in is saved in `/data` and survives upgrades. ModelDock doesn't read `HF_TOKEN`.
 
 ## Use it from other containers
 
-Put your app and Magnitude on the same Docker network, such as one Compose project, and use the service name:
+Put your app and ModelDock on the same Docker network, such as one Compose project, and use the service name:
 
 | Setting | Value |
 | --- | --- |
@@ -350,4 +350,4 @@ Tags: `latest` is the newest stable release, `beta` and `alpha` the newest prere
 
 ## Port 10100 is already in use
 
-If Magnitude also runs on the host, it already uses port 10100. Publish the container on another host port by using `-p 10101:10100` in place of `-p 10100:10100` in your `docker run` command, and use that port in URLs. The API is then at `http://localhost:10101/inference/v1`.
+If ModelDock also runs on the host, it already uses port 10100. Publish the container on another host port by using `-p 10101:10100` in place of `-p 10100:10100` in your `docker run` command, and use that port in URLs. The API is then at `http://localhost:10101/inference/v1`.

@@ -31,7 +31,7 @@ import { ProcessGroupControllerLive } from "@magnitudedev/utils/process-groups/n
 export class HeadlessApplicationFailed extends Schema.TaggedError<HeadlessApplicationFailed>()("HeadlessApplicationFailed", { message: Schema.String }) {}
 
 const windowsUncontainedServe = "On Windows, start `magnitude serve` with the Magnitude command, "
-  + "%LOCALAPPDATA%\\Programs\\Magnitude CLI\\magnitude.exe, which contains the server's processes, "
+  + "%LOCALAPPDATA%\\Programs\\ModelDock CLI\\modeldock.exe, which contains the server's processes, "
   + "not a magnitude.exe inside the app's resources or a CLI-only version folder. Scheduled tasks and service wrappers such as NSSM must start that command too."
 
 /**

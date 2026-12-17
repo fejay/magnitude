@@ -75,39 +75,39 @@ export const renderApplicationUpdate = (
   const pinnedHeader = Option.match(pinned, {
     onNone: () => "",
     onSome: version => version !== runningVersion
-      ? `Pinned to Magnitude ${version} (currently running ${runningVersion}).\nSwitch: magnitude update ${version}\nUnpin: magnitude update unpin\n`
-      : `Pinned to Magnitude ${version}.\n`,
+      ? `Pinned to ModelDock ${version} (currently running ${runningVersion}).\nSwitch: magnitude update ${version}\nUnpin: magnitude update unpin\n`
+      : `Pinned to ModelDock ${version}.\n`,
   })
   switch (state.transfer._tag) {
     case "Unavailable": case "Failed": return `${state.transfer.message}\n`
     case "Available": {
       if (Option.isSome(pinned)) {
-        const offer = `Magnitude ${state.transfer.version} is available (${formatStorageSize(state.transfer.bytes)}).`
+        const offer = `ModelDock ${state.transfer.version} is available (${formatStorageSize(state.transfer.bytes)}).`
         return `${pinnedHeader}${offer}\nUnpin to resume updates: magnitude update unpin\n`
       }
-      const offer = `Magnitude ${state.transfer.version} is available (${formatStorageSize(state.transfer.bytes)})`
+      const offer = `ModelDock ${state.transfer.version} is available (${formatStorageSize(state.transfer.bytes)})`
       return Option.match(state.transfer.failed, {
         onNone: () => `${offer}.\nUpdate: magnitude update\n`,
         onSome: failed => `${offer}, but it ${failedPhrase[failed]} on this machine, so it is not downloaded automatically.\n`
           + "A newer release replaces it when one is published. To try it again anyway: magnitude update\n",
       })
     }
-    case "Downloading": return `Downloading Magnitude ${state.transfer.version}: ${formatStorageSize(state.transfer.completed)} of ${formatStorageSize(state.transfer.total)}.\nCheck progress: magnitude update status\n`
-    case "Staging": return `Preparing Magnitude ${state.transfer.version}.\nCheck progress: magnitude update status\n`
+    case "Downloading": return `Downloading ModelDock ${state.transfer.version}: ${formatStorageSize(state.transfer.completed)} of ${formatStorageSize(state.transfer.total)}.\nCheck progress: magnitude update status\n`
+    case "Staging": return `Preparing ModelDock ${state.transfer.version}.\nCheck progress: magnitude update status\n`
     case "InstallationFailed": return `${state.transfer.message}\nRetry update: magnitude update\nDiscard download: magnitude update discard\n`
-    case "Ready": return `Magnitude ${state.transfer.version} is ready to install.\n${owner === "Headless"
+    case "Ready": return `ModelDock ${state.transfer.version} is ready to install.\n${owner === "Headless"
       ? "`magnitude serve` installs it once it is idle."
       : owner === "None" ? "Install: magnitude update" : "Install and restart: magnitude update"}\n`
     case "ImageAvailable": return `${containerUpdateNotice(state.transfer.version, state.transfer.image)}\n`
     case "Cancelling": return "Cancelling the automatic update download.\nCheck progress: magnitude update status\n"
-    case "Closed": return "Magnitude is quitting.\n"
+    case "Closed": return "ModelDock is quitting.\n"
     case "Idle": {
       if (Option.isSome(pinned)) {
         if (state.check._tag === "Failed") return `${pinnedHeader}${state.check.message}\n`
         if (pinned.value !== runningVersion) return pinnedHeader
         return `${pinnedHeader}Unpin to resume updates: magnitude update unpin\n`
       }
-      return state.check._tag === "Succeeded" ? "Magnitude is up to date.\n"
+      return state.check._tag === "Succeeded" ? "ModelDock is up to date.\n"
         : state.check._tag === "Checking" ? "Checking for updates.\n"
         : state.check._tag === "Failed" ? `${state.check.message}\n` : "No update check has completed.\nCheck now: magnitude update check\n"
     }
@@ -116,9 +116,9 @@ export const renderApplicationUpdate = (
 
 /** The reply to an install request a running `magnitude serve` accepts: it installs the update at its next idle point, once the download is verified. */
 export const renderIdleInstallation = (state: ApplicationUpdateState, standalone = false): string => state.transfer._tag === "Ready"
-  ? `Magnitude ${state.transfer.version} will be installed once \`magnitude serve\` is idle; it restarts into the new version.\nCheck progress: magnitude update status\n`
+  ? `ModelDock ${state.transfer.version} will be installed once \`magnitude serve\` is idle; it restarts into the new version.\nCheck progress: magnitude update status\n`
   : state.transfer._tag === "Downloading" || state.transfer._tag === "Staging"
-  ? `Magnitude ${state.transfer.version} is downloading. Once it is verified, \`magnitude serve\` installs it when idle and restarts into the new version.\nCheck progress: magnitude update status\n`
+  ? `ModelDock ${state.transfer.version} is downloading. Once it is verified, \`magnitude serve\` installs it when idle and restarts into the new version.\nCheck progress: magnitude update status\n`
   : renderApplicationUpdate(state, "Headless", standalone)
 
 /** Polls the update status until a check started by `update check` finishes, so its result is what is printed. */
@@ -276,17 +276,17 @@ export const updateCommand = (
     const runningVersion = dependencies.runningVersion ?? CLI_VERSION
     if (action === "pin") {
       const pinned = Option.getOrElse(pinnedVersionOf(state), () => Option.getOrElse(targetVersion, () => runningVersion))
-      return `Pinned to Magnitude ${pinned}. Automatic updates are paused.\nUnpin: magnitude update unpin\n`
+      return `Pinned to ModelDock ${pinned}. Automatic updates are paused.\nUnpin: magnitude update unpin\n`
     }
     if (action === "unpin") {
-      return "Unpinned Magnitude. Updates will follow the release channel again.\n"
+      return "Unpinned ModelDock. Updates will follow the release channel again.\n"
     }
     if (action === "install") {
       if (Option.isSome(targetVersion) && targetVersion.value === runningVersion) {
-        return `Magnitude ${runningVersion} is already installed and pinned. Automatic updates are paused.\nUnpin: magnitude update unpin\n`
+        return `ModelDock ${runningVersion} is already installed and pinned. Automatic updates are paused.\nUnpin: magnitude update unpin\n`
       }
       if (state.transfer._tag === "Idle" && state.check._tag === "Succeeded") {
-        return "Magnitude is up to date.\n"
+        return "ModelDock is up to date.\n"
       }
       if (state.transfer._tag === "ImageAvailable") {
         return `${containerUpdateNotice(state.transfer.version, state.transfer.image)}\n`
@@ -294,17 +294,17 @@ export const updateCommand = (
       if (owner === "None") {
         if (!installed) return renderApplicationUpdate(state, owner, standalone, runningVersion)
         return Option.isSome(targetVersion)
-          ? `Magnitude ${targetVersion.value} was installed and pinned.\n`
-          : "The Magnitude update was installed.\n"
+          ? `ModelDock ${targetVersion.value} was installed and pinned.\n`
+          : "The ModelDock update was installed.\n"
       }
       if (owner === "Headless") return renderIdleInstallation(state, standalone)
       if (state.transfer._tag === "Downloading" || state.transfer._tag === "Staging") {
         return Option.isSome(targetVersion)
-          ? `Downloading Magnitude ${state.transfer.version} and pinning to it.\nOnce ready, click Restart in the app or run \`magnitude update\`.\nCheck progress: magnitude update status\n`
-          : `Downloading Magnitude ${state.transfer.version}.\nOnce ready, click Restart in the app or run \`magnitude update\`.\nCheck progress: magnitude update status\n`
+          ? `Downloading ModelDock ${state.transfer.version} and pinning to it.\nOnce ready, click Restart in the app or run \`magnitude update\`.\nCheck progress: magnitude update status\n`
+          : `Downloading ModelDock ${state.transfer.version}.\nOnce ready, click Restart in the app or run \`magnitude update\`.\nCheck progress: magnitude update status\n`
       }
       if (installed) {
-        return "Magnitude is stopping its model and service to install the update and restart.\n"
+        return "ModelDock is stopping its model and service to install the update and restart.\n"
       }
       return renderApplicationUpdate(state, owner, standalone, runningVersion)
     }

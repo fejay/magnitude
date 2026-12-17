@@ -1,10 +1,10 @@
 # Headless use
 
-Run Magnitude without the desktop app: on a server, over SSH, or to serve other apps on this computer.
+Run ModelDock without the desktop app: on a server, over SSH, or to serve other apps on this computer.
 
 ## Installs
 
-Magnitude installs in one of two ways:
+ModelDock installs in one of two ways:
 
 - **Desktop app**, for a laptop or desktop where a person uses the app. It includes the CLI. Download it
   from https://magnitude.dev/download, or install it from a terminal:
@@ -31,7 +31,7 @@ The CLI-only install needs no root or administrator rights. On macOS and Linux i
 `~/.magnitude/cli/<version>/` and puts the `magnitude` command at `~/.magnitude/bin/magnitude`, adding
 `~/.magnitude/bin` to PATH in the shell startup files; open a new shell to use it. On Windows it
 installs into `%USERPROFILE%\.magnitude\cli\<version>\` and the command is
-`%LOCALAPPDATA%\Programs\Magnitude CLI\magnitude.exe`, added to the user PATH.
+`%LOCALAPPDATA%\Programs\ModelDock CLI\modeldock.exe`, added to the user PATH.
 
 If the desktop app is already installed, the CLI-only installer says so and changes nothing: the app
 already includes the CLI.
@@ -42,13 +42,13 @@ already includes the CLI.
 magnitude serve
 ```
 
-`magnitude serve` runs the Magnitude service in the foreground until Ctrl+C. It serves the inference
-API and the Magnitude app on `http://127.0.0.1:10100`, so by default only this computer can reach it:
+`magnitude serve` runs the ModelDock service in the foreground until Ctrl+C. It serves the inference
+API and the ModelDock app on `http://127.0.0.1:10100`, so by default only this computer can reach it:
 
 - OpenAI-compatible: `http://127.0.0.1:10100/inference/v1`
 - Anthropic-compatible: `http://127.0.0.1:10100/inference/anthropic`
 
-While it serves, `magnitude app open` opens the Magnitude app in this computer's browser at
+While it serves, `magnitude app open` opens the ModelDock app in this computer's browser at
 `http://127.0.0.1:10100`, or prints that address where there is no browser. It is the same app as the
 desktop app, without one-click Connect in Connections.
 
@@ -65,9 +65,9 @@ See `magnitude docs remote-access` for the settings, an SSH tunnel alternative, 
 
 ### The desktop app takes over
 
-Only one Magnitude serves on a computer, and the desktop app always wins. While the desktop app is
+Only one ModelDock serves on a computer, and the desktop app always wins. While the desktop app is
 open, it serves, and any `magnitude serve`, in a terminal or a background service and in any
-account, prints that another Magnitude app is serving and waits. When the app quits, `serve` takes
+account, prints that another ModelDock app is serving and waits. When the app quits, `serve` takes
 over again by itself.
 
 ## Running it in the background
@@ -77,7 +77,7 @@ using memory and the GPU while a model is loaded, until it is removed.
 
 Each definition below starts `serve` at boot, with nobody logged in, and runs it as the user with
 their `~/.magnitude`. Every one calls the `magnitude` command (`~/.magnitude/bin/magnitude`, or
-`%LOCALAPPDATA%\Programs\Magnitude CLI\magnitude.exe` on Windows), never a path inside
+`%LOCALAPPDATA%\Programs\ModelDock CLI\modeldock.exe` on Windows), never a path inside
 `~/.magnitude/cli/<version>/`. That keeps it working across updates, and on macOS and Windows a
 later desktop install runs the app's CLI through the same definition (on Linux, see Switching to the
 desktop app). Nothing needs to change when the desktop app is open: the service waits while the app
@@ -133,7 +133,7 @@ plist, run the `bootout` command below and then `bootstrap` again.
   sudo rm /Library/LaunchDaemons/dev.magnitude.serve.plist
   ```
 
-A Mac set up as a server by an earlier version of Magnitude has a `dev.magnitude.server`
+A Mac set up as a server by an earlier version of ModelDock has a `dev.magnitude.server`
 LaunchDaemon. It keeps working. To remove it:
 `sudo launchctl bootout system/dev.magnitude.server && sudo rm /Library/LaunchDaemons/dev.magnitude.server.plist`.
 
@@ -178,7 +178,7 @@ over SSH directly as the user (not through `su` or `sudo -u`).
 
 ### Windows
 
-A scheduled task runs `serve` as the account that installed Magnitude. From an administrator
+A scheduled task runs `serve` as the account that installed ModelDock. From an administrator
 PowerShell, set `$account` to that account (`COMPUTERNAME\user`, or `DOMAIN\user`) and `$userProfile`
 to its profile folder:
 
@@ -187,7 +187,7 @@ $account = "$env:COMPUTERNAME\alice"
 $userProfile = "C:\Users\alice"
 # A task that runs before sign-in logs on as a batch job; Performance Log Users holds that right by default.
 Add-LocalGroupMember -Group "Performance Log Users" -Member $account -ErrorAction SilentlyContinue
-$action = New-ScheduledTaskAction -Execute "$userProfile\AppData\Local\Programs\Magnitude CLI\magnitude.exe" -Argument "serve"
+$action = New-ScheduledTaskAction -Execute "$userProfile\AppData\Local\Programs\ModelDock CLI\modeldock.exe" -Argument "serve"
 $trigger = New-ScheduledTaskTrigger -AtStartup
 # Checks every minute and starts serve again if it has exited; a running serve is left alone.
 $restart = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1)
@@ -274,7 +274,7 @@ running until the app is first opened; then `~/.magnitude/bin/magnitude` points 
    Windows PowerShell:
 
    ```powershell
-   $dir = "$env:LOCALAPPDATA\Programs\Magnitude CLI"
+   $dir = "$env:LOCALAPPDATA\Programs\ModelDock CLI"
    Remove-Item -Recurse -Force $dir, "$env:USERPROFILE\.magnitude\cli"
    # Edit the registry value directly so it keeps its type and unexpanded entries such as %USERPROFILE%.
    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)

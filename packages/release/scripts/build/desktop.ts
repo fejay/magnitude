@@ -37,12 +37,12 @@ export const desktopPackagerOptions = (options: {
   const { platform, arch } = options.target
   const company = windowsCompanyName()
   return {
-    dir: options.app, out: options.outputDirectory, name: "Magnitude", executableName: platform === "linux" ? "magnitude" : "Magnitude",
+    dir: options.app, out: options.outputDirectory, name: "Magnitude", executableName: platform === "linux" ? "magnitude" : platform === "win32" ? "ModelDock" : "Magnitude",
     platform, arch, electronVersion: options.electronVersion,
     appBundleId: "dev.magnitude.desktop", appVersion: options.version, appCopyright: `Copyright (c) ${company}`,
     buildVersion: platform === "win32" ? `${options.version.split(/[+-]/)[0]}.${options.revision}` : String(options.revision),
     ...(platform === "win32" ? { icon: join(root, "packages/release/resources/windows/Magnitude.ico"),
-      win32metadata: { CompanyName: company, ProductName: "Magnitude", FileDescription: "Magnitude", InternalName: "Magnitude", OriginalFilename: "Magnitude.exe" } } : {}),
+      win32metadata: { CompanyName: company, ProductName: "ModelDock", FileDescription: "ModelDock", InternalName: "Magnitude", OriginalFilename: "ModelDock.exe" } } : {}),
     ...(platform === "darwin" ? { icon: join(root, "packages/release/resources/macos/Magnitude.icns"), extendInfo: { LSMinimumSystemVersion: MACOS_DEPLOYMENT_TARGET } } : {}),
     asar: true, prune: false, overwrite: true,
     extraResource: [...options.extraResource],

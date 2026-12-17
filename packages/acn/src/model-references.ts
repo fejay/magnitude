@@ -15,7 +15,7 @@ export type ModelReference =
     }
   | { readonly _tag: "Local"; readonly path: string }
 
-const HUGGING_FACE_HOSTS = new Set(["huggingface.co", "www.huggingface.co", "hf.co"])
+const HUGGING_FACE_HOSTS = new Set(["huggingface.co", "www.huggingface.co", "hf.co", "hf-mirror.com", "www.hf-mirror.com"])
 
 const repository = (owner: string | undefined, name: string | undefined): Either.Either<HuggingFaceRepositoryId, string> =>
   Schema.decodeUnknownEither(HuggingFaceRepositoryIdSchema)(`${owner ?? ""}/${name ?? ""}`).pipe(
@@ -33,7 +33,7 @@ const fromUrl = (input: string): Either.Either<ModelReference, string> => {
   } catch {
     return Either.left("This link isn't a valid URL")
   }
-  if (!HUGGING_FACE_HOSTS.has(url.hostname)) return Either.left("Only huggingface.co links can be added")
+  if (!HUGGING_FACE_HOSTS.has(url.hostname)) return Either.left("Only Hugging Face links can be added")
   const [owner, name, kind, revision, ...rest] = url.pathname.split("/").filter((part) => part.length > 0)
     .map((part) => decodeURIComponent(part))
   return Either.map(repository(owner, name), (id): ModelReference => {
@@ -55,7 +55,7 @@ export const parseModelReference = (
   const value = input.trim()
   if (value.length === 0) return Either.left("Enter a Hugging Face link, owner/repository, or a GGUF file path")
   if (/^https?:\/\//i.test(value)) return fromUrl(value)
-  if (/^(www\.)?(huggingface\.co|hf\.co)\//i.test(value)) return fromUrl(`https://${value}`)
+  if (/^(www\.)?(huggingface\.co|hf\.co|hf-mirror\.com)\//i.test(value)) return fromUrl(`https://${value}`)
   if (isLocalPath(value)) {
     const path = expandPath(environment, value)
     return Either.right({ _tag: "Local", path: (environment.platform === "win32" ? win32 : posix).normalize(path) })

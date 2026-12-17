@@ -32,6 +32,8 @@ export const RemoteMagnitudeRpcs = {
   configuration: {
     getModelStorage: Configuration.getModelStorage,
     setModelStorage: Configuration.setModelStorage,
+    getModelSource: Configuration.getModelSource,
+    setModelSource: Configuration.setModelSource,
     browseDirectories: Configuration.browseDirectories,
     getNetworkAccess: Configuration.getNetworkAccess,
     getServerMachine: Configuration.getServerMachine,

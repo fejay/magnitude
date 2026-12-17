@@ -1,6 +1,6 @@
 ---
 title: "macOS"
-description: "Install Magnitude on an Apple Silicon or Intel Mac."
+description: "Install ModelDock on an Apple Silicon or Intel Mac."
 ---
 
 ## Requirements
@@ -13,10 +13,10 @@ Apple Silicon uses Metal GPU acceleration. Intel Macs use CPU inference. See [Ha
 
 ## Download the installer
 
-1. Visit [Download Magnitude](https://magnitude.dev/download?os=macos#downloads).
+1. Visit [Download ModelDock](https://magnitude.dev/download?os=macos#downloads).
 2. Choose the download for your Mac. If you're unsure, open **Apple menu → About This Mac**: a chip named Apple M1, M2, or another M-series chip is Apple Silicon; an Intel processor uses the Intel download.
-3. Open the `.dmg` and drag **Magnitude** into **Applications**.
-4. Open Magnitude from Applications, then follow [Quick start](/get-started). Opening the app registers the CLI; use a new terminal for the `magnitude` command.
+3. Open the `.dmg` and drag **ModelDock** into **Applications**.
+4. Open ModelDock from Applications, then follow [Quick start](/get-started). Opening the app registers the CLI; use a new terminal for the `magnitude` command.
 
 ## Install from the terminal
 
@@ -26,7 +26,7 @@ To install the desktop app from a terminal:
 curl -fsSL https://magnitude.dev/install.sh | sh -s -- --desktop
 ```
 
-The installer selects Apple Silicon or Intel automatically, verifies the download, installs Magnitude in `/Applications`, and registers the `magnitude` CLI. Open a new terminal to use the command.
+The installer selects Apple Silicon or Intel automatically, verifies the download, installs ModelDock in `/Applications`, and registers the `magnitude` CLI. Open a new terminal to use the command.
 
 ## Install the CLI only
 
@@ -42,4 +42,4 @@ This installs only the CLI, into `~/.magnitude/cli`, with the `magnitude` comman
 
 Use **Settings → About** to check for updates, switch to or revert to a specific version, or pin the current release (stored as `"pinnedVersion"` in `~/.magnitude/config.json`). You can also pin at install time with `--desktop --version <version>` or from a terminal with `magnitude update install <version>`, `magnitude update pin`, and `magnitude update unpin`. Restarting to update stops the running model and service.
 
-To remove the app, quit Magnitude and move it from Applications to Trash. To remove a CLI-only install, see [CLI only](/installation/cli-only#uninstall). Your downloaded models and settings live separately under `~/.magnitude`; removing the app does not mean that data has been deleted. Keep that folder if you intend to reinstall.
+To remove the app, quit ModelDock and move it from Applications to Trash. To remove a CLI-only install, see [CLI only](/installation/cli-only#uninstall). Your downloaded models and settings live separately under `~/.magnitude`; removing the app does not mean that data has been deleted. Keep that folder if you intend to reinstall.

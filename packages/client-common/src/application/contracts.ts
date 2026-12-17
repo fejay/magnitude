@@ -1,5 +1,6 @@
 import { Schema } from "effect"
 import { HuggingFaceArtifactSelectorSchema, HuggingFaceRepositoryIdSchema } from "@magnitudedev/sdk/desktop-host"
+import { ModelLoadStageSchema } from "@magnitudedev/sdk"
 
 export const ApplicationPage = Schema.Literal("models", "chat", "connections", "usage", "settings")
 export type ApplicationPage = typeof ApplicationPage.Type
@@ -34,13 +35,29 @@ export const ModelTrayDetail = Schema.Union(
   /** The memory a loaded model holds. */
   Schema.TaggedStruct("Memory", { text: Schema.String }),
 )
-export const ModelTrayStatus = Schema.Struct({ model: Schema.String, phase: Schema.String, detail: ModelTrayDetail })
+/** A model's phase as data, so the native surface words it in its own language. */
+export const ModelTrayPhase = Schema.Union(
+  Schema.TaggedStruct("Load", { stage: ModelLoadStageSchema }),
+  Schema.TaggedStruct("Loaded", {}),
+  Schema.TaggedStruct("Stopping", {}),
+)
+export type ModelTrayPhase = typeof ModelTrayPhase.Type
+export const ModelTrayStatus = Schema.TaggedStruct("Active", { model: Schema.String, phase: ModelTrayPhase, detail: ModelTrayDetail })
 /**
- * The tray's model line: `label` as plain text, and for an active model its `status` for a live
- * native row where the platform has one.
+ * The tray's model line, as state rather than text: the native surface owns its wording, so the
+ * language chosen in the app is the language the tray reads in.
  */
+export const ModelTrayModelState = Schema.Union(
+  ModelTrayStatus,
+  /** The first answer about this computer's models has not arrived. */
+  Schema.TaggedStruct("Reading", {}),
+  Schema.TaggedStruct("Empty", {}),
+  /** Neither the service nor the renderer can say what the model is doing. */
+  Schema.TaggedStruct("Unavailable", {}),
+  /** The window's renderer is gone, so the tray is the surface that says how to get it back. */
+  Schema.TaggedStruct("WindowUnavailable", {}),
+)
 export const ModelTrayPresentation = Schema.Struct({
-  label: Schema.String,
-  status: Schema.optionalWith(ModelTrayStatus, { as: "Option", exact: true }),
+  state: ModelTrayModelState,
   canStop: Schema.Boolean,
 })

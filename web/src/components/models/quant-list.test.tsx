@@ -193,7 +193,7 @@ describe("visibleLadderRungs", () => {
     expect(html.indexOf("unsloth")).toBeLessThan(html.indexOf("25 quants"))
   })
 
-  it("renders featured Magnitude Pick cards with an accent border, badge, quant count, drafter, and Best bit-width label", () => {
+  it("renders featured ModelDock Pick cards with an accent border, badge, quant count, drafter, and Best bit-width label", () => {
     const q4: QuantView = {
       key: "qwen3.8-27b:gguf:q4",
       bits: 4,
@@ -230,7 +230,7 @@ describe("visibleLadderRungs", () => {
     const html = renderToStaticMarkup(
       <ExpandingModel model={offered} note="Smartest that runs well here" featured expanded={false} onToggle={() => {}} quantChoice={null} onQuantChoice={() => {}} owned={new Set()} />,
     )
-    expect(html).toContain("Magnitude Pick")
+    expect(html).toContain("ModelDock Pick")
     expect(html).toContain("border-blue-300")
     expect(html).toContain("Smartest that runs well here")
     expect(html).toContain("2 quants")

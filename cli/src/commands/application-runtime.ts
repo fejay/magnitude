@@ -26,17 +26,17 @@ const openInBrowser = Effect.gen(function* () {
   const running = yield* desktopApplication.observe.pipe(
     Effect.map(snapshot => snapshot.service._tag !== "Stopping" && snapshot.service._tag !== "Stopped"),
     Effect.orElseSucceed(() => false))
-  if (!running) return yield* new AppNotServing({ message: `Magnitude isn't running. Start \`magnitude serve\`, then open ${desktopServiceOrigin} in a browser or run \`magnitude app open\` again.` })
+  if (!running) return yield* new AppNotServing({ message: `ModelDock isn't running. Start \`magnitude serve\`, then open ${desktopServiceOrigin} in a browser or run \`magnitude app open\` again.` })
   const executor = yield* CommandExecutor.CommandExecutor
   const opened = yield* Option.match(yield* browserCommand(desktopServiceOrigin), {
     onNone: () => Effect.succeed(false),
     onSome: command => executor.exitCode(command).pipe(Effect.map(code => code === 0), Effect.orElseSucceed(() => false)),
   })
-  return opened ? `Opened Magnitude in your browser at ${desktopServiceOrigin}.\n`
+  return opened ? `Opened ModelDock in your browser at ${desktopServiceOrigin}.\n`
     : `Open ${desktopServiceOrigin} in a browser on this computer. To open it from another computer, see \`magnitude docs remote-access\`.\n`
 }).pipe(Effect.provide(BunContext.layer))
 
-const showDesktopWindow = desktopApplication.ensure("ShowWindow").pipe(Effect.as("Opened Magnitude.\n"))
+const showDesktopWindow = desktopApplication.ensure("ShowWindow").pipe(Effect.as("Opened ModelDock.\n"))
 
 export const openApplication = () => runCommand({
   effect: isStandaloneInstallation.pipe(Effect.flatMap((cliOnly): Effect.Effect<string, unknown> => cliOnly ? openInBrowser : showDesktopWindow)),

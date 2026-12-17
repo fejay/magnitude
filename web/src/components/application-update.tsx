@@ -100,14 +100,14 @@ export const versionSwitchInstruction = (
   const mode = Option.getOrElse(downgradeMode ?? Option.none(), () => "InPlace" as const)
   if (mode === "Docker") {
     return Option.some({
-      hint: "Magnitude in a container is switched by pulling its image tag and recreating the container.",
+      hint: "ModelDock in a container is switched by pulling its image tag and recreating the container.",
       command: `docker pull magnitudedev/magnitude:${targetVersion}`,
       label: "Copy pull command",
     })
   }
   if (mode === "LinuxTerminal" && runningVersion !== undefined && compareSemver(targetVersion, runningVersion) < 0) {
     return Option.some({
-      hint: "Downgrading the Linux desktop package requires sudo in a terminal. Stop Magnitude first, then run:",
+      hint: "Downgrading the Linux desktop package requires sudo in a terminal. Stop ModelDock first, then run:",
       command: `magnitude update install ${targetVersion}`,
       label: "Copy install command",
     })
@@ -250,7 +250,7 @@ export function UpdatePill({ update, busy, onDownload, onRestart, onOpenSettings
       </div>
     }
     case "Ready": return <button type="button" data-update-pill="Ready" disabled={busy} className={pillAction}
-      title={update.retry ? `Version ${update.version} didn’t finish installing. Click to restart and try again.` : `Restart Magnitude to install version ${update.version}. Restarting stops the running model and service.`}
+      title={update.retry ? `Version ${update.version} didn’t finish installing. Click to restart and try again.` : `Restart ModelDock to install version ${update.version}. Restarting stops the running model and service.`}
       onClick={onRestart}>
       <ArrowClockwiseIcon weight="bold" aria-hidden="true" className={iconClass} />
       <PillText title="Click to restart" detail={update.retry ? `${update.version} didn’t install` : `Update ${update.version} ready`} attention={update.retry} />

@@ -9,7 +9,7 @@ export const isContainer = (runtime: ApplicationRuntime) => runtime._tag === "In
 
 export class ContainerDataUnwritable extends Schema.TaggedError<ContainerDataUnwritable>()("ContainerDataUnwritable", { directory: Schema.String }) {
   override get message() {
-    return `Magnitude can't write its data directory ${this.directory}. On the host, run \`chown -R 1000:1000\` on the directory mounted at `
+    return `ModelDock can't write its data directory ${this.directory}. On the host, run \`chown -R 1000:1000\` on the directory mounted at `
       + `${dirname(this.directory)} or start the container with \`--user <uid>\` of its owner; with SELinux, also add \`:Z\` to the volume.`
   }
 }
@@ -38,4 +38,4 @@ export const unopenableRenderNodes = (directory = "/dev/dri") => Effect.gen(func
 })
 
 export const renderNodeHint = (node: string) =>
-  `The GPU device ${node} is in the container, but Magnitude can't open it. Add \`--group-add $(stat -c %g ${node})\` to \`docker run\` to use it.`
+  `The GPU device ${node} is in the container, but ModelDock can't open it. Add \`--group-add $(stat -c %g ${node})\` to \`docker run\` to use it.`

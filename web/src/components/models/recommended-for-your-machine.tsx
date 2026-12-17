@@ -5,6 +5,7 @@ import { Section } from "./parts"
 import { ExpandingModel, type OfferedModel } from "./expanding-model"
 import type { Recommendation } from "./recommendations"
 import type { QuantView } from "./view"
+import { t } from "@/i18n/language-store"
 
 /**
  * The model open: the one chosen while it is still offered, none once closed, else the first. `undefined` is no
@@ -86,8 +87,8 @@ export function RecommendedForYourMachine({ recommendations, placeholder, benchm
   usOnly: boolean; setUsOnly: (value: boolean) => void; owned: ReadonlySet<string>; selection: RecommendedSelection
   footer?: (model: OfferedModel, quant: QuantView) => ReactNode; className?: string
 }) {
-  return <Section title="Recommended for your machine" {...(className === undefined ? {} : { className })}
-    aside={<label className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400"><input type="checkbox" checked={usOnly} onChange={event => setUsOnly(event.target.checked)} className="accent-blue-600" />Only models from US developers</label>}>
+  return <Section title={t().models.recommendedForYourMachine} {...(className === undefined ? {} : { className })}
+    aside={<label className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400"><input type="checkbox" checked={usOnly} onChange={event => setUsOnly(event.target.checked)} className="accent-blue-600" />{t().models.onlyUsDevelopers}</label>}>
     {placeholder ? <div className="relative">
       <div className={benchmark ? "opacity-45" : undefined}>{placeholder}</div>
       {benchmark && <BenchmarkStatus benchmark={benchmark} overlay />}
@@ -98,7 +99,7 @@ export function RecommendedForYourMachine({ recommendations, placeholder, benchm
           onToggle={() => selection.toggle(model.key)}
           quantChoice={selection.selected === model.key ? selection.quantChoice : null} onQuantChoice={selection.chooseQuant}
           {...(footer ? { footer: (quant: QuantView) => footer(model, quant) } : {})} />)}
-        {recommendations.length === 0 && <p className="text-[13px] text-slate-500">No model runs well on this computer yet.</p>}
+        {recommendations.length === 0 && <p className="text-[13px] text-slate-500">{t().modelsPage.noModelRunsWell}</p>}
       </div>
     </>}
   </Section>

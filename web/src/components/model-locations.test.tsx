@@ -27,7 +27,7 @@ describe("model locations", () => {
     expect(modelLocationsSummary(locations)).toBe("Hugging Face cache · 1 folder")
     expect(modelLocationsSummary([...locations, { ...locations[3]!, paths: [{ path: "/models", state: "Found" }] }])).toBe("Hugging Face cache · 2 folders")
     expect(modelLocationsSummary([{ ...locations[1]!, enabled: true }])).toBe("LM Studio")
-    expect(modelLocationsSummary([locations[2]!])).toBe("Magnitude isn’t looking anywhere else for models")
+    expect(modelLocationsSummary([locations[2]!])).toBe("ModelDock isn’t looking anywhere else for models")
   })
   it("lists found automatic locations with every directory found and one on/off switch, and tucks away the ones not found", () => {
     expect(html).toContain("Hugging Face cache")
@@ -59,7 +59,7 @@ describe("model locations", () => {
     const html = manager(unreadable)
     expect(modelLocationsSummary(unreadable)).toBe("Hugging Face cache, Ollama · 1 folder")
     expect(modelLocationsSummary([{ ...unreadable[1]!, paths: [{ path: "/var/lib/ollama", state: "Unreadable" }], state: "Unreadable" }]))
-      .toBe("Magnitude isn’t looking anywhere else for models")
+      .toBe("ModelDock isn’t looking anywhere else for models")
     expect(html).toContain('aria-label="Look for models in Ollama"')
     expect(html).toContain("/home/me/.ollama/models")
     expect(html).toContain("Can’t read · /usr/share/ollama/.ollama/models")
@@ -71,7 +71,7 @@ describe("model locations", () => {
   it("tells a system Ollama install to grant read access or set OLLAMA_MODELS, and only Ollama", () => {
     const ollama: ModelLocation = { kind: "Ollama", paths: [{ path: "/usr/share/ollama/.ollama/models", state: "Unreadable" }], enabled: true, automatic: true, state: "Unreadable" }
     const html = manager([ollama])
-    expect(html).toMatch(/Can’t read · \/usr\/share\/ollama\/.ollama\/models<\/span><span[^>]*>Magnitude doesn’t have permission to read this folder\. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read \(Magnitude also scans the default folders\)\.</)
+    expect(html).toMatch(/Can’t read · \/usr\/share\/ollama\/.ollama\/models<\/span><span[^>]*>ModelDock doesn’t have permission to read this folder\. A system Ollama service keeps its models in a folder that belongs to the ollama user: give your account read access to it, or set OLLAMA_MODELS to a folder you can read \(ModelDock also scans the default folders\)\.</)
     const folder = manager([{ kind: "Folder", paths: [{ path: "/srv/models", state: "Unreadable" }], enabled: true, automatic: false, state: "Unreadable" }])
     expect(folder).toContain("Give your account read access to it.")
     expect(folder).not.toContain("OLLAMA_MODELS")
@@ -82,19 +82,19 @@ describe("model locations", () => {
   })
   it("words folder and reference failures without service text", () => {
     expect(modelLocationErrorNotice(new DirectoryNotFound({ path: "/x" })).title).toBe("This folder doesn’t exist")
-    expect(candidateErrorNotice(new InvalidModelReference({ reference: "x", message: "PRIVATE" }))).toMatchObject({ title: "Magnitude can’t open this model", retryable: false })
+    expect(candidateErrorNotice(new InvalidModelReference({ reference: "x", message: "PRIVATE" }))).toMatchObject({ title: "ModelDock can’t open this model", retryable: false })
     expect(candidateErrorNotice(new ModelSourceUnavailable({ reason: "SourceUnreachable", message: "PRIVATE", retryable: true }))).toMatchObject({ title: "Couldn’t reach Hugging Face", retryable: true })
-    expect(candidateErrorNotice(new ModelSourceUnavailable({ reason: "ServiceUnreachable", message: "PRIVATE", retryable: true })).title).toBe("Couldn’t reach the Magnitude service")
+    expect(candidateErrorNotice(new ModelSourceUnavailable({ reason: "ServiceUnreachable", message: "PRIVATE", retryable: true })).title).toBe("Couldn’t reach the ModelDock service")
     expect(JSON.stringify(candidateErrorNotice(new ModelSourceUnavailable({ reason: "Unavailable", message: "PRIVATE", retryable: false })))).not.toContain("PRIVATE")
     expect(candidateErrorNotice(new HuggingFaceAccessRequired({ repository: "google/gemma-4-GGUF", access: "AcceptTerms", message: "PRIVATE" })))
       .toMatchObject({ title: "Accept this model’s terms on Hugging Face", retryable: true })
     const missing = "Repository not found, or it's private or gated. Check the name, or sign in to Hugging Face if you have access."
     expect(candidateErrorNotice(new ModelRepositoryNotFound({ reference: "nobody-xyz/does-not-exist-GGUF", message: missing })))
-      .toEqual({ title: "Magnitude can’t find this repository", description: missing, retryable: false })
-    const unreadable = candidateErrorNotice(new ModelSourceUnavailable({ reason: "Unreadable", message: "Magnitude couldn't read this file.", retryable: false }))
-    expect(unreadable).toMatchObject({ title: "Magnitude couldn’t read this model", description: "Magnitude couldn't read this file." })
+      .toEqual({ title: "ModelDock can’t find this repository", description: missing, retryable: false })
+    const unreadable = candidateErrorNotice(new ModelSourceUnavailable({ reason: "Unreadable", message: "ModelDock couldn't read this file.", retryable: false }))
+    expect(unreadable).toMatchObject({ title: "ModelDock couldn’t read this model", description: "ModelDock couldn't read this file." })
     expect(unreadable.title).not.toMatch(/reach/i)
-    expect(candidateErrorNotice(new Error("transport")).title).toBe("Couldn’t reach the Magnitude service")
+    expect(candidateErrorNotice(new Error("transport")).title).toBe("Couldn’t reach the ModelDock service")
   })
   it("words a refused drafter from the engine's reasons", () => {
     expect(candidateErrorNotice(new DrafterNotUsable({

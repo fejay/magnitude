@@ -18,6 +18,7 @@ import { ChatSettingsFields } from "./settings"
 import { chatModelsPending, useChatModels } from "./served-models"
 import { ChatModelSettingsSkeleton } from "./skeletons"
 import { errorText } from "./shared"
+import { useTranslation } from "@/i18n/language-store"
 
 const SAVE_DELAY_MS = 400
 
@@ -26,15 +27,16 @@ const SAVE_DELAY_MS = 400
  * itself chooses only its model and thinking level.
  */
 export function ChatModelSettings({ onOpenModels }: { onOpenModels?: () => void } = {}) {
+  const t = useTranslation()
   const client = useAgentClient()
   const { result, local, models, localFor, nameOf, contextFor, contextLimitFor } = useChatModels()
   const savedResult = useAtomValue(client.Chat.ListChatModelDefaults({})).result
   const [chosen, setChosen] = useState<string | undefined>(undefined)
   const model = models.find(entry => entry.id === chosen) ?? models[0]
-  if (Result.isFailure(result) || Result.isFailure(savedResult)) return <ErrorNotice title="Couldn’t read chat settings" description={errorText(Result.isFailure(result) ? result : savedResult) ?? "Try again."} />
+  if (Result.isFailure(result) || Result.isFailure(savedResult)) return <ErrorNotice title={t.settingsPage.couldntReadChatSettings} description={errorText(Result.isFailure(result) ? result : savedResult) ?? t.settingsPage.tryAgain} />
   if (chatModelsPending({ servable: result, local, defaults: savedResult, models })) return <ChatModelSettingsSkeleton />
   if (!Result.isSuccess(result) || !Result.isSuccess(savedResult)) return null
-  if (!model) return <p className="text-sm text-slate-500">Download a model to set its chat settings.</p>
+  if (!model) return <p className="text-sm text-slate-500">{t.settingsPage.downloadModelForChatSettings}</p>
   const localModel = localFor(model.id)
   const limit = contextLimitFor(model)
   const contextMode = localModel?.contextChoice._tag === "Fixed"
@@ -44,9 +46,9 @@ export function ChatModelSettings({ onOpenModels }: { onOpenModels?: () => void 
       : "auto-native"
   return <>
     <SettingsGroup>
-      <SettingsRow label="Model" hint="Each model keeps its own settings. Every chat with it uses them from its next message."
+      <SettingsRow label={t.settingsPage.modelLabel} hint={t.settingsPage.modelSettingsHint}
         control={<Select items={models.map(entry => ({ value: entry.id, label: nameOf(entry) }))} value={model.id} onValueChange={next => setChosen(next ?? undefined)}>
-          <SelectTrigger aria-label="Model to set" className="w-64 text-[13px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label={t.settingsPage.modelToSetAria} className="w-64 text-[13px]"><SelectValue /></SelectTrigger>
           <SelectContent>{models.map(entry => <SelectItem key={entry.id} value={entry.id}>{nameOf(entry)}</SelectItem>)}</SelectContent>
         </Select>} />
     </SettingsGroup>
@@ -63,6 +65,7 @@ function ModelSettings({ model, saved, context, contextLimit, contextMode, onOpe
   contextMode: "auto-native" | "auto-limited" | "custom"
   onOpenModels?: () => void
 }) {
+  const t = useTranslation()
   const client = useAgentClient()
   const save = useAtomSet(client.Chat.SaveChatModelDefaults)
   const clear = useAtomSet(client.Chat.ClearChatModelDefaults)
@@ -88,16 +91,16 @@ function ModelSettings({ model, saved, context, contextLimit, contextMode, onOpe
   const levels = reasoningLevels(model)
   const effort = Option.getOrUndefined(reasoningEffortFor(model, shown.reasoningEffort))
   return <SettingsGroup>
-    <SettingsRow label={customized ? "Customized" : "Standard settings"}
-      hint={customized ? "Changed settings are marked with a dot." : "The settings this model's makers recommend."}
-      alert={Result.isFailure(saving) && !saving.waiting ? <ErrorNotice title="These settings weren’t saved" description={errorText(saving) ?? "Try again."} /> : undefined}
-      control={customized && <button type="button" className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100" onClick={reset}>Reset to standard</button>} />
-    {levels.length > 1 && <SettingsRow label="Thinking" hint="Where new chats start; each chat can change it beside Send."
-      control={<div role="radiogroup" aria-label="Default thinking level" className="model-picker-levels">
+    <SettingsRow label={customized ? t.settingsPage.customized : t.settingsPage.standardSettings}
+      hint={customized ? t.settingsPage.changedMarkedWithDot : t.settingsPage.standardSettingsHint}
+      alert={Result.isFailure(saving) && !saving.waiting ? <ErrorNotice title={t.settingsPage.chatSettingsNotSaved} description={errorText(saving) ?? t.settingsPage.tryAgain} /> : undefined}
+      control={customized && <button type="button" className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100" onClick={reset}>{t.settingsPage.resetToStandard}</button>} />
+    {levels.length > 1 && <SettingsRow label={t.settingsPage.thinking} hint={t.settingsPage.thinkingHint}
+      control={<div role="radiogroup" aria-label={t.settingsPage.defaultThinkingLevel} className="model-picker-levels">
         {levels.map(level => <button key={level.value} type="button" role="radio" aria-checked={level.value === effort} onClick={() => patch({ reasoningEffort: Option.some(level.value) })}>{level.label}</button>)}
       </div>} />}
     <div className="px-4 pb-5">
-      {!valid(shown) && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">Some values are out of range, so they haven't been saved.</p>}
+      {!valid(shown) && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{t.settingsPage.valuesOutOfRange}</p>}
       <ChatSettingsFields settings={shown} patch={patch} context={context || undefined} contextLimit={contextLimit}
         contextMode={contextMode} onOpenModels={onOpenModels}
         maxOutput={model.top_provider.max_completion_tokens || undefined} changed={standard} />

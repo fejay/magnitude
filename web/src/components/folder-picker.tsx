@@ -34,7 +34,7 @@ export const choosePath = (native: Option.Option<NativeOpenPath>, request: HostO
   Option.match(native, { onNone: onBrowse, onSome: open => open(request, onChosen) })
 
 /**
- * Chooses a folder on the machine running Magnitude, which may not be the machine showing this
+ * Chooses a folder on the machine running ModelDock, which may not be the machine showing this
  * window.
  */
 export function FolderPicker({ open, onOpenChange, initialPath, title, description, confirmLabel, onChoose }: {
@@ -74,7 +74,7 @@ function FolderBrowser({ initialPath, confirmLabel, onCancel, onChoose }: {
   </>
 }
 
-/** The folder being browsed on the machine running Magnitude. */
+/** The folder being browsed on the machine running ModelDock. */
 export function useDirectoryBrowser(initialPath: Option.Option<string>) {
   const client = useAgentClient()
   const [path, setPath] = useState(initialPath)
@@ -92,7 +92,7 @@ export function DirectoryBrowser({ browser }: { browser: ReturnType<typeof useDi
       <Button type="submit" variant="outline" size="sm">Go</Button>
     </form>
     <div className="max-h-72 min-h-40 overflow-y-auto rounded-md border border-slate-200 dark:border-slate-700" aria-label="Folders">
-      {Result.isFailure(listing) ? <ErrorNotice className="m-3" title="Couldn’t open this folder" description="Check that it exists and that Magnitude can read it." />
+      {Result.isFailure(listing) ? <ErrorNotice className="m-3" title="Couldn’t open this folder" description="Check that it exists and that ModelDock can read it." />
         : !Result.isSuccess(listing) ? <div className="space-y-2 p-3"><SkeletonLine className="h-5" width="60%" /><SkeletonLine className="h-5" width="45%" /></div>
         : <DirectoryEntries listing={listing.value} onOpen={go} />}
     </div>

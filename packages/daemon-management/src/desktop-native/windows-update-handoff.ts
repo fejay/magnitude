@@ -17,7 +17,7 @@ export const WindowsUpdateHandoffRequest = Schema.Struct({
   continuation: UpdateContinuation,
 }).pipe(Schema.filter(request => win32.dirname(request.helperDirectory) === win32.join(request.stateDirectory, "update-helpers")
   && /^helper-[a-f0-9-]{36}$/.test(win32.basename(request.helperDirectory))
-  && win32.basename(request.applicationPath) === "Magnitude.exe"))
+  && win32.basename(request.applicationPath) === "ModelDock.exe"))
 export type WindowsUpdateHandoffRequest = typeof WindowsUpdateHandoffRequest.Type
 export class WindowsUpdateHandoffFailed extends Schema.TaggedError<WindowsUpdateHandoffFailed>()("WindowsUpdateHandoffFailed", {
   message: Schema.String,

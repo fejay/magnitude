@@ -13,13 +13,13 @@ import { ignoreClosedOutput } from "./startup/closed-output"
 ignoreClosedOutput(process.stdout)
 
 if (!admitsPkexecCommand(process.argv.slice(2), process.getuid?.(), process.env)) {
-  process.stderr.write("Under pkexec, Magnitude runs only its update installer.\n")
+  process.stderr.write("Under pkexec, ModelDock runs only its update installer.\n")
   process.exit(1)
 }
 
 const program = new Command()
   .name("magnitude")
-  .option("-v, --version", "Print the Magnitude version")
+  .option("-v, --version", "Print the ModelDock version")
 
 registerApplicationCommand(program)
 registerStatusCommand(program)

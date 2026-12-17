@@ -176,10 +176,10 @@ const quantName = (model: LocalModel): string =>
 export const modelQuant = (model: LocalModel, bits?: Option.Option<number>): string =>
   formatQuantLabel(quantName(model), modelRepository(model), bits)
 
-/** Where a model's files are: Magnitude's own downloads, or the other app or folder Magnitude found them in. */
+/** Where a model's files are: ModelDock's own downloads, or the other app or folder ModelDock found them in. */
 export const modelSource = (model: LocalModel): string => {
   if (Option.isSome(model.origin)) {
-    if (model.origin.value._tag === "Added") return "Magnitude"
+    if (model.origin.value._tag === "Added") return "ModelDock"
     switch (model.origin.value.source._tag) {
       case "HuggingFaceCache": return "HF cache"
       case "LmStudio": return "LM Studio"
@@ -188,7 +188,7 @@ export const modelSource = (model: LocalModel): string => {
       case "Folder": return "folder"
     }
   }
-  return installedAcquisition(model.acquisitionState)?.installation.ownership === "External" ? "Another app" : "Magnitude"
+  return installedAcquisition(model.acquisitionState)?.installation.ownership === "External" ? "Another app" : "ModelDock"
 }
 
 /** A model's assessment on this computer, once it is assessed. */
