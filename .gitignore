@@ -33,3 +33,12 @@ packages/launcher/bin/magnitude.js
 packages/acn-protocol/src/rpc-version.ts
 
 .humanlayer/tasks/
+.idea/
+.screenshots/
+.trae/
+.changeset/
+.github/
+inference/.cargo/
+release/
+.trae-html-share-packages/
+.native-build
